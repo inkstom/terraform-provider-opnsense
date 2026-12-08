@@ -1,6 +1,8 @@
 package dnsmasq
 
 import (
+	"strings"
+
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/dnsmasq"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
@@ -139,6 +141,11 @@ func rangeResourceSchema() schema.Schema {
 }
 
 func convertRangeSchemaToStruct(d *rangeResourceModel) (*dnsmasq.Range, error) {
+	// mode is multi-select in the model, but "static" is its only option.
+	mode := api.SelectedMapList{}
+	if d.Mode.ValueString() != "" {
+		mode = api.SelectedMapList{d.Mode.ValueString()}
+	}
 	return &dnsmasq.Range{
 		Interface:        api.SelectedMap(d.Interface.ValueString()),
 		Tag:              api.SelectedMap(d.Tag.ValueString()),
@@ -146,7 +153,7 @@ func convertRangeSchemaToStruct(d *rangeResourceModel) (*dnsmasq.Range, error) {
 		EndAddress:       d.EndAddress.ValueString(),
 		SubnetMask:       d.SubnetMask.ValueString(),
 		Constructor:      api.SelectedMap(d.Constructor.ValueString()),
-		Mode:             api.SelectedMap(d.Mode.ValueString()),
+		Mode:             mode,
 		PrefixLength:     intToAPI(d.PrefixLength),
 		LeaseTime:        intToAPI(d.LeaseTime),
 		DomainType:       api.SelectedMap(d.DomainType.ValueString()),
@@ -169,7 +176,7 @@ func convertRangeStructToSchema(d *dnsmasq.Range) (*rangeResourceModel, error) {
 		EndAddress:       types.StringValue(d.EndAddress),
 		SubnetMask:       types.StringValue(d.SubnetMask),
 		Constructor:      types.StringValue(d.Constructor.String()),
-		Mode:             types.StringValue(d.Mode.String()),
+		Mode:             types.StringValue(strings.Join(d.Mode, ",")),
 		PrefixLength:     tools.StringToInt64Null(d.PrefixLength),
 		LeaseTime:        tools.StringToInt64Null(d.LeaseTime),
 		DomainType:       types.StringValue(d.DomainType.String()),

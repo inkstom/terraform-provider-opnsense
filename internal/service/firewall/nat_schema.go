@@ -25,6 +25,13 @@ type firewallTarget struct {
 	Port types.String `tfsdk:"port"`
 }
 
+// natDescriptionValidator mirrors OPNsense's DescriptionField: the text stays on one line and
+// holds no NUL, vertical tab or form feed. Any other character, such as `_`, `-` or `:`, is valid.
+var natDescriptionValidator = stringvalidator.RegexMatches(
+	regexp.MustCompile(`^[^\n\r\x00\v\f]*$`),
+	"must be a single line without control characters",
+)
+
 // natResourceModel describes the resource data model.
 type natResourceModel struct {
 	Enabled    types.Bool `tfsdk:"enabled"`
@@ -196,14 +203,10 @@ func natResourceSchema() schema.Schema {
 				Default:             booldefault.StaticBool(false),
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Optional description here for your reference (not parsed). Must be a single line of 1 to 255 characters.",
+				MarkdownDescription: "Optional description here for your reference (not parsed). Must be between 1 and 255 characters, on a single line.",
 				Optional:            true,
 				Validators: []validator.String{
-					// OPNsense DescriptionField: any single line of 1-255 characters.
-					stringvalidator.RegexMatches(
-						regexp.MustCompile(`^[^\r\n]*$`),
-						"must be a single line",
-					),
+					natDescriptionValidator,
 					stringvalidator.LengthBetween(1, 255),
 				},
 			},

@@ -57,22 +57,22 @@ func vxlanDataSourceSchema() dschema.Schema {
 
 func convertVxlanSchemaToStruct(d *vxlanResourceModel) (*interfaces.Vxlan, error) {
 	return &interfaces.Vxlan{
-		Vni:           d.Vni.ValueString(),
-		LocalAddress:  d.LocalAddress.ValueString(),
-		LocalPort:     d.LocalPort.ValueString(),
-		RemoteAddress: d.RemoteAddress.ValueString(),
-		RemotePort:    d.RemotePort.ValueString(),
-		Group:         d.Group.ValueString(),
-		Device:        api.SelectedMap(d.Interface.ValueString()),
+		VxlanId:    d.Vni.ValueString(),
+		Local:      d.LocalAddress.ValueString(),
+		LocalPort:  d.LocalPort.ValueString(),
+		Remote:     d.RemoteAddress.ValueString(),
+		RemotePort: d.RemotePort.ValueString(),
+		Group:      d.Group.ValueString(),
+		Device:     api.SelectedMap(d.Interface.ValueString()),
 	}, nil
 }
 
 func convertVxlanStructToSchema(d *interfaces.Vxlan) (*vxlanResourceModel, error) {
 	return &vxlanResourceModel{
-		Vni:           types.StringValue(d.Vni),
-		LocalAddress:  types.StringValue(d.LocalAddress),
+		Vni:           types.StringValue(d.VxlanId),
+		LocalAddress:  types.StringValue(d.Local),
 		LocalPort:     types.StringValue(d.LocalPort),
-		RemoteAddress: types.StringValue(d.RemoteAddress),
+		RemoteAddress: types.StringValue(d.Remote),
 		RemotePort:    types.StringValue(d.RemotePort),
 		Group:         types.StringValue(d.Group),
 		Interface:     types.StringValue(d.Device.String()),
