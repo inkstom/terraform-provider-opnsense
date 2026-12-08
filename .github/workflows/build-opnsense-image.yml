@@ -38,11 +38,14 @@ jobs:
         include:
           - version: '26.1'
             sha1: '2266a644b1669be1a8d916a0a79fc91ba4be4733'
+            target-patch: '26.1.11'
           - version: '26.7'
             sha1: '85adfabb6b1e23beec8673e4bbe83e869666f954'
+            target-patch: ''
     uses: ./.github/workflows/build-opnsense-image-reusable.yml
     with:
       opnsense-version: ${{ matrix.version }}
       opnsense-sha1: ${{ matrix.sha1 }}
+      opnsense-target-patch: ${{ matrix.target-patch }}
       artifact-name: opnsense-image-${{ matrix.version }}
 

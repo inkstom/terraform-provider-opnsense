@@ -35,3 +35,5 @@ jobs:
       packages: './...'
       opnsense-version: '26.7'
       opnsense-sha1: '85adfabb6b1e23beec8673e4bbe83e869666f954'
+      # No patch tripwire on this lane yet: it follows the latest 26.7.x.
+      opnsense-target-patch: ''
