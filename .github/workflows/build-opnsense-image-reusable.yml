@@ -11,6 +11,10 @@ on:
         description: 'SHA1 of that image, from its .checksum.txt on files.bsd.ac'
         type: string
         default: '2266a644b1669be1a8d916a0a79fc91ba4be4733'
+      opnsense-target-patch:
+        description: 'Patch level the upgraded image must report (e.g. 26.1.11); a new patch fails the build until this is bumped. Empty skips the check'
+        type: string
+        default: '26.1.11'
       artifact-name:
         description: 'Name of the uploaded image artifact'
         type: string
@@ -23,6 +27,7 @@ env:
   OPNSENSE_VERSION: ${{ inputs.opnsense-version }}
   OPNSENSE_URL: "https://files.bsd.ac/opnsense-qemu/opnsense-${{ inputs.opnsense-version }}.qcow2"
   OPNSENSE_SHA1: ${{ inputs.opnsense-sha1 }}
+  OPNSENSE_TARGET_PATCH: ${{ inputs.opnsense-target-patch }}
   OPNSENSE_SSH_PORT: 8022
   OPNSENSE_WEB_PORT: 8443
 
@@ -37,7 +42,7 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: opnsense-images
-          key: opnsense-image-${{ env.OPNSENSE_SHA1 }}-${{ hashFiles('scripts/upgrade-opnsense.py') }}
+          key: opnsense-image-${{ env.OPNSENSE_SHA1 }}-${{ env.OPNSENSE_TARGET_PATCH }}-${{ hashFiles('scripts/upgrade-opnsense.py') }}
       - name: Create opnsense image directory
         if: steps.cache.outputs.cache-hit != 'true'
         run: mkdir -p opnsense-images

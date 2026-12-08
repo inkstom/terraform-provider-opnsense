@@ -15,6 +15,10 @@ on:
         description: 'SHA1 of the bsd.ac image for that release'
         type: string
         default: '2266a644b1669be1a8d916a0a79fc91ba4be4733'
+      opnsense-target-patch:
+        description: 'Patch level the image must upgrade to (see build-opnsense-image-reusable.yml); empty skips the check'
+        type: string
+        default: '26.1.11'
 
 permissions:
   contents: read
@@ -49,6 +53,7 @@ jobs:
     with:
       opnsense-version: ${{ inputs.opnsense-version }}
       opnsense-sha1: ${{ inputs.opnsense-sha1 }}
+      opnsense-target-patch: ${{ inputs.opnsense-target-patch }}
 
   plan:
     runs-on: ubuntu-latest
