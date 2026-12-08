@@ -102,7 +102,7 @@ func serverResourceSchema() schema.Schema {
 				Default:             booldefault.StaticBool(false),
 			},
 			"gateway": schema.StringAttribute{
-				MarkdownDescription: "The gateway IP here when using Disable Routes feature. You also have to add this as a gateway in OPNsense. Usually set when `disable_routes` is `true`, but OPNsense doesn't require it (routes can come from elsewhere, e.g. static routes or a routing daemon). Defaults to `\"\"`.",
+				MarkdownDescription: "The gateway IP here when using Disable Routes feature: OPNsense then routes only this address through the tunnel. You also have to add this as a gateway in OPNsense. Leave empty with `disable_routes` to install no routes at all. Defaults to `\"\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
