@@ -568,7 +568,7 @@ terraform-provider-opnsense/
 
 ## Getting Help
 
-- **Issues** - [GitHub Issues](https://github.com/browningluke/terraform-provider-opnsense/issues) for bug reports and feature requests
+- **Issues** - [GitHub Issues](https://github.com/inkstom/terraform-provider-opnsense/issues) for bug reports and feature requests
 - **Documentation** - Check existing docs and examples first
 
 When asking for help, please provide:

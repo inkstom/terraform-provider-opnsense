@@ -2,6 +2,8 @@
 
 This Terraform provider enables management of various configs and resources within OPNsense®.
 
+It is a fork of [browningluke/terraform-provider-opnsense](https://github.com/browningluke/terraform-provider-opnsense), published as `inkstom/opnsense`. Go module paths stay at upstream's so changes can move between the two.
+
 > [!WARNING]
 > This provider is under active development and makes no guarantee of stability. Breaking changes to resource and data source schemas will occur as needed until v1.0. **It is not recommended to use this provider in production environments.**
 
@@ -22,8 +24,8 @@ This Terraform provider enables management of various configs and resources with
 terraform {
   required_providers {
     opnsense = {
-      source  = "browningluke/opnsense"
-      version = "~> 0.16"
+      source  = "inkstom/opnsense"
+      version = "~> 0.29"
     }
   }
 }
@@ -77,7 +79,7 @@ v1 represents the first release where resource and data source schemas will be g
 
 ## Documentation
 
-- **[Terraform Registry Documentation](https://registry.terraform.io/providers/browningluke/opnsense/latest/docs)** - Full resource and data source reference
+- **[Terraform Registry Documentation](https://registry.terraform.io/providers/inkstom/opnsense/latest/docs)** - Full resource and data source reference
 - **[Examples](./examples/)** - Working examples for all resources
 
 ## Contributing
