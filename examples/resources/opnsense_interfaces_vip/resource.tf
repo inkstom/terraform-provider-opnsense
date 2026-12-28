@@ -20,3 +20,16 @@ resource "opnsense_interfaces_vip" "iot_example_vip" {
   network     = "10.30.0.2/32"
   description = "iot example vip"
 }
+
+# CARP VIP for an HA pair. Use the same vhid and password on both firewalls,
+# and a higher advskew on the backup.
+resource "opnsense_interfaces_vip" "carp_example_vip" {
+  mode        = "carp"
+  interface   = "lan"
+  network     = "192.168.1.1/24"
+  vhid        = 1
+  password    = var.carp_password
+  advbase     = 1
+  advskew     = 0
+  description = "carp example vip"
+}
