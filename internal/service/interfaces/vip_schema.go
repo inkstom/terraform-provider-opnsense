@@ -5,10 +5,12 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/interfaces"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/browningluke/terraform-provider-opnsense/internal/validators"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -24,6 +26,10 @@ type vipResourceModel struct {
 	Gateway     types.String `tfsdk:"gateway"`
 	NoBind      types.Bool   `tfsdk:"no_bind"`
 	Description types.String `tfsdk:"description"`
+	Password    types.String `tfsdk:"password"`
+	Vhid        types.Int64  `tfsdk:"vhid"`
+	Advbase     types.Int64  `tfsdk:"advbase"`
+	Advskew     types.Int64  `tfsdk:"advskew"`
 	Id          types.String `tfsdk:"id"`
 }
 
@@ -33,12 +39,12 @@ func vipResourceSchema() schema.Schema {
 
 		Attributes: map[string]schema.Attribute{
 			"mode": schema.StringAttribute{
-				MarkdownDescription: "Mode of the VIP. One of `ipalias` or `proxyarp`. `proxyarp` cannot be bound to by anything running on the firewall, such as IPsec, OpenVPN, etc. In most cases an `ipalias` should be used.",
+				MarkdownDescription: "Mode of the VIP. One of `ipalias`, `carp` or `proxyarp`. `proxyarp` cannot be bound to by anything running on the firewall, such as IPsec, OpenVPN, etc. In most cases an `ipalias` should be used. `carp` requires `password` and `vhid`. Defaults to `ipalias`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("ipalias"),
 				Validators: []validator.String{
-					stringvalidator.OneOf("ipalias", "proxyarp"),
+					stringvalidator.OneOf("ipalias", "carp", "proxyarp"),
 				},
 			},
 			"interface": schema.StringAttribute{
@@ -70,6 +76,36 @@ func vipResourceSchema() schema.Schema {
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Optional:            true,
+			},
+			"password": schema.StringAttribute{
+				MarkdownDescription: "CARP only. The VHID group password, shared by every member of the group. Required when `mode` is `carp`.",
+				Optional:            true,
+				Sensitive:           true,
+			},
+			"vhid": schema.Int64Attribute{
+				MarkdownDescription: "The VHID group that the machines will share, `1` to `255`. Required when `mode` is `carp`. An `ipalias` with a VHID joins that CARP group as an extra address.",
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(1, 255),
+				},
+			},
+			"advbase": schema.Int64Attribute{
+				MarkdownDescription: "CARP only. The base of the advertisement interval in seconds, `1` to `254`. Defaults to `1`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             int64default.StaticInt64(1),
+				Validators: []validator.Int64{
+					int64validator.Between(1, 254),
+				},
+			},
+			"advskew": schema.Int64Attribute{
+				MarkdownDescription: "CARP only. The skew added to the base advertisement interval to make one host advertise slower than another, in 1/256 of a second, `0` to `254`. Defaults to `0`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             int64default.StaticInt64(0),
+				Validators: []validator.Int64{
+					int64validator.Between(0, 254),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -115,11 +151,32 @@ func vipDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Computed:            true,
 			},
+			"password": dschema.StringAttribute{
+				MarkdownDescription: "CARP only. The VHID group password.",
+				Computed:            true,
+				Sensitive:           true,
+			},
+			"vhid": dschema.Int64Attribute{
+				MarkdownDescription: "The VHID group that the machines share.",
+				Computed:            true,
+			},
+			"advbase": dschema.Int64Attribute{
+				MarkdownDescription: "CARP only. The base of the advertisement interval in seconds.",
+				Computed:            true,
+			},
+			"advskew": dschema.Int64Attribute{
+				MarkdownDescription: "CARP only. The skew added to the base advertisement interval, in 1/256 of a second.",
+				Computed:            true,
+			},
 		},
 	}
 }
 
 func convertVipSchemaToStruct(d *vipResourceModel) (*interfaces.Vip, error) {
+	vhid := ""
+	if !d.Vhid.IsNull() {
+		vhid = tools.Int64ToString(d.Vhid.ValueInt64())
+	}
 	return &interfaces.Vip{
 		Description: d.Description.ValueString(),
 		Mode:        api.SelectedMap(d.Mode.ValueString()),
@@ -127,6 +184,10 @@ func convertVipSchemaToStruct(d *vipResourceModel) (*interfaces.Vip, error) {
 		Network:     d.Network.ValueString(),
 		Gateway:     d.Gateway.ValueString(),
 		NoBind:      tools.BoolToString(d.NoBind.ValueBool()),
+		Password:    d.Password.ValueString(),
+		Vhid:        vhid,
+		Advbase:     tools.Int64ToString(d.Advbase.ValueInt64()),
+		Advskew:     tools.Int64ToString(d.Advskew.ValueInt64()),
 	}, nil
 }
 
@@ -138,5 +199,9 @@ func convertVipStructToSchema(d *interfaces.Vip) (*vipResourceModel, error) {
 		Gateway:     tools.StringOrNull(d.Gateway),
 		NoBind:      types.BoolValue(tools.StringToBool(d.NoBind)),
 		Description: tools.StringOrNull(d.Description),
+		Password:    tools.StringOrNull(d.Password),
+		Vhid:        tools.StringToInt64Null(d.Vhid),
+		Advbase:     tools.StringToInt64Null(d.Advbase),
+		Advskew:     tools.StringToInt64Null(d.Advskew),
 	}, nil
 }

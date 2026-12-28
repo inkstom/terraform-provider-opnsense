@@ -18,10 +18,14 @@ Virtual IPs allow an OPNsense firewall to assign multiple IP addresses to the sa
 
 ### Read-Only
 
+- `advbase` (Number) CARP only. The base of the advertisement interval in seconds.
+- `advskew` (Number) CARP only. The skew added to the base advertisement interval, in 1/256 of a second.
 - `description` (String) Optional description here for your reference (not parsed).
 - `gateway` (String) For some interface types a gateway is required to configure an IP Alias (ppp/pppoe/tun), leave this field empty for all other interface types.
 - `interface` (String) Identifier of the interface this VIP applies to, e.g. `wan`, `lan`, `opt1`.
 - `mode` (String) Mode of the VIP. One of `ipalias`, `carp`, or `proxyarp`. `proxyarp` cannot be bound to by anything running on the firewall, such as IPsec, OpenVPN, etc. In most cases an `ipalias` should be used.
 - `network` (String) Provide an address and subnet to use. (e.g 192.168.0.1/24)
 - `no_bind` (Boolean) Deny service binding. When enabled, services on the firewall that listen on all addresses of an interface (such as the web GUI, Unbound or NTP) won't bind to this VIP.
+- `password` (String, Sensitive) CARP only. The VHID group password.
+- `vhid` (Number) The VHID group that the machines share.
 
