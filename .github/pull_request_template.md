@@ -41,7 +41,7 @@ Describe how you tested your changes:
 - [ ] Code follows project style guidelines
 - [ ] Documentation has been generated (`make docs`)
 - [ ] Code has been formatted (`make fmt`)
-- [ ] Supporting code has been merged and _released_ in [browningluke/opnsense-go](https://github.com/browningluke/opnsense-go)
+- [ ] Supporting code has been merged and _released_ in [inkstom/opnsense-go](https://github.com/inkstom/opnsense-go)
 - [ ] Tests pass locally & in test workflow
 - [ ] I've read every line of this change and can explain it
 - [ ] The description matches the code
