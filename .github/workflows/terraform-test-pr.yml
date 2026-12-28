@@ -4,16 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!examples/**'
-      - '!scripts/**'
-      - '!templates/**'
-      - '!README.md'
-      - '!.github/**'
-      - '.github/workflows/terraform-test-pr.yml'
-      - '.github/workflows/terraform-test-reusable.yml'
 
 permissions:
   contents: read
@@ -73,3 +63,19 @@ jobs:
     uses: ./.github/workflows/terraform-test-reusable.yml
     with:
       packages: ${{ needs.detect-changes.outputs.packages }}
+
+  # The required status check. It always reports, so PRs without Go changes
+  # (docs, CI) aren't blocked waiting on a test job that detect-changes skipped.
+  tests-passed:
+    name: PR tests passed
+    needs: [detect-changes, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        env:
+          DETECT: ${{ needs.detect-changes.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "detect-changes=$DETECT test=$TEST"
+          [[ "$DETECT" == success && "$TEST" =~ ^(success|skipped)$ ]]
