@@ -296,6 +296,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Quagga/Static/Route`          | ✅        | ✅           |
 | `Redis/Settings`               | ✅        | ✅           |
 | `Tailscale/Settings`           | ✅        | ✅           |
+| `Tailscale/Settings/Subnet`    | ✅        | ✅           |
 
 The complete OPNsense API documentation can be found at: [docs.opnsense.org](https://docs.opnsense.org/development/api.html)
 
