@@ -243,6 +243,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Chrony/General`               | ✅        | ✅           |
 | `Crowdsec/General`             | ✅        | ✅           |
 | `Dnscryptproxy/General`        | ✅        | ✅           |
+| `Dnscryptproxy/Dnsbl`          | ✅        | ✅           |
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
