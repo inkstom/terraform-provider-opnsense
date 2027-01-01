@@ -45,6 +45,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routing"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/syslog"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/telegraf"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/udpbroadcastrelay"
@@ -369,6 +370,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		netsnmp.Resources(ctx),
 		lldpd.Resources(ctx),
 		dnscryptproxy.Resources(ctx),
+		telegraf.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -426,6 +428,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		netsnmp.DataSources(ctx),
 		lldpd.DataSources(ctx),
 		dnscryptproxy.DataSources(ctx),
+		telegraf.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource

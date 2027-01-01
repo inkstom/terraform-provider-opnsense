@@ -20,6 +20,7 @@ os-ntopng
 os-nut
 os-redis
 os-tailscale
+os-telegraf
 os-udpbroadcastrelay
 os-wol
 os-zerotier

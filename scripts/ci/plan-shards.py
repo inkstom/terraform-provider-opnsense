@@ -24,7 +24,7 @@ SHARDS = {
               "dnscryptproxy", "firewallmap", "haproxy", "hostdiscovery",
               "hwprobe", "ids", "lldpd", "mdnsrepeater", "monit", "netbird",
               "netsnmp", "nodeexporter", "ntopng", "nut", "openvpn",
-              "quagga", "radvd", "redis", "syslog", "tailscale",
+              "quagga", "radvd", "redis", "syslog", "tailscale", "telegraf",
               "trafficshaper", "trust", "udpbroadcastrelay", "wireguard",
               "wol", "zerotier"],
 }
