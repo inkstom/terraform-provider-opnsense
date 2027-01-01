@@ -158,3 +158,39 @@ resource "opnsense_ipsec_child" "test" {
 		dpdAction, mode, installPolicies, strings.Join(localNetworks, `", "`),
 		strings.Join(remoteNetworks, `", "`), requestID, rekeyTime, description)
 }
+
+// replay_window is new in OPNsense 26.7.
+func TestAccIpsecChildResource_ReplayWindow(t *testing.T) {
+	res := "opnsense_ipsec_child.test"
+	config := func(replayWindow string) string {
+		cfg := testAccChildResourceConfig("1", "", []string{"aes128-sha256-modp2048"}, "0", "start", "none", "clear", "tunnel", "1",
+			[]string{"192.0.2.0/24"}, []string{"198.51.100.0/24"}, "", "0", "tfacc replay window")
+		return strings.Replace(cfg, "  request_id       =", replayWindow+"  request_id       =", 1) + `
+data "opnsense_ipsec_child" "test" {
+  id = opnsense_ipsec_child.test.id
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t); acctest.MinVersionPreCheck(t, "26.7") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("  replay_window    = 16\n"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "replay_window", "16"),
+					resource.TestCheckResourceAttr("data.opnsense_ipsec_child.test", "replay_window", "16"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				Config: config("  replay_window    = 0\n"),
+				Check:  resource.TestCheckResourceAttr(res, "replay_window", "0"),
+			},
+			{
+				Config: config(""),
+				Check:  resource.TestCheckNoResourceAttr(res, "replay_window"),
+			},
+		},
+	})
+}
