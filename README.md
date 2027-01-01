@@ -202,11 +202,11 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Trust/CA`                       | ✅        | ✅           |
 | `Trust/Cert`                     | ✅        | ✅           |
 | `Trust/CRL`                      | ✅        | ✅           |
-| `Unbound/Settings`               | ✅        | 🚧           |
+| `Unbound/Settings`               | ✅        | ✅           |
 | `Unbound/Settings/Domain Override` | ✅      | 🚧           |
-| `Unbound/Settings/Forward`       | ✅        | 🚧           |
-| `Unbound/Settings/Host Alias`    | ✅        | 🚧           |
-| `Unbound/Settings/Host Override` | ✅        | 🚧           |
+| `Unbound/Settings/Forward`       | ✅        | ✅           |
+| `Unbound/Settings/Host Alias`    | ✅        | ✅           |
+| `Unbound/Settings/Host Override` | ✅        | ✅           |
 | `Unbound/Settings/ACL`           | ✅        | ✅           |
 | `Unbound/Settings/Dnsbl`         | ✅        | ✅           |
 | `Wireguard/Settings`             | ✅        | ✅           |

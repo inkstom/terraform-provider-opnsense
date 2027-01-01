@@ -1,6 +1,7 @@
 package unbound_test
 
 import (
+	"fmt"
 	"regexp"
 	"testing"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
@@ -35,8 +37,9 @@ func TestAccUnboundSettingsResource(t *testing.T) {
 			},
 			// Apply the baseline config and verify key attributes round-trip correctly.
 			{
-				Config: testAccSettingsResourceConfig(false, false, false),
+				Config: testAccSettingsResourceConfig(false, false, false) + settingsDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					settingsDataSourcePairs,
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "id", "unbound_settings"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "general.enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_identity", "false"),
@@ -46,8 +49,9 @@ func TestAccUnboundSettingsResource(t *testing.T) {
 			},
 			// Update safe settings and verify changes are applied upstream.
 			{
-				Config: testAccSettingsResourceConfig(true, true, true),
+				Config: testAccSettingsResourceConfig(true, true, true) + settingsDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					settingsDataSourcePairs,
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "id", "unbound_settings"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_identity", "true"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_version", "true"),
@@ -250,6 +254,31 @@ resource "opnsense_unbound_settings" "settings" {
   }
 }
 `
+}
+
+// The singleton data source reads after the resource has applied.
+const settingsDataSourceConfig = `
+data "opnsense_unbound_settings" "test" {
+  depends_on = [opnsense_unbound_settings.settings]
+}
+`
+
+// settingsDataSourcePairs pairs every data source attribute with the resource.
+func settingsDataSourcePairs(s *terraform.State) error {
+	ds, ok := s.RootModule().Resources["data.opnsense_unbound_settings.test"]
+	if !ok {
+		return fmt.Errorf("data.opnsense_unbound_settings.test not found in state")
+	}
+	var checks []resource.TestCheckFunc
+	for k := range ds.Primary.Attributes {
+		if k != "%" {
+			checks = append(checks, resource.TestCheckResourceAttrPair("data.opnsense_unbound_settings.test", k, "opnsense_unbound_settings.settings", k))
+		}
+	}
+	if len(checks) < 50 {
+		return fmt.Errorf("only %d data source attributes in state", len(checks))
+	}
+	return resource.ComposeAggregateTestCheckFunc(checks...)(s)
 }
 
 // testAccSettingsResourceConfigMinimal is used only by TestAccUnboundSettingsResource_CreateBlocked
