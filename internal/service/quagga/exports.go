@@ -19,6 +19,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(bgpRedistributionDefinition),
 		generic.NewSingletonResource(bfdDefinition),
 		generic.NewResource(bfdNeighborDefinition),
+		generic.NewResource(bgpPeerGroupDefinition),
 		generic.NewSingletonResource(generalDefinition),
 	}
 }
@@ -34,6 +35,7 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(bgpRedistributionDefinition),
 		generic.NewDataSource(bfdDefinition),
 		generic.NewDataSource(bfdNeighborDefinition),
+		generic.NewDataSource(bgpPeerGroupDefinition),
 		generic.NewDataSource(generalDefinition),
 	}
 }

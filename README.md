@@ -268,7 +268,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Quagga/Bgp/AS Path`           | ✅        | ✅           |
 | `Quagga/Bgp/Community List`    | ✅        | ✅           |
 | `Quagga/Bgp/Neighbor`          | ✅        | ✅           |
-| `Quagga/Bgp/Peer Group`        | ❌        | ❌           |
+| `Quagga/Bgp/Peer Group`        | ✅        | ✅           |
 | `Quagga/Bgp/Prefix List`       | ✅        | ✅           |
 | `Quagga/Bgp/Redistribution`    | ✅        | ✅           |
 | `Quagga/Bgp/Route Map`         | ✅        | ✅           |
