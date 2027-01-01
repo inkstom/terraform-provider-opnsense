@@ -263,6 +263,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Hwprobe/General`              | ✅        | ✅           |
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Netbird/Settings`             | ✅        | ✅           |
+| `Netbird/Authentication`       | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Quagga/General`               | ✅        | ✅           |

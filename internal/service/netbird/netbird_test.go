@@ -102,7 +102,7 @@ func dsPairs(typ string) resource.TestCheckFunc {
 func TestAccNetbirdSingletons_CreateBlocked(t *testing.T) {
 	netbirdPreCheck(t)
 
-	for _, typ := range []string{"opnsense_netbird_settings"} {
+	for _, typ := range []string{"opnsense_netbird_settings", "opnsense_netbird_authentication"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
