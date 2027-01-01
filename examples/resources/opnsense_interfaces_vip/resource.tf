@@ -33,3 +33,15 @@ resource "opnsense_interfaces_vip" "carp_example_vip" {
   advskew     = 0
   description = "carp example vip"
 }
+
+# Unicast CARP, for networks without multicast (e.g. cloud providers).
+# Point peer at the other firewall's address.
+resource "opnsense_interfaces_vip" "carp_unicast_example_vip" {
+  mode        = "carp"
+  interface   = "wan"
+  network     = "203.0.113.10/24"
+  vhid        = 2
+  password    = var.carp_password
+  peer        = "203.0.113.3"
+  description = "unicast carp example vip"
+}

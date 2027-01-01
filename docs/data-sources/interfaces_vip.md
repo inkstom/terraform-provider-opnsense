@@ -27,5 +27,7 @@ Virtual IPs allow an OPNsense firewall to assign multiple IP addresses to the sa
 - `network` (String) Provide an address and subnet to use. (e.g 192.168.0.1/24)
 - `no_bind` (Boolean) Deny service binding. When enabled, services on the firewall that listen on all addresses of an interface (such as the web GUI, Unbound or NTP) won't bind to this VIP.
 - `password` (String, Sensitive) CARP only. The VHID group password.
+- `peer` (String) CARP only. Unicast IPv4 address announcements are sent to. Empty means multicast.
+- `peer6` (String) CARP only. Unicast IPv6 address announcements are sent to. Empty means multicast.
 - `vhid` (Number) The VHID group that the machines share.
 

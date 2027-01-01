@@ -108,22 +108,25 @@ func TestAccInterfacesVipCarpResource(t *testing.T) {
 		PreCheck:                 func() { acctest.AccPreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy: func(*terraform.State) error {
-			return testAccCheckVipCarp(addr, "", "", "")
+			return testAccCheckVipCarp(addr, "", "", "", "")
 		},
 		Steps: []resource.TestStep{
 			{
-				Config: testAccVipCarpResourceConfig(addr, "tf-acc-carp-pw", 2, 100),
+				Config: testAccVipCarpResourceConfig(addr, "tf-acc-carp-pw", 2, 100, "192.0.2.50"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "mode", "carp"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "vhid", "213"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "advbase", "2"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "advskew", "100"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "password", "tf-acc-carp-pw"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "peer", "192.0.2.50"),
+					resource.TestCheckNoResourceAttr("opnsense_interfaces_vip.test", "peer6"),
+					resource.TestCheckResourceAttrPair("data.opnsense_interfaces_vip.test", "peer", "opnsense_interfaces_vip.test", "peer"),
 					resource.TestCheckResourceAttrPair("data.opnsense_interfaces_vip.test", "password", "opnsense_interfaces_vip.test", "password"),
 					resource.TestCheckResourceAttrPair("data.opnsense_interfaces_vip.test", "vhid", "opnsense_interfaces_vip.test", "vhid"),
 					resource.TestCheckResourceAttrPair("data.opnsense_interfaces_vip.test", "advbase", "opnsense_interfaces_vip.test", "advbase"),
 					resource.TestCheckResourceAttrPair("data.opnsense_interfaces_vip.test", "advskew", "opnsense_interfaces_vip.test", "advskew"),
-					func(*terraform.State) error { return testAccCheckVipCarp(addr, "213", "2", "100") },
+					func(*terraform.State) error { return testAccCheckVipCarp(addr, "213", "2", "100", "192.0.2.50") },
 				),
 			},
 			{
@@ -132,12 +135,14 @@ func TestAccInterfacesVipCarpResource(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				Config: testAccVipCarpResourceConfig(addr, "tf-acc-carp-pw2", 1, 50),
+				Config: testAccVipCarpResourceConfig(addr, "tf-acc-carp-pw2", 1, 50, ""),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "advbase", "1"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "advskew", "50"),
 					resource.TestCheckResourceAttr("data.opnsense_interfaces_vip.test", "password", "tf-acc-carp-pw2"),
-					func(*terraform.State) error { return testAccCheckVipCarp(addr, "213", "1", "50") },
+					resource.TestCheckNoResourceAttr("opnsense_interfaces_vip.test", "peer"),
+					// Removing peer from config must put CARP back on multicast.
+					func(*terraform.State) error { return testAccCheckVipCarp(addr, "213", "1", "50", "224.0.0.18") },
 				),
 			},
 		},
@@ -146,7 +151,7 @@ func TestAccInterfacesVipCarpResource(t *testing.T) {
 
 // testAccCheckVipCarp reads the live CARP settings of addr on wan from the interface overview.
 // An empty vhid means the address must be gone.
-func testAccCheckVipCarp(addr, vhid, advbase, advskew string) error {
+func testAccCheckVipCarp(addr, vhid, advbase, advskew, peer string) error {
 	c := &interfaces.Controller{Api: api.NewClient(api.Options{
 		Uri:           os.Getenv("OPNSENSE_URI"),
 		APIKey:        os.Getenv("OPNSENSE_API_KEY"),
@@ -168,9 +173,9 @@ func testAccCheckVipCarp(addr, vhid, advbase, advskew string) error {
 			if vhid == "" {
 				return fmt.Errorf("%s still configured on %s", addr, row.Device)
 			}
-			if ip.Vhid != vhid || ip.AdvBase != advbase || ip.AdvSkew != advskew {
-				return fmt.Errorf("live CARP on %s: vhid=%s advbase=%s advskew=%s, want %s/%s/%s",
-					addr, ip.Vhid, ip.AdvBase, ip.AdvSkew, vhid, advbase, advskew)
+			if ip.Vhid != vhid || ip.AdvBase != advbase || ip.AdvSkew != advskew || ip.Peer != peer {
+				return fmt.Errorf("live CARP on %s: vhid=%s advbase=%s advskew=%s peer=%s, want %s/%s/%s/%s",
+					addr, ip.Vhid, ip.AdvBase, ip.AdvSkew, ip.Peer, vhid, advbase, advskew, peer)
 			}
 			return nil
 		}
@@ -181,7 +186,12 @@ func testAccCheckVipCarp(addr, vhid, advbase, advskew string) error {
 	return nil
 }
 
-func testAccVipCarpResourceConfig(addr, password string, advbase, advskew int) string {
+// An empty peer leaves the attribute out of the config.
+func testAccVipCarpResourceConfig(addr, password string, advbase, advskew int, peer string) string {
+	peerLine := ""
+	if peer != "" {
+		peerLine = fmt.Sprintf("peer        = %q", peer)
+	}
 	return fmt.Sprintf(`
 resource "opnsense_interfaces_vip" "test" {
   mode        = "carp"
@@ -192,10 +202,11 @@ resource "opnsense_interfaces_vip" "test" {
   vhid        = 213
   advbase     = %[3]d
   advskew     = %[4]d
+  %[5]s
 }
 
 data "opnsense_interfaces_vip" "test" {
   id = opnsense_interfaces_vip.test.id
 }
-`, addr, password, advbase, advskew)
+`, addr, password, advbase, advskew, peerLine)
 }
