@@ -28,6 +28,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/kea"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/mdnsrepeater"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/monit"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nodeexporter"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ntopng"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/openvpn"
@@ -351,6 +352,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		hwprobe.Resources(ctx),
 		tailscale.Resources(ctx),
 		zerotier.Resources(ctx),
+		netbird.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -399,6 +401,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		hwprobe.DataSources(ctx),
 		tailscale.DataSources(ctx),
 		zerotier.DataSources(ctx),
+		netbird.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
