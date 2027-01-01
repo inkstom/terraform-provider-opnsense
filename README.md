@@ -155,7 +155,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Interfaces/Settings`            | ✅        | ✅           |
 | `Interfaces/Tap`                 | ✅        | ✅           |
 | `Interfaces/Vip`                 | ✅        | ✅           |
-| `Interfaces/Vlan`                | ✅        | 🚧           |
+| `Interfaces/Vlan`                | ✅        | ✅           |
 | `Interfaces/Vxlan`               | ✅        | ✅           |
 | `Interfaces/Wireless`            | ❌        | ❌           |
 | `Ipsec/Settings`                 | ✅        | ✅           |

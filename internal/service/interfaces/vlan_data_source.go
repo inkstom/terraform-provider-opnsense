@@ -7,7 +7,6 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -77,10 +76,6 @@ func (d *vlanDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 
 	// ID cannot be added by convert... func, have to add here
 	resourceModel.Id = data.Id
-
-	if data.Device.ValueString() == "" {
-		resourceModel.Device = types.StringValue("")
-	}
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &resourceModel)...)
