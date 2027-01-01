@@ -6,7 +6,9 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccKeaDhcpv4ReservationResource(t *testing.T) {
@@ -146,6 +148,47 @@ func TestAccKeaDhcpv4ReservationResource_Fields(t *testing.T) {
 			{
 				Config:           testAccDhcpv4ReservationFieldsConfig("aa:bb:cc:dd:ee:02", ""),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+			},
+		},
+	})
+}
+
+// server_hostname and boot_file_name are OPNsense 26.7.11 and later; step 3
+// drops them while another attribute changes, which needs UseStateForUnknown.
+func TestAccKeaDhcpv4ReservationResource_Boot(t *testing.T) {
+	const res = "opnsense_kea_dhcpv4_reservation.test"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.MinVersionPreCheck(t, "26.7.11") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDhcpv4ReservationFieldsConfig("aa:bb:cc:dd:ee:03", `
+  server_hostname = "rboot.example.com"
+  boot_file_name  = "ipxe.efi"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "server_hostname", "rboot.example.com"),
+					resource.TestCheckResourceAttr(res, "boot_file_name", "ipxe.efi"),
+					checkDataSourcePairs("opnsense_kea_dhcpv4_reservation", "server_hostname", "boot_file_name"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				Config: testAccDhcpv4ReservationFieldsConfig("aa:bb:cc:dd:ee:03", `
+  hostname = "tfacc-boot"`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("server_hostname"), knownvalue.StringExact("rboot.example.com")),
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("boot_file_name"), knownvalue.StringExact("ipxe.efi")),
+				}},
+				Check: resource.TestCheckResourceAttr(res, "boot_file_name", "ipxe.efi"),
+			},
+			{
+				Config: testAccDhcpv4ReservationFieldsConfig("aa:bb:cc:dd:ee:03", `
+  server_hostname = ""
+  boot_file_name  = ""`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "server_hostname", ""),
+					resource.TestCheckResourceAttr(res, "boot_file_name", ""),
+				),
 			},
 		},
 	})

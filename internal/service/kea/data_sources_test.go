@@ -45,7 +45,7 @@ func TestAccKeaDataSources(t *testing.T) {
 			typ:      "opnsense_kea_dhcpv4_reservation",
 			preCheck: acctest.AccPreCheck,
 			config:   testAccDhcpv4ReservationResourceConfig("192.168.211.0/24", "192.168.211.150", "aa:bb:cc:dd:ee:01", "tf-acc-ds", "tf-acc kea v4 reservation data source"),
-			attrs:    []string{"id", "subnet_id", "ip_address", "mac_address", "hostname", "description"},
+			attrs:    []string{"id", "subnet_id", "ip_address", "mac_address", "hostname", "server_hostname", "boot_file_name", "description"},
 		},
 		{
 			typ:      "opnsense_kea_dhcpv6_subnet",
