@@ -94,24 +94,57 @@ func testAccCheckFRRRunningConfig(want ...string) resource.TestCheckFunc {
 	}
 }
 
+// testAccFRREnabledConfig imports the general settings and switches FRR on
+// after the daemon settings resource `after`: os-frr applies changes with a
+// reload, which does not start a daemon enabled while FRR already runs.
+func testAccFRREnabledConfig(after string) string {
+	return fmt.Sprintf(`
+import {
+  to = opnsense_quagga_general.test
+  id = "quagga_general"
+}
+
+resource "opnsense_quagga_general" "test" {
+  enabled    = true
+  depends_on = [%s]
+}
+`, after)
+}
+
+// testAccFRRDisabledConfig switches FRR off again. A daemon disabled while
+// FRR runs keeps running even after FRR stops, so the daemon settings
+// resource must carry testAccFRRDisabledDependsOn to be disabled afterwards.
+const testAccFRRDisabledConfig = `
+import {
+  to = opnsense_quagga_general.test
+  id = "quagga_general"
+}
+
+resource "opnsense_quagga_general" "test" {
+  enabled = false
+}
+`
+
+const testAccFRRDisabledDependsOn = "depends_on = [opnsense_quagga_general.test]"
+
 // frrSections maps each settings section to its API body key.
 var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd"}
 
-// testAccDisableFRR switches off the general settings and the given daemon
-// sections after destroy, which only drops settings singletons from state:
-// a failed step would otherwise leave FRR running for later tests.
+// testAccDisableFRR switches FRR off, then the given daemon sections, after
+// destroy, which only drops settings singletons from state: a failed step
+// would otherwise leave FRR running for later tests. FRR goes first because
+// stopping it only stops the daemons that are still enabled.
 func testAccDisableFRR(sections ...string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		for _, s := range append(sections, "general") {
+		for _, s := range append([]string{"general"}, sections...) {
 			var res map[string]any
 			body := map[string]any{frrSections[s]: map[string]string{"enabled": "0"}}
 			if err := frrAPI(http.MethodPost, "quagga/"+s+"/set", body, &res); err != nil {
 				return err
 			}
-		}
-		var res map[string]any
-		if err := frrAPI(http.MethodPost, "quagga/service/reconfigure", map[string]any{}, &res); err != nil {
-			return err
+			if err := frrAPI(http.MethodPost, "quagga/service/reconfigure", map[string]any{}, &res); err != nil {
+				return err
+			}
 		}
 		if status, err := frrStatus(); err != nil || status != "disabled" {
 			return fmt.Errorf("FRR service status after disabling: %q (%v)", status, err)
