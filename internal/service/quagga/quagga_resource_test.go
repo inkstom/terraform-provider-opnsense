@@ -121,6 +121,13 @@ func TestAccQuaggaBGPResources(t *testing.T) {
 					resource.TestCheckResourceAttrPair("data.opnsense_quagga_bgp_communitylist.test", "community", "opnsense_quagga_bgp_communitylist.test", "community"),
 					resource.TestCheckResourceAttrPair("data.opnsense_quagga_bgp_routemap.test", "set", "opnsense_quagga_bgp_routemap.test", "set"),
 					resource.TestCheckResourceAttrPair("data.opnsense_quagga_bgp_neighbor.test", "peer_ip", "opnsense_quagga_bgp_neighbor.test", "peer_ip"),
+					dsCovPairs("opnsense_quagga_bgp_aspath", "action", "as", "description", "enabled", "number"),
+					dsCovPairs("opnsense_quagga_bgp_prefixlist", "action", "description", "enabled", "ip_version", "name", "network", "number"),
+					dsCovPairs("opnsense_quagga_bgp_communitylist", "action", "community", "description", "enabled", "number", "seq_number"),
+					dsCovPairs("opnsense_quagga_bgp_routemap", "action", "aspaths.#", "community_lists.#", "description", "enabled", "name", "prefix_lists.#", "route_map_id", "set"),
+					dsCovPairs("opnsense_quagga_bgp_neighbor", "enabled", "description", "peer_ip", "remote_as", "weight", "local_ip", "update_source", "link_local_interface",
+						"next_hop_self", "next_hop_self_all", "multi_hop", "multi_protocol", "rr_client", "bfd", "keep_alive", "hold_down", "connect_timer",
+						"default_route", "as_override", "disable_connected_check", "attribute_unchanged", "prefix_list_in", "prefix_list_out", "route_map_in", "route_map_out"),
 				),
 			},
 			{ResourceName: "opnsense_quagga_bgp_aspath.test", ImportState: true, ImportStateVerify: true},
@@ -135,8 +142,86 @@ func TestAccQuaggaBGPResources(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_quagga_bgp_routemap.test", "set", "local-preference 300"),
 					resource.TestCheckResourceAttr("opnsense_quagga_bgp_neighbor.test", "md5_password", "tf-acc-secret-2"),
 					resource.TestCheckResourceAttr("opnsense_quagga_bgp_neighbor.test", "description", "tf-acc-second"),
+					dsCovPairs("opnsense_quagga_bgp_aspath"),
+					dsCovPairs("opnsense_quagga_bgp_prefixlist"),
+					dsCovPairs("opnsense_quagga_bgp_communitylist"),
+					dsCovPairs("opnsense_quagga_bgp_routemap"),
+					dsCovPairs("opnsense_quagga_bgp_neighbor"),
 				),
 			},
+		},
+	})
+}
+
+// Every BGP object with only its required attributes, so null-vs-"" diffs
+// show up as a non-empty plan after apply. The objects default to enabled and
+// BGP runs (with the VM's AS number), so FRR's running config shows each one;
+// CheckDestroy switches BGP and FRR off again.
+func TestAccQuaggaBGPResources_Minimal(t *testing.T) {
+	quaggaPreCheck(t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             testAccDisableFRR("bgp"),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFRREnabledConfig("opnsense_quagga_bgp.test") + `
+import {
+  to = opnsense_quagga_bgp.test
+  id = "quagga_bgp"
+}
+
+resource "opnsense_quagga_bgp" "test" {
+  enabled = true
+}
+
+resource "opnsense_quagga_bgp_aspath" "test" {
+  number = 64500
+  as     = "_64501$"
+}
+
+resource "opnsense_quagga_bgp_prefixlist" "test" {
+  name    = "tfacc-min"
+  number  = 10
+  network = "198.51.100.0/24"
+}
+
+resource "opnsense_quagga_bgp_communitylist" "test" {
+  number     = 100
+  seq_number = 10
+  community  = "64500:100"
+}
+
+resource "opnsense_quagga_bgp_routemap" "test" {
+  name         = "tfacc-min"
+  route_map_id = 10
+}
+
+resource "opnsense_quagga_bgp_neighbor" "test" {
+  peer_ip   = "192.0.2.1"
+  remote_as = 64501
+}
+`,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("opnsense_quagga_bgp_aspath.test", "action", "permit"),
+					resource.TestCheckResourceAttr("opnsense_quagga_bgp_prefixlist.test", "ip_version", "IPv4"),
+					resource.TestCheckResourceAttr("opnsense_quagga_bgp_communitylist.test", "description", ""),
+					resource.TestCheckResourceAttr("opnsense_quagga_bgp_routemap.test", "aspaths.#", "0"),
+					resource.TestCheckResourceAttr("opnsense_quagga_bgp_neighbor.test", "md5_password", ""),
+					testAccCheckFRRRunningConfig(
+						"bgp as-path access-list 64500", "_64501$",
+						"ip prefix-list tfacc-min seq 10 permit 198.51.100.0/24",
+						"bgp community-list 100", "64500:100",
+						"route-map tfacc-min permit 10",
+						"neighbor 192.0.2.1 remote-as 64501",
+					),
+				),
+			},
+			{ResourceName: "opnsense_quagga_bgp_aspath.test", ImportState: true, ImportStateVerify: true},
+			{ResourceName: "opnsense_quagga_bgp_prefixlist.test", ImportState: true, ImportStateVerify: true},
+			{ResourceName: "opnsense_quagga_bgp_communitylist.test", ImportState: true, ImportStateVerify: true},
+			{ResourceName: "opnsense_quagga_bgp_routemap.test", ImportState: true, ImportStateVerify: true},
+			{ResourceName: "opnsense_quagga_bgp_neighbor.test", ImportState: true, ImportStateVerify: true},
 		},
 	})
 }
