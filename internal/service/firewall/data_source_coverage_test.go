@@ -172,8 +172,48 @@ data "opnsense_firewall_filter" "test" {
 	})
 }
 
+func TestAccFirewallNatOneToOneDataSource(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: `
+resource "opnsense_firewall_category" "test" {
+  name = "tf-acc-ds-1to1"
+}
+
+resource "opnsense_firewall_nat_one_to_one" "test" {
+  enabled        = false
+  log            = true
+  sequence       = 13
+  type           = "nat"
+  external_net   = "198.51.100.41/32"
+  nat_reflection = "disable"
+  categories     = [opnsense_firewall_category.test.id]
+  description    = "tf acc ds"
+  source = {
+    net    = "192.0.2.41/32"
+    invert = true
+  }
+  destination = {
+    net = "203.0.113.0/24"
+  }
+}
+
+data "opnsense_firewall_nat_one_to_one" "test" {
+  id = opnsense_firewall_nat_one_to_one.test.id
+}
+`,
+			Check: dsCovPairs("opnsense_firewall_nat_one_to_one", "enabled", "log", "sequence", "interface", "type",
+				"source.net", "source.invert", "destination.net", "destination.invert", "external_net", "nat_reflection",
+				"categories.#", "description", "note"),
+		}},
+	})
+}
+
 func TestAccFirewallDataSources_NotFound(t *testing.T) {
-	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt", "opnsense_firewall_alias", "opnsense_firewall_filter"} {
+	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt", "opnsense_firewall_alias", "opnsense_firewall_filter",
+		"opnsense_firewall_nat_one_to_one"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acctest.AccPreCheck(t) },
