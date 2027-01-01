@@ -233,6 +233,7 @@ func TestAccQuaggaDataSources_NotFound(t *testing.T) {
 		"opnsense_quagga_bgp_aspath", "opnsense_quagga_bgp_prefixlist", "opnsense_quagga_bgp_communitylist",
 		"opnsense_quagga_bgp_routemap", "opnsense_quagga_bgp_neighbor", "opnsense_quagga_bgp_redistribution",
 		"opnsense_quagga_bfd_neighbor", "opnsense_quagga_bgp_peergroup", "opnsense_quagga_static_route",
+		"opnsense_quagga_ospf_prefixlist",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
