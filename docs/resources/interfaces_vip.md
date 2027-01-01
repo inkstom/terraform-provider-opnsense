@@ -58,6 +58,9 @@ resource "opnsense_interfaces_vip" "carp_unicast_example_vip" {
   password    = var.carp_password
   peer        = "203.0.113.3"
   description = "unicast carp example vip"
+
+  # Keep HA sync from overwriting the per-node unicast peer.
+  no_sync = true
 }
 ```
 
@@ -77,6 +80,8 @@ resource "opnsense_interfaces_vip" "carp_unicast_example_vip" {
 - `interface` (String) Identifier of the interface this VIP applies to, e.g. `wan`, `lan`, `opt1`. Not the interface description shown in the UI. For an assigned interface, reference `opnsense_interfaces_assignment.<name>.id`. Defaults to `wan`.
 - `mode` (String) Mode of the VIP. One of `ipalias`, `carp` or `proxyarp`. `proxyarp` cannot be bound to by anything running on the firewall, such as IPsec, OpenVPN, etc. In most cases an `ipalias` should be used. `carp` requires `password` and `vhid`. Defaults to `ipalias`.
 - `no_bind` (Boolean) Deny service binding. When enabled, services on the firewall that listen on all addresses of an interface (such as the web GUI, Unbound or NTP) won't bind to this VIP. Defaults to `false`.
+- `no_expand` (Boolean) Disable expansion of this entry into IPs on NAT lists (e.g. 192.168.1.0/24 expands to 256 entries). Defaults to `false`.
+- `no_sync` (Boolean) Exclude this item from HA synchronization. Enable manually for the same item on both master and backup to prevent changes, deletions, or syncing. If this setting is removed from the backup but kept on the master, the item will be deleted on the backup during synchronization. Useful for Unicast CARP: after initial sync, enable this and adjust Unicast IPs. Additional IP aliases in the same VHID group can then sync without overwriting their parent CARP VIP. Defaults to `false`.
 - `password` (String, Sensitive) CARP only. The VHID group password, shared by every member of the group. Required when `mode` is `carp`.
 - `peer` (String) CARP only. Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers). IPv4 VIPs only. Defaults to the multicast address `224.0.0.18`.
 - `peer6` (String) CARP only. Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers). IPv6 VIPs only. Defaults to the multicast address `ff02::12`.
