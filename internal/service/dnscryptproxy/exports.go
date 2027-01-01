@@ -14,6 +14,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(dnsblDefinition),
 		generic.NewResource(serverDefinition),
 		generic.NewResource(forwarderDefinition),
+		generic.NewResource(overrideDefinition),
 	}
 }
 
@@ -23,5 +24,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(dnsblDefinition),
 		generic.NewDataSource(serverDefinition),
 		generic.NewDataSource(forwarderDefinition),
+		generic.NewDataSource(overrideDefinition),
 	}
 }
