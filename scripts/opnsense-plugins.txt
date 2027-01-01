@@ -10,6 +10,7 @@ os-ddclient
 os-frr
 os-haproxy
 os-hw-probe
+os-lldpd
 os-mdns-repeater
 os-net-snmp
 os-netbird

@@ -263,6 +263,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Haproxy/Settings/Server`      | ✅        | ✅           |
 | `Haproxy/Settings/User`        | ✅        | ✅           |
 | `Hwprobe/General`              | ✅        | ✅           |
+| `Lldpd/General`                | ✅        | ✅           |
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Netbird/Settings`             | ✅        | ✅           |
 | `Netbird/Authentication`       | ✅        | ✅           |

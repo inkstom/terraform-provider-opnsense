@@ -28,6 +28,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/interfaces"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ipsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/kea"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/lldpd"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/mdnsrepeater"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/monit"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
@@ -365,6 +366,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		nut.Resources(ctx),
 		udpbroadcastrelay.Resources(ctx),
 		netsnmp.Resources(ctx),
+		lldpd.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -420,6 +422,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		nut.DataSources(ctx),
 		udpbroadcastrelay.DataSources(ctx),
 		netsnmp.DataSources(ctx),
+		lldpd.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
