@@ -26,6 +26,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(fastcgiApplicationDefinition),
 		generic.NewResource(resolverDefinition),
 		generic.NewResource(mailerDefinition),
+		generic.NewSingletonResource(settingsDefinition),
 	}
 }
 
@@ -46,5 +47,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(fastcgiApplicationDefinition),
 		generic.NewDataSource(resolverDefinition),
 		generic.NewDataSource(mailerDefinition),
+		generic.NewDataSource(settingsDefinition),
 	}
 }

@@ -242,8 +242,8 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
-| `Haproxy/Maintenance`          | ❌        | ❌           |
-| `Haproxy/Settings`             | ❌        | ❌           |
+| `Haproxy/Maintenance`          | ➖        | ➖           |
+| `Haproxy/Settings`             | ✅        | ✅           |
 | `Haproxy/Settings/Acl`         | ✅        | ✅           |
 | `Haproxy/Settings/Action`      | ✅        | ✅           |
 | `Haproxy/Settings/Backend`     | ✅        | ✅           |
