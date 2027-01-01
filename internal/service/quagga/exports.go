@@ -21,6 +21,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(bfdNeighborDefinition),
 		generic.NewResource(bgpPeerGroupDefinition),
 		generic.NewSingletonResource(generalDefinition),
+		generic.NewSingletonResource(ripDefinition),
 	}
 }
 
@@ -37,5 +38,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(bfdNeighborDefinition),
 		generic.NewDataSource(bgpPeerGroupDefinition),
 		generic.NewDataSource(generalDefinition),
+		generic.NewDataSource(ripDefinition),
 	}
 }
