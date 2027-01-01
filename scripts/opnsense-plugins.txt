@@ -4,6 +4,7 @@
 os-acme-client
 os-bind
 os-caddy
+os-crowdsec
 os-ddclient
 os-frr
 os-haproxy

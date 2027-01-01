@@ -13,6 +13,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/captiveportal"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/core"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/cron"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/crowdsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dhcrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/diagnostics"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnsmasq"
@@ -353,6 +354,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		tailscale.Resources(ctx),
 		zerotier.Resources(ctx),
 		netbird.Resources(ctx),
+		crowdsec.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -402,6 +404,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		tailscale.DataSources(ctx),
 		zerotier.DataSources(ctx),
 		netbird.DataSources(ctx),
+		crowdsec.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource

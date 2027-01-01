@@ -20,7 +20,7 @@ SHARDS = {
     "network": ["dhcrelay", "dnsmasq", "dyndns", "interfaces", "kea",
                 "routes", "routing"],
     "other": ["acmeclient", "auth", "bind", "caddy", "captiveportal", "core",
-              "cron", "diagnostics", "firewallmap", "haproxy",
+              "cron", "crowdsec", "diagnostics", "firewallmap", "haproxy",
               "hostdiscovery", "hwprobe", "ids", "mdnsrepeater", "monit",
               "netbird", "nodeexporter", "ntopng", "openvpn", "quagga",
               "radvd", "redis", "syslog", "tailscale", "trafficshaper",
