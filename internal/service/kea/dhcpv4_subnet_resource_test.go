@@ -6,7 +6,9 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccKeaDhcpv4SubnetResource(t *testing.T) {
@@ -219,6 +221,47 @@ func TestAccKeaDhcpv4SubnetResource_Fields267(t *testing.T) {
 			{
 				Config:           testAccDhcpv4SubnetFieldsConfig(""),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+			},
+		},
+	})
+}
+
+// server_hostname and boot_file_name are OPNsense 26.7.11 and later; step 3
+// drops them while another attribute changes, which needs UseStateForUnknown.
+func TestAccKeaDhcpv4SubnetResource_Boot(t *testing.T) {
+	const res = "opnsense_kea_dhcpv4_subnet.test"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.MinVersionPreCheck(t, "26.7.11") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDhcpv4SubnetFieldsConfig(`
+  server_hostname = "boot.example.com"
+  boot_file_name  = "pxelinux.0"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "server_hostname", "boot.example.com"),
+					resource.TestCheckResourceAttr(res, "boot_file_name", "pxelinux.0"),
+					checkDataSourcePairs("opnsense_kea_dhcpv4_subnet", "server_hostname", "boot_file_name"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				Config: testAccDhcpv4SubnetFieldsConfig(`
+  allocator = "random"`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("server_hostname"), knownvalue.StringExact("boot.example.com")),
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("boot_file_name"), knownvalue.StringExact("pxelinux.0")),
+				}},
+				Check: resource.TestCheckResourceAttr(res, "boot_file_name", "pxelinux.0"),
+			},
+			{
+				Config: testAccDhcpv4SubnetFieldsConfig(`
+  server_hostname = ""
+  boot_file_name  = ""`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "server_hostname", ""),
+					resource.TestCheckResourceAttr(res, "boot_file_name", ""),
+				),
 			},
 		},
 	})

@@ -38,7 +38,8 @@ func TestAccKeaDataSources(t *testing.T) {
 			preCheck: acctest.AccPreCheck,
 			config:   testAccDhcpv4SubnetResourceConfig("192.168.210.0/24", "192.168.210.100 - 192.168.210.200", 3600, false, "192.168.210.1", "192.0.2.53", "tf-acc kea v4 subnet data source"),
 			attrs: []string{"id", "subnet", "pools.#", "valid_lifetime", "match_client_id", "auto_collect", "routers.#", "static_routes.#",
-				"dns_servers.#", "domain_name", "domain_search.#", "ntp_servers.#", "time_servers.#", "next_server", "tftp_server", "tftp_bootfile", "description"},
+				"dns_servers.#", "domain_name", "domain_search.#", "ntp_servers.#", "time_servers.#", "next_server", "tftp_server", "tftp_bootfile", "server_hostname",
+				"boot_file_name", "description"},
 		},
 		{
 			typ:      "opnsense_kea_dhcpv4_reservation",

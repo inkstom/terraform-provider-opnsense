@@ -61,5 +61,9 @@ resource "opnsense_kea_dhcpv4_subnet" "example" {
   tftp_server   = "tftp.example.com"
   tftp_bootfile = "bootfile.txt"
 
+  # BOOTP header values, OPNsense 26.7.11 and later
+  server_hostname = "boot.example.com"
+  boot_file_name  = "pxelinux.0"
+
   description = "EXAMPLE"
 }

@@ -28,6 +28,7 @@ data "opnsense_kea_dhcpv4_subnet" "example" {
 
 - `allocator` (String) Select allocator method to use when offering leases to clients: `iterative`, `random`, `flq`, or `""` for the Kea default.
 - `auto_collect` (Boolean) Automatically update option data from the GUI for relevant attributes. When set, values for `routers`, `dns_servers` and `ntp_servers` will be ignored. Defaults to `true`.
+- `boot_file_name` (String) Boot filename sent in the BOOTP file field (maximum 127 bytes). OPNsense 26.7.11 and later.
 - `classless_static_routes` (Attributes Set) Classless static routes (option 121) that the client should install in its routing cache. (see [below for nested schema](#nestedatt--classless_static_routes))
 - `ddns_conflict_resolution_mode` (String) Controls how DDNS conflicts with DHCID records are handled: `no-check-with-dhcid`, `check-exists-with-dhcid`, `no-check-without-dhcid`, or `""` for the default, which enforces client ownership via DHCID.
 - `ddns_dns_port` (Number) Port of the authoritative DNS server receiving dynamic updates. `-1` uses the default.
@@ -56,6 +57,7 @@ data "opnsense_kea_dhcpv4_subnet" "example" {
 - `ping_check` (Boolean) When enabled, the DHCP server will use a ping to ensure that an address is not in use before allocating it to a host. OPNsense 26.7.5 and later.
 - `pools` (Set of String) Set of pools in range or subnet format (e.g. `"192.168.0.100 - 192.168.0.200"` , `"192.0.2.64/26"`). Defaults to `[]`.
 - `routers` (Set of String) Default gateways to offer to the clients. Defaults to `[]`.
+- `server_hostname` (String) Boot server hostname sent in the BOOTP sname field (maximum 63 bytes). OPNsense 26.7.11 and later.
 - `static_routes` (Attributes Set) Static routes that the client should install in its routing cache. Defaults to `[]`. (see [below for nested schema](#nestedatt--static_routes))
 - `subnet` (String) Subnet to use (e.g. `"192.0.2.64/26"`), should be large enough to hold the specified pools and reservations.
 - `subnet_id` (Number) ID used to identify this subnet and its leases in the running configuration. OPNsense assigns the next free ID when it is not set. `-1` on OPNsense versions before 26.7.2, which have no subnet IDs.
