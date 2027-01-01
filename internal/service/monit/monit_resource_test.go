@@ -7,6 +7,9 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccMonitResources(t *testing.T) {
@@ -24,6 +27,8 @@ func TestAccMonitResources(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_monit_service.unbound", "tests.#", "1"),
 					resource.TestCheckResourceAttrPair("opnsense_monit_service.unbound", "tests.0", "opnsense_monit_test.cpu", "id"),
 					resource.TestCheckResourceAttr("opnsense_monit_service.unbound", "poll_time", "every 2 cycles"),
+					resource.TestCheckResourceAttr("opnsense_monit_service.unbound", "invert_poll_time", "false"),
+					resource.TestCheckResourceAttrPair("data.opnsense_monit_service.unbound", "invert_poll_time", "opnsense_monit_service.unbound", "invert_poll_time"),
 					resource.TestCheckResourceAttr("opnsense_monit_alert.ops", "events.#", "2"),
 					resource.TestCheckResourceAttr("opnsense_monit_alert.ops", "reminder", "10"),
 					resource.TestCheckResourceAttr("opnsense_monit_service.unbound", "timeout", "300"),
@@ -89,6 +94,63 @@ data "opnsense_monit_alert" "ops" {
   id = opnsense_monit_alert.ops.id
 }
 `, cpu, action, events, poll, reminder)
+}
+
+// invert_poll_time exists from OPNsense 26.7.11. Dropping it from the config while
+// the description changes must keep the stored value (UseStateForUnknown).
+func TestAccMonitServiceResource_InvertPollTime(t *testing.T) {
+	const rs = "opnsense_monit_service.test"
+	config := func(description, invert string) string {
+		return fmt.Sprintf(`
+resource "opnsense_monit_service" "test" {
+  enabled     = false
+  name        = "tf_acc_invert"
+  description = %[1]q
+  type        = "process"
+  pidfile     = "/var/run/unbound.pid"
+  poll_time   = "* 8-19 * * 1-5"
+  %[2]s
+}
+
+data "opnsense_monit_service" "test" {
+  id         = opnsense_monit_service.test.id
+  depends_on = [opnsense_monit_service.test]
+}
+`, description, invert)
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t); acctest.MinVersionPreCheck(t, "26.7.11") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("tfacc", "invert_poll_time = true"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rs, "invert_poll_time", "true"),
+					resource.TestCheckResourceAttrPair("data."+rs, "invert_poll_time", rs, "invert_poll_time"),
+				),
+			},
+			{ResourceName: rs, ImportState: true, ImportStateVerify: true},
+			{
+				Config: config("tfacc-unset", ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(rs, tfjsonpath.New("invert_poll_time"), knownvalue.Bool(true)),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rs, "description", "tfacc-unset"),
+					resource.TestCheckResourceAttr("data."+rs, "invert_poll_time", "true"),
+				),
+			},
+			{
+				Config: config("tfacc-unset", "invert_poll_time = false"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rs, "invert_poll_time", "false"),
+					resource.TestCheckResourceAttr("data."+rs, "invert_poll_time", "false"),
+				),
+			},
+		},
+	})
 }
 
 func TestAccMonitDataSources_NotFound(t *testing.T) {

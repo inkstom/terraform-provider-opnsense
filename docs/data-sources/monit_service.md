@@ -23,6 +23,7 @@ Services monitored by Monit (Services > Monit > Service Settings).
 - `description` (String) Description of the service. Defaults to `""`.
 - `enabled` (Boolean) Enable or disable service checks. Defaults to `true`.
 - `interface` (String) The Interface for 'Network' (`network`) checks. Defaults to `""`.
+- `invert_poll_time` (Boolean) Skip the checks while the Cron-style Poll Time matches and check at all other times, e.g. `40-49 3 * * *` to pause during a nightly job. OPNsense 26.7.11 and later; unset keeps the stored value (`false` on a new service).
 - `match` (String) Find the process by regular expression. Test your pattern with `monit procmatch PATTERN`. Used by `process` services without a PID file. Defaults to `""`.
 - `name` (String) The name of the service. 1 to 255 letters, digits, `_`, `-`, `.` or `$`, unique across services.
 - `path` (String) According to the service type path can be a file or a directory. An absolute path, used by `file`, `fifo`, `filesystem`, `directory` and `custom` (the script to run). Defaults to `""`.
