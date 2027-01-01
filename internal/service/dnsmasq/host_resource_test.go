@@ -85,8 +85,9 @@ func TestAccDnsmasqHostResource_WithOptionalFields(t *testing.T) {
 					"00:03:00:01:aa:bb:cc:dd:ee:ff",
 					"Test description",
 					"Test comment",
-				),
+				) + hostDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					dsCovPairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "hostname", "optfieldhost"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "domain", "test.local"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_local_domain", "true"),
@@ -125,8 +126,9 @@ func TestAccDnsmasqHostResource_WithOptionalFields(t *testing.T) {
 					"00:03:00:01:aa:bb:cc:dd:ee:ff",
 					"Updated description",
 					"Updated comment",
-				),
+				) + hostDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					dsCovPairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_local_domain", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_ignored", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "cname_records.#", "2"),
@@ -144,6 +146,12 @@ func TestAccDnsmasqHostResource_WithOptionalFields(t *testing.T) {
 		},
 	})
 }
+
+const hostDataSourceConfig = `
+data "opnsense_dnsmasq_host" "test" {
+  id = opnsense_dnsmasq_host.test.id
+}
+`
 
 func testAccDnsmasqHostResourceConfig(hostname, ip, description string) string {
 	descriptionLine := ""

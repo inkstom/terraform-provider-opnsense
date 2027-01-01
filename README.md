@@ -125,7 +125,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Dnsmasq/Settings`               | ✅        | ✅           |
 | `Dnsmasq/Settings/Boot`          | ✅        | ✅           |
 | `Dnsmasq/Settings/Domain`        | ✅        | ✅           |
-| `Dnsmasq/Settings/Host`          | ✅        | 🚧           |
+| `Dnsmasq/Settings/Host`          | ✅        | ✅           |
 | `Dnsmasq/Settings/Option`        | ✅        | ✅           |
 | `Dnsmasq/Settings/Range`         | ✅        | ✅           |
 | `Dnsmasq/Settings/Tag`           | ✅        | ✅           |
