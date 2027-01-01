@@ -53,7 +53,7 @@ You should also be familiar with:
 
 ### 1. Fork and Clone
 
-If you are adding a new feature, or modifying an existing resource, fork the `browningluke/opnsense-go` repo on Github, then clone that fork:
+If you are adding a new feature, or modifying an existing resource, fork the `inkstom/opnsense-go` repo on GitHub, then clone that fork:
 ```bash
 $ git clone https://github.com/YOUR-USERNAME/opnsense-go.git
 ```
@@ -67,12 +67,12 @@ $ cd terraform-provider-opnsense
 
 ### 2. Local Dependencies
 
-This provider depends *heavily* on [`opnsense-go`](https://github.com/browningluke/opnsense-go) as its API client. Development will be made much easier if you add the following replace directive to your `go.mod` file:
-```go
-replace github.com/browningluke/opnsense-go => ../opnsense-go
+This provider depends *heavily* on [`opnsense-go`](https://github.com/inkstom/opnsense-go) as its API client. `go.mod` already replaces `github.com/browningluke/opnsense-go` with the `inkstom/opnsense-go` fork. To build against your local clone, point that replace at it (don't commit this change):
+```bash
+$ go mod edit -replace github.com/browningluke/opnsense-go=../opnsense-go
 ```
 
-The provider will automatically use your local version. If you're only working on the provider, the published version will be used via Go modules.
+If you're only working on the provider, leave `go.mod` alone and the pinned fork version is used.
 
 ### 3. Install Dependencies
 
