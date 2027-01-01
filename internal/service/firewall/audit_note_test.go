@@ -16,6 +16,21 @@ import (
 // opnsense_firewall_filter covers note in its own test.
 func TestAccFirewallRuleNote(t *testing.T) {
 	configs := map[string]string{
+		"opnsense_firewall_nat": `
+resource "opnsense_firewall_nat" "test" {
+  enabled     = false
+  interface   = "wan"
+  protocol    = "any"
+  description = %q
+  source = {
+    net = "192.0.2.0/24"
+  }
+  target = {
+    ip = "wanip"
+  }
+%s
+}
+`,
 		"opnsense_firewall_nat_port_forward": `
 resource "opnsense_firewall_nat_port_forward" "test" {
   enabled   = false

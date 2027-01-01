@@ -97,7 +97,7 @@ func TestAccFirewallNATDataSource_NotFound(t *testing.T) {
 
 func testAccFirewallNATDataSourcePair() resource.TestCheckFunc {
 	var checks []resource.TestCheckFunc
-	for _, a := range strings.Fields(testAccFirewallNATAttrs + " id") {
+	for _, a := range strings.Fields(testAccFirewallNATAttrs + " id note") {
 		checks = append(checks, resource.TestCheckResourceAttrPair("data.opnsense_firewall_nat.test", a, "opnsense_firewall_nat.test", a))
 	}
 	return resource.ComposeAggregateTestCheckFunc(checks...)
