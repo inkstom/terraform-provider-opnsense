@@ -80,10 +80,15 @@ data "opnsense_haproxy_server" "test" {
 data "opnsense_haproxy_backend" "test" {
   id = opnsense_haproxy_backend.test.id
 }
+
+data "opnsense_haproxy_condition" "test" {
+  id = opnsense_haproxy_condition.test.id
+}
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckHAProxyDataSource("opnsense_haproxy_server.test"),
 					testAccCheckHAProxyDataSource("opnsense_haproxy_backend.test"),
+					testAccCheckHAProxyDataSource("opnsense_haproxy_condition.test"),
 				),
 			},
 		},
@@ -96,6 +101,7 @@ func TestAccHAProxyDataSources_NotFound(t *testing.T) {
 	for _, typ := range []string{
 		"opnsense_haproxy_server",
 		"opnsense_haproxy_backend",
+		"opnsense_haproxy_condition",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{

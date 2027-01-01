@@ -244,7 +244,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Firewallmap/Settings`         | ✅        | ✅           |
 | `Haproxy/Maintenance`          | ❌        | ❌           |
 | `Haproxy/Settings`             | ❌        | ❌           |
-| `Haproxy/Settings/Acl`         | ✅        | ❌           |
+| `Haproxy/Settings/Acl`         | ✅        | ✅           |
 | `Haproxy/Settings/Action`      | ✅        | ❌           |
 | `Haproxy/Settings/Backend`     | ✅        | ✅           |
 | `Haproxy/Settings/Cpu`         | ❌        | ❌           |
