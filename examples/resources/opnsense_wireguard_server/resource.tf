@@ -6,7 +6,7 @@ resource "wireguard_asymmetric_key" "example0" {
 // Configure a peer
 resource "opnsense_wireguard_client" "example0" {
   enabled = false
-  name = "example0"
+  name    = "example0"
 
   public_key = "/CPjuEdvHJulOIQ56TNyeNHkDJmRCMor4U9k68vMyac="
   psk        = "CJG05xgaLA8RiisoCAmp2U0v329LsIdK1GW4EMc9fmU="
@@ -40,4 +40,9 @@ resource "opnsense_wireguard_server" "example0" {
   peers = [
     opnsense_wireguard_client.example0.id
   ]
+
+  // Defaults for the GUI's peer generator (allowed_ips needs OPNsense 26.7.3).
+  endpoint    = "vpn.example.com:51820"
+  peer_dns    = "192.168.1.100"
+  allowed_ips = "0.0.0.0/0,::/0"
 }

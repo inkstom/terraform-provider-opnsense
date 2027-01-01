@@ -20,7 +20,7 @@ resource "wireguard_asymmetric_key" "example0" {
 // Configure a peer
 resource "opnsense_wireguard_client" "example0" {
   enabled = false
-  name = "example0"
+  name    = "example0"
 
   public_key = "/CPjuEdvHJulOIQ56TNyeNHkDJmRCMor4U9k68vMyac="
   psk        = "CJG05xgaLA8RiisoCAmp2U0v329LsIdK1GW4EMc9fmU="
@@ -54,6 +54,11 @@ resource "opnsense_wireguard_server" "example0" {
   peers = [
     opnsense_wireguard_client.example0.id
   ]
+
+  // Defaults for the GUI's peer generator (allowed_ips needs OPNsense 26.7.3).
+  endpoint    = "vpn.example.com:51820"
+  peer_dns    = "192.168.1.100"
+  allowed_ips = "0.0.0.0/0,::/0"
 }
 ```
 
@@ -68,13 +73,16 @@ resource "opnsense_wireguard_server" "example0" {
 
 ### Optional
 
+- `allowed_ips` (String) The Allowed IPs to use when peers connect, only used by the Peer generator. Comma-separated CIDR networks. OPNsense 26.7.3 and later. Leave unset to keep the value stored in OPNsense; set `""` to clear it.
 - `carp_depend_on` (String) The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown. Set to the CARP virtual IP `id` (UUID). Defaults to `""`.
 - `debug` (Boolean) Enable the debug flag on this instance for enhanced error logging. Defaults to `false`.
 - `disable_routes` (Boolean) Disables installation of routes. Usually you only enable this to do own routing decisions via a local gateway and gateway rules. Defaults to `false`.
 - `dns` (Set of String) The interface specific DNS servers. Defaults to `[]`.
 - `enabled` (Boolean) Enable this server. Defaults to `true`.
+- `endpoint` (String) The endpoint that the instance will be reachable at, only used by the Peer generator. (e.g. `vpn.example.com:51820`) Leave unset to keep the value stored in OPNsense; set `""` to clear it.
 - `gateway` (String) The gateway IP here when using Disable Routes feature: OPNsense then routes only this address through the tunnel. You also have to add this as a gateway in OPNsense. Leave empty with `disable_routes` to install no routes at all. Defaults to `""`.
 - `mtu` (Number) The interface MTU for this interface. Set to `-1` to use the MTU from main interface. Defaults to `-1`.
+- `peer_dns` (String) The DNS Servers to use when peers connect, only used by the Peer generator. Comma-separated. Leave unset to keep the value stored in OPNsense; set `""` to clear it.
 - `peers` (Set of String) List of peer IDs for this server. Defaults to `[]`.
 - `port` (Number) The fixed port for this instance to listen on. The standard port range starts at 51820. Defaults to `-1`.
 - `tunnel_address` (Set of String) List of addresses to configure on the tunnel adapter. Please use CIDR notation like `"10.0.0.1/24"`. Defaults to `[]`.

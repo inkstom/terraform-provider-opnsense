@@ -32,6 +32,9 @@ type serverResourceModel struct {
 	Gateway       types.String `tfsdk:"gateway"`
 	CarpDependOn  types.String `tfsdk:"carp_depend_on"`
 	Debug         types.Bool   `tfsdk:"debug"`
+	Endpoint      types.String `tfsdk:"endpoint"`
+	PeerDNS       types.String `tfsdk:"peer_dns"`
+	AllowedIPs    types.String `tfsdk:"allowed_ips"`
 
 	Id       types.String `tfsdk:"id"`
 	Instance types.String `tfsdk:"instance"`
@@ -119,6 +122,10 @@ func serverResourceSchema() schema.Schema {
 				Computed:            true,
 				Default:             booldefault.StaticBool(false),
 			},
+			// Peer generator defaults: unset keeps what is stored, as the GUI writes them too.
+			"endpoint":    peerGeneratorAttribute("The endpoint that the instance will be reachable at, only used by the Peer generator. (e.g. `vpn.example.com:51820`)"),
+			"peer_dns":    peerGeneratorAttribute("The DNS Servers to use when peers connect, only used by the Peer generator. Comma-separated."),
+			"allowed_ips": peerGeneratorAttribute("The Allowed IPs to use when peers connect, only used by the Peer generator. Comma-separated CIDR networks. OPNsense 26.7.3 and later."),
 			"device": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Device name of the tunnel (`wgX`), derived from `instance`. Use as `device` in `opnsense_interfaces_assignment` to assign the instance as an interface.",
@@ -218,6 +225,9 @@ func serverDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Device name of the tunnel (`wgX`), derived from `instance`.",
 				Computed:            true,
 			},
+			"endpoint":    dschema.StringAttribute{MarkdownDescription: "The endpoint that the instance will be reachable at, only used by the Peer generator.", Computed: true},
+			"peer_dns":    dschema.StringAttribute{MarkdownDescription: "The DNS Servers to use when peers connect, only used by the Peer generator.", Computed: true},
+			"allowed_ips": dschema.StringAttribute{MarkdownDescription: "The Allowed IPs to use when peers connect, only used by the Peer generator. OPNsense 26.7.3 and later.", Computed: true},
 		},
 	}
 }
@@ -250,6 +260,9 @@ func convertServerSchemaToStruct(d *serverResourceModel) (*wireguard.Server, err
 		CarpDependOn:  api.SelectedMap(d.CarpDependOn.ValueString()),
 		Debug:         tools.BoolToString(d.Debug.ValueBool()),
 		Instance:      "", // Instance must be set, but always to an empty string (plugin requirement)
+		Endpoint:      strPtr(d.Endpoint),
+		PeerDNS:       strPtr(d.PeerDNS),
+		AllowedIPs:    strPtr(d.AllowedIPs),
 	}, nil
 }
 
@@ -270,6 +283,9 @@ func convertServerStructToSchema(d *wireguard.Server) (*serverResourceModel, err
 		Debug:         types.BoolValue(tools.StringToBool(d.Debug)),
 		Instance:      types.StringValue(d.Instance),
 		Device:        types.StringNull(),
+		Endpoint:      types.StringValue(deref(d.Endpoint)),
+		PeerDNS:       types.StringValue(deref(d.PeerDNS)),
+		AllowedIPs:    types.StringValue(deref(d.AllowedIPs)),
 	}
 	if d.Instance != "" {
 		model.Device = types.StringValue("wg" + d.Instance)
@@ -285,4 +301,30 @@ func convertServerStructToSchema(d *wireguard.Server) (*serverResourceModel, err
 	model.Peers = tools.StringSliceToSet(d.Peers)
 
 	return model, nil
+}
+
+func peerGeneratorAttribute(description string) schema.StringAttribute {
+	return schema.StringAttribute{
+		MarkdownDescription: description + " Leave unset to keep the value stored in OPNsense; set `\"\"` to clear it.",
+		Optional:            true,
+		Computed:            true,
+		PlanModifiers: []planmodifier.String{
+			stringplanmodifier.UseStateForUnknown(),
+		},
+	}
+}
+
+// strPtr leaves the OPNsense value alone for null or unknown (unset on create).
+func strPtr(v types.String) *string {
+	if v.IsNull() || v.IsUnknown() {
+		return nil
+	}
+	return v.ValueStringPointer()
+}
+
+func deref(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }
