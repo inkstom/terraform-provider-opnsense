@@ -30,6 +30,8 @@ type vipResourceModel struct {
 	Vhid        types.Int64  `tfsdk:"vhid"`
 	Advbase     types.Int64  `tfsdk:"advbase"`
 	Advskew     types.Int64  `tfsdk:"advskew"`
+	Peer        types.String `tfsdk:"peer"`
+	Peer6       types.String `tfsdk:"peer6"`
 	Id          types.String `tfsdk:"id"`
 }
 
@@ -107,6 +109,14 @@ func vipResourceSchema() schema.Schema {
 					int64validator.Between(0, 254),
 				},
 			},
+			"peer": schema.StringAttribute{
+				MarkdownDescription: "CARP only. Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers). IPv4 VIPs only. Defaults to the multicast address `224.0.0.18`.",
+				Optional:            true,
+			},
+			"peer6": schema.StringAttribute{
+				MarkdownDescription: "CARP only. Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers). IPv6 VIPs only. Defaults to the multicast address `ff02::12`.",
+				Optional:            true,
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the VIP.",
@@ -168,6 +178,14 @@ func vipDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "CARP only. The skew added to the base advertisement interval, in 1/256 of a second.",
 				Computed:            true,
 			},
+			"peer": dschema.StringAttribute{
+				MarkdownDescription: "CARP only. Unicast IPv4 address announcements are sent to. Empty means multicast.",
+				Computed:            true,
+			},
+			"peer6": dschema.StringAttribute{
+				MarkdownDescription: "CARP only. Unicast IPv6 address announcements are sent to. Empty means multicast.",
+				Computed:            true,
+			},
 		},
 	}
 }
@@ -188,6 +206,8 @@ func convertVipSchemaToStruct(d *vipResourceModel) (*interfaces.Vip, error) {
 		Vhid:        vhid,
 		Advbase:     tools.Int64ToString(d.Advbase.ValueInt64()),
 		Advskew:     tools.Int64ToString(d.Advskew.ValueInt64()),
+		Peer:        d.Peer.ValueString(),
+		Peer6:       d.Peer6.ValueString(),
 	}, nil
 }
 
@@ -203,5 +223,7 @@ func convertVipStructToSchema(d *interfaces.Vip) (*vipResourceModel, error) {
 		Vhid:        tools.StringToInt64Null(d.Vhid),
 		Advbase:     tools.StringToInt64Null(d.Advbase),
 		Advskew:     tools.StringToInt64Null(d.Advskew),
+		Peer:        tools.StringOrNull(d.Peer),
+		Peer6:       tools.StringOrNull(d.Peer6),
 	}, nil
 }
