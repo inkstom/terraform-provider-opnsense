@@ -247,6 +247,7 @@ func TestAccQuaggaDataSources_NotFound(t *testing.T) {
 		"opnsense_quagga_ospf_prefixlist",
 		"opnsense_quagga_ospf_area",
 		"opnsense_quagga_ospf_network",
+		"opnsense_quagga_ospf_neighbor",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			if frr2[typ] {
