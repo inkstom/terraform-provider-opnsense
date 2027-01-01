@@ -148,6 +148,18 @@ def main():
         if code != 0:
             sys.exit(f"both pkg upgrade and opnsense-update failed; last exit={code}")
 
+    # pkg upgrades only the packages; base and kernel stay at the image's release (FreeBSD fixes
+    # such as pfctl -sr showing per-rule timeouts, kernel 26.7.6, never arrive). The reboot below loads them.
+    print("Upgrading base and kernel...", flush=True)
+    code, out, err = guest_exec("/usr/local/sbin/opnsense-update", ["-bk"], max_wait_s=900)
+    print(f"opnsense-update -bk exit={code}")
+    if out:
+        print(out)
+    if err:
+        print(f"[stderr] {err}", file=sys.stderr)
+    if code != 0:
+        sys.exit(f"opnsense-update -bk failed; exit={code}")
+
     print("Verifying new version...", flush=True)
     code, out, _ = guest_exec("/usr/local/sbin/opnsense-version", [], max_wait_s=20)
     print(f"opnsense-version exit={code} output={out.strip()}")
