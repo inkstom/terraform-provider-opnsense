@@ -24,6 +24,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(mapFileDefinition),
 		generic.NewResource(cpuAffinityDefinition),
 		generic.NewResource(fastcgiApplicationDefinition),
+		generic.NewResource(resolverDefinition),
 	}
 }
 
@@ -42,5 +43,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(mapFileDefinition),
 		generic.NewDataSource(cpuAffinityDefinition),
 		generic.NewDataSource(fastcgiApplicationDefinition),
+		generic.NewDataSource(resolverDefinition),
 	}
 }
