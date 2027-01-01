@@ -16,4 +16,5 @@ os-node_exporter
 os-ntopng
 os-redis
 os-tailscale
+os-wol
 os-zerotier

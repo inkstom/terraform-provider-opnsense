@@ -302,6 +302,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Tailscale/Settings`           | ✅        | ✅           |
 | `Tailscale/Settings/Subnet`    | ✅        | ✅           |
 | `Tailscale/Authentication`     | ✅        | ✅           |
+| `Wol/Host`                     | ✅        | ✅           |
 | `Zerotier/Settings`            | ✅        | ✅           |
 | `Zerotier/Network`             | ❌        | ❌           |
 
