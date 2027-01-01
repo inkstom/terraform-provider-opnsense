@@ -53,3 +53,33 @@ data "opnsense_openvpn_instance" "test" {
 		},
 	})
 }
+
+func TestAccOpenvpnClientOverwriteDataSource(t *testing.T) {
+	config := func(description string) string {
+		return fmt.Sprintf(`
+resource "opnsense_openvpn_client_overwrite" "test" {
+  common_name     = "tfacc-ds-client"
+  description     = %q
+  tunnel_network  = "10.52.0.0/24"
+  local_networks  = ["192.0.2.0/24"]
+  remote_networks = ["198.51.100.0/24"]
+  dns_servers     = ["192.0.2.53"]
+  push_reset      = true
+}
+
+data "opnsense_openvpn_client_overwrite" "test" {
+  id         = opnsense_openvpn_client_overwrite.test.id
+  depends_on = [opnsense_openvpn_client_overwrite.test]
+}
+`, description)
+	}
+	pairs := dsCovPairs("opnsense_openvpn_client_overwrite", "enabled", "common_name", "description", "tunnel_network", "local_networks.#", "remote_networks.#", "dns_servers.#", "push_reset")
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config("tfacc-ds-cso"), Check: pairs},
+			{Config: config("tfacc-ds-cso-upd"), Check: pairs},
+		},
+	})
+}
