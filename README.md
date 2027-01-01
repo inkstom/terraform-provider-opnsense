@@ -256,7 +256,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Haproxy/Settings/Lua`         | ❌        | ❌           |
 | `Haproxy/Settings/Mapfile`     | ❌        | ❌           |
 | `Haproxy/Settings/Server`      | ✅        | ✅           |
-| `Haproxy/Settings/User`        | ❌        | ❌           |
+| `Haproxy/Settings/User`        | ✅        | ✅           |
 | `Hwprobe/General`              | ✅        | ✅           |
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
