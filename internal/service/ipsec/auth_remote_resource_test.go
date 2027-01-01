@@ -28,7 +28,7 @@ func TestAccIpsecAuthRemoteResource(t *testing.T) {
 					[]string{},               // certificates
 					[]string{},               // public_keys
 					"Test IPsec Auth Remote", // description
-					pub,
+					pub, "",
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_ipsec_auth_remote.test", "enabled", "1"),
@@ -60,7 +60,7 @@ func TestAccIpsecAuthRemoteResource(t *testing.T) {
 					[]string{},                       // certificates - updated
 					[]string{},                       // public_keys - updated
 					"Updated Test IPsec Auth Remote", // description - updated
-					pub,
+					pub, "",
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_ipsec_auth_remote.test", "enabled", "1"),
@@ -80,7 +80,7 @@ func TestAccIpsecAuthRemoteResource(t *testing.T) {
 				Config: testAccAuthRemoteResourceConfig(
 					"1", "0", "pubkey", "", "", []string{},
 					[]string{"opnsense_ipsec_key_pair.test.id"},
-					"tfacc pubkey auth", pub,
+					"tfacc pubkey auth", pub, "",
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(res, "authentication", "pubkey"),
@@ -89,6 +89,26 @@ func TestAccIpsecAuthRemoteResource(t *testing.T) {
 				),
 			},
 			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			// Group and CA requirements (EAP RADIUS style).
+			{
+				Config: testAccAuthRemoteResourceConfig("1", "0", "eap-radius", "", "", []string{}, []string{}, "tfacc groups", pub,
+					"  groups          = [opnsense_auth_group.test.gid]\n  ca_certificates = [opnsense_trust_ca.test.ref_id]\n"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "groups.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(res, "groups.*", "opnsense_auth_group.test", "gid"),
+					resource.TestCheckResourceAttr(res, "ca_certificates.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(res, "ca_certificates.*", "opnsense_trust_ca.test", "ref_id"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			// Omitting them clears them.
+			{
+				Config: testAccAuthRemoteResourceConfig("1", "0", "eap-radius", "", "", []string{}, []string{}, "tfacc groups cleared", pub, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "groups.#", "0"),
+					resource.TestCheckResourceAttr(res, "ca_certificates.#", "0"),
+				),
+			},
 			// Delete testing automatically occurs in TestCase
 		},
 	})
@@ -104,6 +124,7 @@ func testAccAuthRemoteResourceConfig(
 	publicKeys []string,
 	description string,
 	pub string,
+	extra string,
 ) string {
 	certificatesLine := ""
 	if len(certificates) > 0 {
@@ -145,6 +166,20 @@ resource "opnsense_ipsec_key_pair" "test" {
   public_key = %[9]q
 }
 
+resource "opnsense_auth_group" "test" {
+  name = "tfacc-ipsec-remote"
+}
+
+resource "opnsense_trust_ca" "test" {
+  description = "tfacc-ipsec-remote-ca"
+  action      = "internal"
+  key_type    = "2048"
+  digest      = "sha256"
+  lifetime    = "365"
+  country     = "US"
+  common_name = "tfacc-ipsec-remote-ca"
+}
+
 resource "opnsense_ipsec_auth_remote" "test" {
   enabled          = %[1]q
   ipsec_connection = opnsense_ipsec_connection.parent.id
@@ -152,8 +187,8 @@ resource "opnsense_ipsec_auth_remote" "test" {
   authentication   = %[3]q
   auth_id          = %[4]q
   eap_id           = %[5]q
-%[6]s%[7]s  description    = %[8]q
+%[6]s%[7]s%[10]s  description    = %[8]q
 }
 `, enabled, round, authentication, authID, eapID,
-		certificatesLine, publicKeysLine, description, pub)
+		certificatesLine, publicKeysLine, description, pub, extra)
 }

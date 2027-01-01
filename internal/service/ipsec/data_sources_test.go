@@ -12,7 +12,7 @@ func TestAccIpsecDataSources(t *testing.T) {
 	pairs := map[string][]string{
 		"ipsec_connection":  {"enabled", "proposals.#", "version", "local_addresses.#", "remote_addresses.#", "rekey_time", "description"},
 		"ipsec_auth_local":  {"ipsec_connection", "round", "authentication", "auth_id", "description"},
-		"ipsec_auth_remote": {"ipsec_connection", "round", "authentication", "auth_id", "description"},
+		"ipsec_auth_remote": {"ipsec_connection", "round", "authentication", "auth_id", "groups.#", "ca_certificates.#", "description"},
 		"ipsec_child":       {"ipsec_connection", "mode", "local_networks.#", "remote_networks.#", "request_id", "description"},
 		"ipsec_psk":         {"identity_local", "identity_remote", "pre_shared_key", "type", "description"},
 		"ipsec_vti":         {"local_ip", "remote_ip", "tunnel_local_ip", "tunnel_remote_ip", "request_id"},
