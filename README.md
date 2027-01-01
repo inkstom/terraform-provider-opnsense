@@ -268,6 +268,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Netbird/Authentication`       | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
+| `Nut/Settings`                 | ✅        | ✅           |
 | `Quagga/General`               | ✅        | ✅           |
 | `Quagga/Bfd`                   | ✅        | ✅           |
 | `Quagga/Bfd/Neighbor`          | ✅        | ✅           |

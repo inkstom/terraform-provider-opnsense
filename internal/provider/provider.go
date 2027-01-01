@@ -33,6 +33,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nodeexporter"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ntopng"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/nut"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/openvpn"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/quagga"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/radvd"
@@ -359,6 +360,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		crowdsec.Resources(ctx),
 		chrony.Resources(ctx),
 		wol.Resources(ctx),
+		nut.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -411,6 +413,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		crowdsec.DataSources(ctx),
 		chrony.DataSources(ctx),
 		wol.DataSources(ctx),
+		nut.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
