@@ -14,20 +14,24 @@ Query Forwarding section allows for entering arbitrary nameservers to forward qu
 ```terraform
 // Query Forward
 resource "opnsense_unbound_forward" "query" {
-  domain = "example.lan"
-  server_ip = "192.168.1.2"
+  domain      = "example.lan"
+  server_ip   = "192.168.1.2"
   server_port = 853
 }
 
 // DoT forward
 resource "opnsense_unbound_forward" "dot" {
   enabled = false
-  type = "dot"
+  type    = "dot"
 
-  domain = "example.dev"
-  server_ip = "192.168.1.1"
+  domain      = "example.dev"
+  server_ip   = "192.168.1.1"
   server_port = 53
-  verify_cn = "example.dev"
+  verify_cn   = "example.dev"
+
+  forward_first        = true
+  forward_tcp_upstream = true
+  description          = "DoT forward for example.dev"
 }
 ```
 
@@ -41,7 +45,10 @@ resource "opnsense_unbound_forward" "dot" {
 
 ### Optional
 
+- `description` (String) You may enter a description here for your reference (not parsed). When unset, the value on the firewall is kept.
 - `enabled` (Boolean) Enable this query forward.  Defaults to `true`.
+- `forward_first` (Boolean) If a forwarded query is met with a SERVFAIL error, and this option is enabled, Unbound will fall back to normal recursive resolution for this query as if no query forwarding had been specified. The fallback will only occur after a delay, so consider refining any server timeouts as needed. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use this setting. When unset, the value on the firewall is kept; new forwards get `false`.
+- `forward_tcp_upstream` (Boolean) Upstream queries use TCP only for transport regardless of global flag tcp-upstream. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use tcp only. When unset, the value on the firewall is kept; new forwards get `false`.
 - `server_port` (Number) Port of DNS server, for usual DNS use `53`, if you use DoT set it to `853`. Defaults to `53`.
 - `type` (String) Type of forward. Available values: `query`, `dot`. Defaults to `query`.
 - `verify_cn` (String) The Common Name of the DNS server (e.g. `dns.example.com`). This field is required to verify its TLS certificate. DNS-over-TLS is susceptible to man-in-the-middle attacks unless certificates can be verified. Set to `""` to accept self-signed yet also potentially fraudulent certificates. Must be set when `type` is `dot`.

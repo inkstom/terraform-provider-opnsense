@@ -28,6 +28,10 @@ func toDot(f *unbound.Forward) *unbound.Dot {
 		Server:   f.Server,
 		Port:     f.Port,
 		VerifyCN: f.VerifyCN,
+
+		ForwardFirst:       f.ForwardFirst,
+		ForwardTcpUpstream: f.ForwardTcpUpstream,
+		Description:        f.Description,
 	}
 }
 
@@ -43,6 +47,29 @@ func (r *forwardResource) updateForward(ctx context.Context, id string, forward 
 		return r.client.Unbound().UpdateDot(ctx, id, toDot(forward))
 	}
 	return r.client.Unbound().UpdateForward(ctx, id, forward)
+}
+
+// resolveUnknown reads back the attributes that were unset (and so left out of
+// the write) and had no prior state, since their value is whatever OPNsense holds.
+func (r *forwardResource) resolveUnknown(ctx context.Context, data *forwardResourceModel) error {
+	if !data.ForwardFirst.IsUnknown() && !data.ForwardTCPUpstream.IsUnknown() && !data.Description.IsUnknown() {
+		return nil
+	}
+	read, err := r.client.Unbound().GetForward(ctx, data.Id.ValueString())
+	if err != nil {
+		return fmt.Errorf("unable to read forward after write, got error: %w", err)
+	}
+	m, _ := convertForwardStructToSchema(read)
+	if data.ForwardFirst.IsUnknown() {
+		data.ForwardFirst = m.ForwardFirst
+	}
+	if data.ForwardTCPUpstream.IsUnknown() {
+		data.ForwardTCPUpstream = m.ForwardTCPUpstream
+	}
+	if data.Description.IsUnknown() {
+		data.Description = m.Description
+	}
+	return nil
 }
 
 // Ensure provider defined types fully satisfy framework interfaces.
@@ -129,6 +156,10 @@ func (r *forwardResource) Create(ctx context.Context, req resource.CreateRequest
 
 	// Tag new resource with ID from OPNsense
 	data.Id = types.StringValue(id)
+	if err := r.resolveUnknown(ctx, data); err != nil {
+		resp.Diagnostics.AddError("Client Error", err.Error())
+		return
+	}
 
 	// Write logs using the tflog package
 	tflog.Trace(ctx, "created a resource")
@@ -200,6 +231,10 @@ func (r *forwardResource) Update(ctx context.Context, req resource.UpdateRequest
 	if err != nil {
 		resp.Diagnostics.AddError("Client Error",
 			fmt.Sprintf("Unable to create forward, got error: %s", err))
+		return
+	}
+	if err := r.resolveUnknown(ctx, data); err != nil {
+		resp.Diagnostics.AddError("Client Error", err.Error())
 		return
 	}
 

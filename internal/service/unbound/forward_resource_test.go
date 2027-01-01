@@ -6,6 +6,9 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccUnboundForwardResource(t *testing.T) {
@@ -129,6 +132,70 @@ func TestAccUnboundForwardResource_Disabled(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
+		},
+	})
+}
+
+// TestAccUnboundForwardResource_Options sets forward_first, forward_tcp_upstream
+// and description through the forward and the DoT endpoints, checks that
+// dropping them keeps the firewall's values, then clears them.
+func TestAccUnboundForwardResource_Options(t *testing.T) {
+	const res = "opnsense_unbound_forward.test"
+	config := func(fields string) string {
+		return `
+resource "opnsense_unbound_forward" "test" {
+  enabled   = false
+  domain    = "tfacc.example.com"
+  server_ip = "192.0.2.53"
+  ` + fields + `
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("forward_first = true\n  forward_tcp_upstream = true\n  description = \"tfacc forward\""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "forward_first", "true"),
+					resource.TestCheckResourceAttr(res, "forward_tcp_upstream", "true"),
+					resource.TestCheckResourceAttr(res, "description", "tfacc forward"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				Config: config("type = \"dot\"\n  server_port = 853\n  forward_first = false\n  forward_tcp_upstream = true\n  description = \"tfacc dot\""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "type", "dot"),
+					resource.TestCheckResourceAttr(res, "forward_first", "false"),
+					resource.TestCheckResourceAttr(res, "forward_tcp_upstream", "true"),
+					resource.TestCheckResourceAttr(res, "description", "tfacc dot"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				// Dropping them while the forward changes keeps the firewall's values.
+				Config: config(""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("forward_first"), knownvalue.Bool(false)),
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("forward_tcp_upstream"), knownvalue.Bool(true)),
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("description"), knownvalue.StringExact("tfacc dot")),
+				}},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "type", "query"),
+					resource.TestCheckResourceAttr(res, "forward_tcp_upstream", "true"),
+					resource.TestCheckResourceAttr(res, "description", "tfacc dot"),
+				),
+			},
+			{
+				Config: config("forward_tcp_upstream = false\n  description = \"\""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "forward_tcp_upstream", "false"),
+					resource.TestCheckResourceAttr(res, "description", ""),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
 		},
 	})
 }
