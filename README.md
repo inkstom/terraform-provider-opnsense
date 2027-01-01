@@ -315,6 +315,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Telegraf/General`             | ✅        | ✅           |
 | `Telegraf/Input`               | ✅        | ✅           |
 | `Telegraf/Output`              | ✅        | ✅           |
+| `Telegraf/Key`                 | ✅        | ✅           |
 | `Udpbroadcastrelay/Settings/Relay` | ✅        | ✅           |
 | `Wol/Host`                     | ✅        | ✅           |
 | `Zerotier/Settings`            | ✅        | ✅           |

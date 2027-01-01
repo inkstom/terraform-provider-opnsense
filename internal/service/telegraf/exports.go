@@ -13,6 +13,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(settingsDefinition),
 		generic.NewSingletonResource(inputDefinition),
 		generic.NewSingletonResource(outputDefinition),
+		generic.NewResource(tagDefinition),
 	}
 }
 
@@ -21,5 +22,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(settingsDefinition),
 		generic.NewDataSource(inputDefinition),
 		generic.NewDataSource(outputDefinition),
+		generic.NewDataSource(tagDefinition),
 	}
 }
