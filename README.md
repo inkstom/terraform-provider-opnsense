@@ -273,6 +273,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Quagga/Bgp/Redistribution`    | ✅        | ✅           |
 | `Quagga/Bgp/Route Map`         | ✅        | ✅           |
 | `Quagga/Ospf`                  | ✅        | ✅           |
+| `Quagga/Ospf/Area`             | ✅        | ✅           |
 | `Quagga/Ospf/Interface`        | ❌        | ❌           |
 | `Quagga/Ospf/Neighbor`         | ❌        | ❌           |
 | `Quagga/Ospf/Network`          | ❌        | ❌           |

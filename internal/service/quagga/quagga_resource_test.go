@@ -19,6 +19,15 @@ func quaggaPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-frr", "/api/quagga/bgp/get")
 }
 
+// quaggaFRR2PreCheck skips on os-frr 1.x (OPNsense 26.1), where OSPF networks
+// and interfaces name an area by its ID, areas have no ranges or prefix lists
+// and OSPFv3 has no areas. Only os-frr 2.0 serves ospf6settings/get_area.
+func quaggaFRR2PreCheck(t *testing.T) {
+	t.Helper()
+	quaggaPreCheck(t)
+	acctest.PluginPreCheck(t, "os-frr 2.0", "/api/quagga/ospf6settings/get_area")
+}
+
 // testAccQuaggaConfig builds a route map that references an AS path, prefix
 // list and community list, and a neighbor that uses the prefix list and
 // route map. The objects stay disabled so FRR never opens a session.
@@ -229,13 +238,19 @@ resource "opnsense_quagga_bgp_neighbor" "test" {
 func TestAccQuaggaDataSources_NotFound(t *testing.T) {
 	quaggaPreCheck(t)
 
+	// Types whose os-frr 1.x model differs; see quaggaFRR2PreCheck.
+	frr2 := map[string]bool{"opnsense_quagga_ospf_area": true}
 	for _, typ := range []string{
 		"opnsense_quagga_bgp_aspath", "opnsense_quagga_bgp_prefixlist", "opnsense_quagga_bgp_communitylist",
 		"opnsense_quagga_bgp_routemap", "opnsense_quagga_bgp_neighbor", "opnsense_quagga_bgp_redistribution",
 		"opnsense_quagga_bfd_neighbor", "opnsense_quagga_bgp_peergroup", "opnsense_quagga_static_route",
 		"opnsense_quagga_ospf_prefixlist",
+		"opnsense_quagga_ospf_area",
 	} {
 		t.Run(typ, func(t *testing.T) {
+			if frr2[typ] {
+				quaggaFRR2PreCheck(t)
+			}
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 				Steps: []resource.TestStep{
