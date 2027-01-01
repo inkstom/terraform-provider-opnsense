@@ -23,7 +23,8 @@ SHARDS = {
               "cron", "diagnostics", "firewallmap", "haproxy",
               "hostdiscovery", "hwprobe", "ids", "mdnsrepeater", "monit",
               "nodeexporter", "ntopng", "openvpn", "quagga", "radvd",
-              "redis", "syslog", "trafficshaper", "trust", "wireguard"],
+              "redis", "syslog", "tailscale", "trafficshaper", "trust",
+              "wireguard"],
 }
 # Non-service packages, tested with "other" on full-suite runs.
 EXTRA_OTHER = ["./internal/provider/...", "./internal/tools/...",

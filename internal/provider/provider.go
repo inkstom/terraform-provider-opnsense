@@ -37,6 +37,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routes"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routing"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/syslog"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/unbound"
@@ -347,6 +348,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		firewallmap.Resources(ctx),
 		haproxy.Resources(ctx),
 		hwprobe.Resources(ctx),
+		tailscale.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -393,6 +395,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		firewallmap.DataSources(ctx),
 		haproxy.DataSources(ctx),
 		hwprobe.DataSources(ctx),
+		tailscale.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
