@@ -266,6 +266,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Netbird/Settings`             | ✅        | ✅           |
 | `Netbird/Authentication`       | ✅        | ✅           |
+| `Netsnmp/User`                 | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
