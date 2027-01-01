@@ -59,6 +59,36 @@ func TestAccKeaDataSources(t *testing.T) {
 			config:   testAccDhcpv6ReservationResourceConfig("fd00:211::/64", "fd00:211::150", "00:03:00:01:aa:bb:cc:dd:ee:01", "tf-acc-ds-v6", "tf-acc kea v6 reservation data source"),
 			attrs:    []string{"id", "subnet_id", "ip_address", "duid", "hostname", "domain_search.#", "description"},
 		},
+		{
+			typ:      "opnsense_kea_dhcpv4_peer",
+			preCheck: acctest.AccPreCheck,
+			config:   testAccDhcpv4PeerResourceConfig("tfacc-ds-peer-v4", "http://192.0.2.2:8001/", "primary"),
+			attrs:    []string{"id", "name", "url", "role"},
+		},
+		{
+			typ:      "opnsense_kea_dhcpv6_peer",
+			preCheck: acctest.AccPreCheck,
+			config:   testAccDhcpv6PeerResourceConfig("tfacc-ds-peer-v6", "http://192.0.2.3:8001/", "standby"),
+			attrs:    []string{"id", "name", "url", "role"},
+		},
+		{
+			typ:      "opnsense_kea_peer",
+			preCheck: acctest.AccPreCheck,
+			config: `
+resource "opnsense_kea_peer" "test" {
+  name = "tfacc-ds-peer"
+  url  = "http://192.0.2.4:8001/"
+  role = "primary"
+}
+`,
+			attrs: []string{"id", "name", "url", "role"},
+		},
+		{
+			typ:      "opnsense_kea_dhcpv6_pd_pool",
+			preCheck: acctest.KeaDhcpv6PreCheck,
+			config:   testAccDhcpv6PdPoolResourceConfig("fd00:216::/64", "fd00:217::", "64", "80", "tf-acc kea v6 pd pool data source"),
+			attrs:    []string{"id", "subnet_id", "prefix", "prefix_len", "delegated_len", "description"},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.typ, func(t *testing.T) {
@@ -75,7 +105,8 @@ func TestAccKeaDataSources(t *testing.T) {
 }
 
 func TestAccKeaDataSources_NotFound(t *testing.T) {
-	for _, typ := range []string{"opnsense_kea_dhcpv4_subnet", "opnsense_kea_dhcpv4_reservation", "opnsense_kea_dhcpv6_subnet", "opnsense_kea_dhcpv6_reservation"} {
+	for _, typ := range []string{"opnsense_kea_dhcpv4_subnet", "opnsense_kea_dhcpv4_reservation", "opnsense_kea_dhcpv6_subnet", "opnsense_kea_dhcpv6_reservation",
+		"opnsense_kea_dhcpv4_peer", "opnsense_kea_dhcpv6_peer", "opnsense_kea_peer", "opnsense_kea_dhcpv6_pd_pool"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acctest.AccPreCheck(t) },
