@@ -21,6 +21,8 @@ var clientDefinition = generic.Definition[wireguard.Client, clientResourceModel]
 	FromModel: convertClientSchemaToStruct,
 	ToModel:   convertClientStructToSchema,
 
+	MergeWriteOnly: mergeClientWriteOnly,
+
 	GetID: func(m *clientResourceModel) types.String { return m.Id },
 	SetID: func(m *clientResourceModel, id types.String) { m.Id = id },
 

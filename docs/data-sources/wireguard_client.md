@@ -21,6 +21,9 @@ Client resources can be used to setup Wireguard clients.
 - `enabled` (Boolean) Whether this client config is enabled.
 - `keep_alive` (Number) The persistent keepalive interval in seconds.
 - `name` (String) Name of the client config.
+- `private_key` (String, Sensitive) Private key of this peer stored for the Peer generator. OPNsense 26.7.3 and later.
+- `private_key_wo` (String, Sensitive) Always null; write-only in the resource.
+- `private_key_wo_version` (Number) Always null; only used by the resource.
 - `psk` (String, Sensitive) Shared secret (PSK) for this peer.
 - `public_key` (String) Public key of this client config.
 - `server_address` (String) The public IP address the endpoint listens to.

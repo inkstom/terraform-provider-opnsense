@@ -1,10 +1,12 @@
 package wireguard_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
 func TestAccWireguardClientResource(t *testing.T) {
@@ -62,6 +64,103 @@ func TestAccWireguardClientResource_WithPSK(t *testing.T) {
 			},
 		},
 	})
+}
+
+// private_key exists from OPNsense 26.7.3. Unset keeps the stored key out of
+// state and in OPNsense (read through the data source); "" removes it.
+func TestAccWireguardClientResource_PrivateKey(t *testing.T) {
+	const rs, ds = "opnsense_wireguard_client.test", "data.opnsense_wireguard_client.test"
+	const k1, k2 = "iEn5o1vV+ijYQiWXjV9qprTCeOcx2g2VDmMwLcmp5Vk=", "2JUWD6TiFXO8lfecWgBC5jBOO2saNUWkkUxtRi41dUo="
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t); acctest.MinVersionPreCheck(t, "26.7.3") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(25, `private_key = "`+k1+`"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rs, "private_key", k1),
+					resource.TestCheckResourceAttrPair(ds, "private_key", rs, "private_key"),
+				),
+			},
+			{ResourceName: rs, ImportState: true, ImportStateVerify: true},
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(25, `private_key = "`+k2+`"`),
+				Check:  resource.TestCheckResourceAttr(ds, "private_key", k2),
+			},
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(30, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(rs, "private_key"),
+					resource.TestCheckResourceAttr(rs, "keep_alive", "30"),
+					resource.TestCheckResourceAttr(ds, "private_key", k2),
+				),
+			},
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(30, `private_key = ""`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(rs, "private_key", ""),
+					resource.TestCheckResourceAttr(ds, "private_key", ""),
+				),
+			},
+		},
+	})
+}
+
+// private_key_wo never reaches plan or state; OPNsense stores it.
+func TestAccWireguardClientResource_PrivateKeyWriteOnly(t *testing.T) {
+	const rs, ds = "opnsense_wireguard_client.test", "data.opnsense_wireguard_client.test"
+	const k1, k2 = "iEn5o1vV+ijYQiWXjV9qprTCeOcx2g2VDmMwLcmp5Vk=", "2JUWD6TiFXO8lfecWgBC5jBOO2saNUWkkUxtRi41dUo="
+	wo := func(key string, version int) string {
+		return fmt.Sprintf("private_key_wo = %q\n  private_key_wo_version = %d", key, version)
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t); acctest.MinVersionPreCheck(t, "26.7.3") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_11_0)},
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(25, wo(k1, 1)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(rs, "private_key"),
+					resource.TestCheckNoResourceAttr(rs, "private_key_wo"),
+					resource.TestCheckResourceAttr(rs, "private_key_wo_version", "1"),
+					resource.TestCheckResourceAttr(ds, "private_key", k1),
+				),
+			},
+			// A new key without a version bump plans nothing.
+			{Config: testAccWireguardClientPrivateKeyConfig(25, wo(k2, 1)), PlanOnly: true},
+			{
+				Config: testAccWireguardClientPrivateKeyConfig(25, wo(k2, 2)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(rs, "private_key"),
+					resource.TestCheckResourceAttr(ds, "private_key", k2),
+				),
+			},
+			{
+				ResourceName:            rs,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"private_key", "private_key_wo_version"},
+			},
+		},
+	})
+}
+
+func testAccWireguardClientPrivateKeyConfig(keepAlive int, extra string) string {
+	return fmt.Sprintf(`
+resource "opnsense_wireguard_client" "test" {
+  name           = "tfacc-privkey-client"
+  public_key     = "ng28gpVw6F9YYsXTdPtfglAsGU1ET+ePrTFDfOzGniw="
+  tunnel_address = ["192.0.2.12/32"]
+  keep_alive     = %d
+  %s
+}
+
+data "opnsense_wireguard_client" "test" {
+  id         = opnsense_wireguard_client.test.id
+  depends_on = [opnsense_wireguard_client.test]
+}
+`, keepAlive, extra)
 }
 
 func testAccWireguardClientResourceConfig(name, pubkey, tunnelAddr string) string {
