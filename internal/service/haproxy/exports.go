@@ -20,5 +20,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 }
 
 func DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{}
+	return []func() datasource.DataSource{
+		generic.NewDataSource(serverDefinition),
+	}
 }
