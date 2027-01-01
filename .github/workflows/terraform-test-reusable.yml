@@ -24,8 +24,6 @@ permissions:
   contents: read
 
 env:
-  OPNSENSE_SSH_PORT: 8022
-  OPNSENSE_WEB_PORT: 8443
   TERRAFORM_PLUGIN_URI: "registry.terraform.io/inkstom/opnsense"
   OPNSENSE_KEA_DHCPV6_IFACE: wan
 
@@ -67,72 +65,7 @@ jobs:
         id: plan
         env:
           PACKAGES: ${{ inputs.packages }}
-        run: |
-          python3 << 'EOF'
-          import json, os, sys
-
-          # Each shard runs on its own runner with its own OPNsense VM, so
-          # shards run in parallel while tests within a shard stay serial.
-          # Long-running suites get a dedicated shard; everything else shares
-          # "other". Every internal/service/<pkg> directory MUST be assigned
-          # to a shard — the check below fails the run otherwise.
-          SHARDS = {
-              "firewall": ["firewall"],
-              "unbound": ["unbound"],
-              "ipsec": ["ipsec"],
-              # DHCP, DNS and interface/routing suites, split from "other" so
-              # neither shard is about twice as long as the dedicated ones.
-              "network": ["dhcrelay", "dnsmasq", "dyndns", "interfaces", "kea",
-                          "routes", "routing"],
-              "other": ["acmeclient", "auth", "bind", "caddy", "captiveportal", "core",
-                        "cron", "diagnostics", "firewallmap", "haproxy",
-                        "hostdiscovery", "hwprobe", "ids", "mdnsrepeater", "monit",
-                        "nodeexporter", "ntopng", "openvpn", "quagga", "radvd",
-                        "redis", "syslog", "trafficshaper", "trust", "wireguard"],
-          }
-          # Non-service packages, tested with "other" on full-suite runs.
-          EXTRA_OTHER = ["./internal/provider/...", "./internal/tools/...",
-                         "./internal/validators/..."]
-
-          assigned = {p for pkgs in SHARDS.values() for p in pkgs}
-          on_disk = {d for d in os.listdir("internal/service")
-                     if os.path.isdir(os.path.join("internal/service", d))}
-          unassigned = sorted(on_disk - assigned)
-          if unassigned:
-              sys.exit("internal/service packages not assigned to any shard: "
-                       f"{unassigned}. Add them to SHARDS in "
-                       ".github/workflows/terraform-test-reusable.yml.")
-
-          requested = os.environ["PACKAGES"].split()
-          matrix = []
-          if requested == ["./..."]:
-              for name, pkgs in SHARDS.items():
-                  paths = [f"./internal/service/{p}/..." for p in pkgs]
-                  if name == "other":
-                      paths += EXTRA_OTHER
-                  matrix.append({"name": name, "packages": " ".join(paths)})
-          else:
-              services = []
-              for path in requested:
-                  parts = path.split("/")
-                  if parts[1:3] != ["internal", "service"] or len(parts) < 4:
-                      sys.exit(f"unexpected package path: {path}")
-                  services.append(parts[3])
-              unknown = sorted(set(services) - assigned)
-              if unknown:
-                  sys.exit(f"requested packages not assigned to any shard: {unknown}")
-              for name, pkgs in SHARDS.items():
-                  hit = [p for p in pkgs if p in services]
-                  if hit:
-                      matrix.append({"name": name,
-                                     "packages": " ".join(f"./internal/service/{p}/..." for p in hit)})
-
-          if not matrix:
-              sys.exit("no test shards matched the requested packages")
-          print(json.dumps(matrix, indent=2))
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write("matrix=" + json.dumps(matrix) + "\n")
-          EOF
+        run: python3 scripts/ci/plan-shards.py
 
   test:
     name: test (${{ matrix.name }})
@@ -208,70 +141,11 @@ jobs:
           else
             echo "::warning::/dev/kvm not available; the OPNsense VM runs without hardware acceleration"
           fi
-      - name: Start opnsense VM
-        id: start-vm
-        run: |
-          qemu-system-x86_64 -accel kvm -accel tcg -cpu max -m 6144 -smp 2 -hda opnsense-images/opnsense.qcow2 \
-          -netdev user,id=user.0,hostfwd=tcp::${{ env.OPNSENSE_SSH_PORT }}-:22,hostfwd=tcp::${{ env.OPNSENSE_WEB_PORT }}-:443 \
-          -device virtio-net,netdev=user.0 \
-          -netdev user,id=lagg.1,restrict=on -device virtio-net,netdev=lagg.1 \
-          -netdev user,id=lagg.2,restrict=on -device virtio-net,netdev=lagg.2 \
-          -chardev file,path=/tmp/opnsense-console.log,id=qga0 \
-          -device isa-serial,chardev=qga0 \
-          -device virtio-serial \
-          -chardev socket,path=/tmp/qemu-virtconsole.sock,server=on,wait=off,id=qvt0 \
-          -device virtconsole,chardev=qvt0 \
-          -chardev socket,path=/tmp/qemu-virtserialport.sock,server=on,wait=off,id=qvsp0 \
-          -device virtserialport,chardev=qvsp0,name=org.qemu.guest_agent.0 \
-          -nographic &
-          QEMU_PID="$!"
-          echo "qemu-pid=${QEMU_PID}" >> "$GITHUB_OUTPUT"
-          sleep 5
-          [ -d "/proc/${QEMU_PID}" ] || (echo "QEMU process not found" && exit 1)
-      # Replaces a fixed 180s sleep: boot takes well under that with KVM.
-      - name: Wait for QEMU guest agent
-        run: |
-          python3 << 'EOF'
-          import json, os, select, socket, sys, time
-          SOCK = os.environ.get("QEMU_GA_SOCKET", "/tmp/qemu-virtserialport.sock")
-          deadline = time.monotonic() + 420
-          while time.monotonic() < deadline:
-              try:
-                  with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-                      s.settimeout(3)
-                      s.connect(SOCK)
-                      s.sendall((json.dumps({"execute": "guest-ping"}) + "\n").encode())
-                      ready, _, _ = select.select([s], [], [], 3)
-                      if ready and b'"return"' in s.recv(8192):
-                          print("Guest agent is ready", flush=True)
-                          sys.exit(0)
-              except Exception:
-                  pass
-              time.sleep(3)
-          print("ERROR: Guest agent not ready after 420s", file=sys.stderr)
-          sys.exit(1)
-          EOF
-      - name: Create API key
-        id: apikey
-        run: |
-          python3 scripts/create-apikey.py 2> "$GITHUB_OUTPUT"
-      - name: Setup env vars for tests
-        run: |
-          {
-            echo "OPNSENSE_API_KEY=${{ steps.apikey.outputs.key }}";
-            echo "OPNSENSE_API_SECRET=${{ steps.apikey.outputs.secret }}";
-            echo "OPNSENSE_URI=https://localhost:${{ env.OPNSENSE_WEB_PORT }}";
-            echo "OPNSENSE_ALLOW_INSECURE=true";
-          } >> "$GITHUB_ENV"
-      - name: Configure OPNsense for tests
-        run: python3 scripts/configure-opnsense.py
       - name: Run terraform tests
+        env:
+          OPNSENSE_IMAGE: opnsense-images/opnsense.qcow2
+          OPNSENSE_VM_MEMORY: 6144
+          PACKAGES: ${{ matrix.packages }}
         run: |
-          env TF_ACC=1 go test -v -p 1 -timeout 80m ${{ matrix.packages }}
-      - name: Show OPNsense console
-        if: failure()
-        run: tail -n 100 /tmp/opnsense-console.log || true
-      - name: Stop opnsense VM
-        if: always()
-        run: |
-          kill -9 ${{ steps.start-vm.outputs.qemu-pid }} || true
+          # shellcheck disable=SC2086 # PACKAGES is a space-separated list
+          scripts/ci/acc-vm.sh -- env TF_ACC=1 go test -v -p 1 -timeout 80m $PACKAGES

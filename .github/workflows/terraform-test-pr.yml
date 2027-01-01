@@ -28,34 +28,8 @@ jobs:
       - name: Detect changed packages
         id: detect
         run: |
-          ALL_CHANGED=$(git diff --name-only origin/main...HEAD)
-
-          # Check for any Go source or module file changes
-          GO_FILES=$(echo "$ALL_CHANGED" | grep '\.go$' || true)
-          MOD_CHANGED=$(echo "$ALL_CHANGED" | grep -E '^go\.(mod|sum)$' || true)
-
-          if [ -z "$GO_FILES" ] && [ -z "$MOD_CHANGED" ]; then
-            echo "No Go files changed — skipping tests"
-            echo "packages=" >> "$GITHUB_OUTPUT"
-          elif [ -n "$MOD_CHANGED" ]; then
-            echo "go.mod/go.sum changed — running full suite"
-            echo "packages=./..." >> "$GITHUB_OUTPUT"
-          else
-            CORE_CHANGED=$(echo "$GO_FILES" | grep -E '^(main\.go|internal/tools/|internal/acctest/|internal/provider/|internal/validators/)' || true)
-            if [ -n "$CORE_CHANGED" ]; then
-              echo "Core files changed — running full suite"
-              echo "packages=./..." >> "$GITHUB_OUTPUT"
-            else
-              SERVICE_PKGS=$(echo "$GO_FILES" | grep '^internal/service/' | sed 's|^\(internal/service/[^/]*\)/.*|\1|' | sort -u | sed 's|^|./|; s|$|/...|' | tr '\n' ' ' | sed 's/ $//')
-              if [ -z "$SERVICE_PKGS" ]; then
-                echo "No relevant packages detected — running full suite"
-                echo "packages=./..." >> "$GITHUB_OUTPUT"
-              else
-                echo "Changed service packages: ${SERVICE_PKGS}"
-                echo "packages=${SERVICE_PKGS}" >> "$GITHUB_OUTPUT"
-              fi
-            fi
-          fi
+          PACKAGES=$(scripts/ci/changed-packages.sh origin/main)
+          echo "packages=${PACKAGES}" >> "$GITHUB_OUTPUT"
 
   test:
     needs: detect-changes

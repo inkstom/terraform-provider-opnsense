@@ -29,11 +29,8 @@ permissions:
 
 env:
   OPNSENSE_VERSION: ${{ inputs.opnsense-version }}
-  OPNSENSE_URL: "https://files.bsd.ac/opnsense-qemu/opnsense-${{ inputs.opnsense-version }}.qcow2"
   OPNSENSE_SHA1: ${{ inputs.opnsense-sha1 }}
   OPNSENSE_TARGET_PATCH: ${{ inputs.opnsense-target-patch }}
-  OPNSENSE_SSH_PORT: 8022
-  OPNSENSE_WEB_PORT: 8443
 
 jobs:
   opnsense-image:
@@ -55,15 +52,6 @@ jobs:
           path: opnsense-images
           key: ${{ steps.key.outputs.key }}
           restore-keys: ${{ steps.key.outputs.key }}-
-      - name: Create opnsense image directory
-        if: steps.cache.outputs.cache-matched-key == ''
-        run: mkdir -p opnsense-images
-      - name: Download OPNsense image
-        if: steps.cache.outputs.cache-matched-key == ''
-        run: curl -L "$OPNSENSE_URL" -o opnsense-images/opnsense.qcow2
-      - name: Verify OPNsense image
-        if: steps.cache.outputs.cache-matched-key == ''
-        run: echo "$OPNSENSE_SHA1  opnsense-images/opnsense.qcow2" | sha1sum -c -
       - name: Disable triggers
         if: steps.cache.outputs.cache-matched-key == ''
         run: |
@@ -91,51 +79,10 @@ jobs:
           else
             echo "::warning::/dev/kvm not available; the OPNsense VM runs without hardware acceleration"
           fi
-      - name: Start opnsense VM
+      # Download, verify, upgrade (target patch tripwire), install plugins, shut down.
+      - name: Build OPNsense image
         if: steps.cache.outputs.cache-matched-key == ''
-        id: start-vm
-        run: |
-          qemu-system-x86_64 -accel kvm -accel tcg -cpu max -m 6144 -smp 2 -hda opnsense-images/opnsense.qcow2 \
-          -netdev user,id=user.0,hostfwd=tcp::${{ env.OPNSENSE_SSH_PORT }}-:22,hostfwd=tcp::${{ env.OPNSENSE_WEB_PORT }}-:443 \
-          -device virtio-net,netdev=user.0 \
-          -chardev file,path=/tmp/opnsense-console.log,id=qga0 \
-          -device isa-serial,chardev=qga0 \
-          -device virtio-serial \
-          -chardev socket,path=/tmp/qemu-virtconsole.sock,server=on,wait=off,id=qvt0 \
-          -device virtconsole,chardev=qvt0 \
-          -chardev socket,path=/tmp/qemu-virtserialport.sock,server=on,wait=off,id=qvsp0 \
-          -device virtserialport,chardev=qvsp0,name=org.qemu.guest_agent.0 \
-          -nographic &
-          QEMU_PID="$!"
-          echo "qemu-pid=${QEMU_PID}" >> "$GITHUB_OUTPUT"
-          sleep 5 # upgrade-opnsense.py waits up to 10 minutes for the guest agent
-          [ -d "/proc/${QEMU_PID}" ] || (echo "QEMU process not found" && exit 1)
-      - name: Upgrade OPNsense to the latest patch level of its release
-        if: steps.cache.outputs.cache-matched-key == ''
-        # The bsd.ac image ships OPNsense 26.1 base. Multiple DNAT bugs
-        # were fixed in 26.1.1-26.1.3 (community changelog) that cause
-        # /api/firewall/d_nat/addRule to return 500. Apply patches first.
-        # Fails if the resulting version != OPNSENSE_TARGET_PATCH.
-        run: python3 scripts/upgrade-opnsense.py
-      - name: Install OPNsense plugins
-        if: steps.cache.outputs.cache-matched-key == ''
-        run: python3 scripts/install-plugins.py
-      - name: Shutdown OPNsense VM
-        if: steps.cache.outputs.cache-matched-key == ''
-        run: |
-          python3 scripts/shutdown-opnsense.py
-          echo "Waiting for QEMU (PID ${{ steps.start-vm.outputs.qemu-pid }}) to exit..."
-          for i in $(seq 1 60); do
-            [ -d "/proc/${{ steps.start-vm.outputs.qemu-pid }}" ] || { echo "VM exited after $((i * 2))s"; break; }
-            sleep 2
-          done
-          [ -d "/proc/${{ steps.start-vm.outputs.qemu-pid }}" ] && kill -9 "${{ steps.start-vm.outputs.qemu-pid }}" || true
-      - name: Show OPNsense console
-        if: failure()
-        run: tail -n 100 /tmp/opnsense-console.log || true
-      - name: Stop opnsense VM
-        if: always() && steps.start-vm.outputs.qemu-pid != ''
-        run: kill -9 ${{ steps.start-vm.outputs.qemu-pid }} || true
+        run: scripts/ci/acc-vm.sh --build opnsense-images/opnsense.qcow2
       - name: Save OPNsense image cache
         if: steps.cache.outputs.cache-matched-key == ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

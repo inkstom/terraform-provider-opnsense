@@ -37,11 +37,17 @@ export OPNSENSE_API_SECRET="your-api-secret"
 export OPNSENSE_ALLOW_INSECURE="true"  # for self-signed certs
 ```
 
+To run tests against a throwaway CI-identical VM on a Linux host with KVM and qemu (the same script every CI job uses; the prepared image is built once and cached under `OPNSENSE_IMAGE_CACHE`):
+```bash
+OPNSENSE_VERSION=26.7 OPNSENSE_SHA1=85adfabb6b1e23beec8673e4bbe83e869666f954 OPNSENSE_TARGET_PATCH=26.7.11 \
+  OPNSENSE_IMAGE_CACHE=~/.cache/opnsense-images scripts/ci/acc-vm.sh -- env TF_ACC=1 go test -v -p 1 ./internal/service/cron/...
+```
+
 Always use `-p 1` when running `go test` directly for acceptance tests — the shared OPNsense instance cannot handle concurrent test runs.
 
 The CI OPNsense VM only has a single `wan` interface. Tests referencing interfaces must work with this minimal setup.
 
-CI runs the acceptance suite as parallel shards — one runner + one OPNsense VM per shard, defined in the `SHARDS` map in the `plan` job of `.github/workflows/terraform-test-reusable.yml`. **If you add a new `internal/service/<pkg>` package, you must assign it to a shard there** (usually `other`, or `network` for DHCP, DNS, interface and routing services; give it a dedicated shard if its suite runs long). The `plan` job fails the build if a service package is unassigned.
+CI runs the acceptance suite as parallel shards — one runner + one OPNsense VM per shard, defined in the `SHARDS` map in `scripts/ci/plan-shards.py` (shared by the GitHub workflows and `.gitea/workflows/acceptance.yml`). **If you add a new `internal/service/<pkg>` package, you must assign it to a shard there** (usually `other`, or `network` for DHCP, DNS, interface and routing services; give it a dedicated shard if its suite runs long). The `plan` job fails the build if a service package is unassigned.
 
 ## Architecture
 
