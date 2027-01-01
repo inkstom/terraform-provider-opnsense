@@ -21,11 +21,12 @@ SHARDS = {
                 "routes", "routing"],
     "other": ["acmeclient", "auth", "bind", "caddy", "captiveportal",
               "chrony", "core", "cron", "crowdsec", "diagnostics",
-              "firewallmap", "haproxy", "hostdiscovery", "hwprobe", "ids",
-              "lldpd", "mdnsrepeater", "monit", "netbird", "netsnmp",
-              "nodeexporter", "ntopng", "nut", "openvpn", "quagga", "radvd",
-              "redis", "syslog", "tailscale", "trafficshaper", "trust",
-              "udpbroadcastrelay", "wireguard", "wol", "zerotier"],
+              "dnscryptproxy", "firewallmap", "haproxy", "hostdiscovery",
+              "hwprobe", "ids", "lldpd", "mdnsrepeater", "monit", "netbird",
+              "netsnmp", "nodeexporter", "ntopng", "nut", "openvpn",
+              "quagga", "radvd", "redis", "syslog", "tailscale",
+              "trafficshaper", "trust", "udpbroadcastrelay", "wireguard",
+              "wol", "zerotier"],
 }
 # Non-service packages, tested with "other" on full-suite runs.
 EXTRA_OTHER = ["./internal/provider/...", "./internal/tools/...",

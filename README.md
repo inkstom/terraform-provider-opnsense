@@ -242,6 +242,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Caddy/OpenVPN Static Key`     | ✅        | ✅           |
 | `Chrony/General`               | ✅        | ✅           |
 | `Crowdsec/General`             | ✅        | ✅           |
+| `Dnscryptproxy/General`        | ✅        | ✅           |
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |

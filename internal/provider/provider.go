@@ -17,6 +17,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/crowdsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dhcrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/diagnostics"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnscryptproxy"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnsmasq"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dyndns"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/firewall"
@@ -367,6 +368,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		udpbroadcastrelay.Resources(ctx),
 		netsnmp.Resources(ctx),
 		lldpd.Resources(ctx),
+		dnscryptproxy.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -423,6 +425,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		udpbroadcastrelay.DataSources(ctx),
 		netsnmp.DataSources(ctx),
 		lldpd.DataSources(ctx),
+		dnscryptproxy.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
