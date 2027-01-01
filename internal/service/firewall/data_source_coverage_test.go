@@ -87,8 +87,41 @@ data "opnsense_firewall_nat_npt" "test" {
 	})
 }
 
+func TestAccFirewallAliasDataSource(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: `
+resource "opnsense_firewall_category" "test" {
+  name = "tf-acc-ds-alias"
+}
+
+resource "opnsense_firewall_alias" "test" {
+  name        = "tfacc_ds_alias"
+  type        = "urltable"
+  content     = ["http://127.0.0.1:1/list.txt"]
+  update_freq = 1
+  auth_type   = "Basic"
+  username    = "tfacc_user"
+  password    = "tfacc_secret"
+  stats       = true
+  categories  = [opnsense_firewall_category.test.id]
+  description = "tf acc ds"
+}
+
+data "opnsense_firewall_alias" "test" {
+  id = opnsense_firewall_alias.test.id
+}
+`,
+			Check: dsCovPairs("opnsense_firewall_alias", "enabled", "name", "type", "ip_protocol.#", "interface", "content.#",
+				"categories.#", "update_freq", "path_expression", "auth_type", "username", "password", "expire", "stats", "description"),
+		}},
+	})
+}
+
 func TestAccFirewallDataSources_NotFound(t *testing.T) {
-	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt"} {
+	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt", "opnsense_firewall_alias"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acctest.AccPreCheck(t) },

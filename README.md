@@ -129,7 +129,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Dnsmasq/Settings/Option`        | ✅        | ✅           |
 | `Dnsmasq/Settings/Range`         | ✅        | ✅           |
 | `Dnsmasq/Settings/Tag`           | ✅        | ✅           |
-| `Firewall/Alias`                 | ✅        | 🚧           |
+| `Firewall/Alias`                 | ✅        | ✅           |
 | `Firewall/Alias/GeoIP`           | ✅        | ✅           |
 | `Firewall/Category`              | ✅        | ✅           |
 | `Firewall/Filter`                | ✅        | 🚧           |
