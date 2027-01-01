@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -34,8 +35,10 @@ type firewallLocation struct {
 }
 
 type filterInterfaceBlock struct {
-	Invert    types.Bool `tfsdk:"invert"`
-	Interface types.Set  `tfsdk:"interface"`
+	Invert           types.Bool `tfsdk:"invert"`
+	Interface        types.Set  `tfsdk:"interface"`
+	ReceivedOn       types.Set  `tfsdk:"received_on"`
+	ReceivedOnInvert types.Bool `tfsdk:"received_on_invert"`
 }
 
 type filterFilterBlock struct {
@@ -46,6 +49,7 @@ type filterFilterBlock struct {
 	IPProtocol    types.String      `tfsdk:"ip_protocol"`
 	Protocol      types.String      `tfsdk:"protocol"`
 	ICMPType      types.Set         `tfsdk:"icmp_type"`
+	ICMP6Type     types.Set         `tfsdk:"icmp6_type"`
 	Source        *firewallLocation `tfsdk:"source"`
 	Destination   *firewallLocation `tfsdk:"destination"`
 	Log           types.Bool        `tfsdk:"log"`
@@ -53,6 +57,7 @@ type filterFilterBlock struct {
 	TCPFlagsOutOf types.Set         `tfsdk:"tcp_flags_out_of"`
 	TCPFlagsAny   types.Bool        `tfsdk:"tcp_flags_any"`
 	Schedule      types.String      `tfsdk:"schedule"`
+	DivertTo      types.String      `tfsdk:"divert_to"`
 }
 
 type filterAdaptiveTimeouts struct {
@@ -74,13 +79,21 @@ type filterMax struct {
 }
 
 type filterStatefulFirewallBlock struct {
-	Type             types.String            `tfsdk:"type"`
-	Policy           types.String            `tfsdk:"policy"`
-	Timeout          types.Int64             `tfsdk:"timeout"`
-	AdaptiveTimeouts *filterAdaptiveTimeouts `tfsdk:"adaptive_timeouts"`
-	Max              *filterMax              `tfsdk:"max"`
-	OverloadTable    types.String            `tfsdk:"overload_table"`
-	NoPfsync         types.Bool              `tfsdk:"no_pfsync"`
+	Type               types.String            `tfsdk:"type"`
+	Policy             types.String            `tfsdk:"policy"`
+	Timeout            types.Int64             `tfsdk:"timeout"`
+	UDPFirstTimeout    types.Int64             `tfsdk:"udp_first_timeout"`
+	UDPSingleTimeout   types.Int64             `tfsdk:"udp_single_timeout"`
+	UDPMultipleTimeout types.Int64             `tfsdk:"udp_multiple_timeout"`
+	AdaptiveTimeouts   *filterAdaptiveTimeouts `tfsdk:"adaptive_timeouts"`
+	Max                *filterMax              `tfsdk:"max"`
+	OverloadTable      types.String            `tfsdk:"overload_table"`
+	NoPfsync           types.Bool              `tfsdk:"no_pfsync"`
+}
+
+type filterRateLimitingBlock struct {
+	Packets types.Int64 `tfsdk:"packets"`
+	Seconds types.Int64 `tfsdk:"seconds"`
 }
 
 type filterTrafficShapingBlock struct {
@@ -113,10 +126,12 @@ type filterResourceModel struct {
 	NoXMLRPCSync types.Bool   `tfsdk:"no_xmlrpc_sync"`
 	Description  types.String `tfsdk:"description"`
 	Categories   types.Set    `tfsdk:"categories"`
+	Note         types.String `tfsdk:"note"`
 
 	Interface        *filterInterfaceBlock        `tfsdk:"interface"`
 	Filter           *filterFilterBlock           `tfsdk:"filter"`
 	StatefulFirewall *filterStatefulFirewallBlock `tfsdk:"stateful_firewall"`
+	RateLimiting     *filterRateLimitingBlock     `tfsdk:"rate_limiting"`
 	TrafficShaping   *filterTrafficShapingBlock   `tfsdk:"traffic_shaping"`
 	SourceRouting    *filterSourceRoutingBlock    `tfsdk:"source_routing"`
 	Priority         *filterPriorityBlock         `tfsdk:"priority"`
@@ -182,6 +197,7 @@ func filterResourceSchema() schema.Schema {
 					setvalidator.ValueStringsAre(validators.IsUUIDv4()),
 				},
 			},
+			"note": noteResourceAttribute(),
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the resource.",
@@ -204,6 +220,19 @@ func filterResourceSchema() schema.Schema {
 						Computed:            true,
 						ElementType:         types.StringType,
 						Default:             setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{})),
+					},
+					"received_on": schema.SetAttribute{
+						MarkdownDescription: "Only match packets that were initially received on the selected interfaces or groups. This is mostly relevant for out direction rules when creating a security zone ruleset (OPNsense only accepts it on `out` rules). OPNsense 26.7.3 and later; older versions read it back as `[]`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `[]`.",
+						Optional:            true,
+						Computed:            true,
+						ElementType:         types.StringType,
+						PlanModifiers:       []planmodifier.Set{setplanmodifier.UseStateForUnknown()},
+					},
+					"received_on_invert": schema.BoolAttribute{
+						MarkdownDescription: "Match packets that were not received on the selected interface. OPNsense 26.7.3 and later; older versions read it back as `false`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `false`.",
+						Optional:            true,
+						Computed:            true,
+						PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 					},
 				},
 			},
@@ -413,6 +442,16 @@ func filterResourceSchema() schema.Schema {
 							)),
 						},
 					},
+					"icmp6_type": schema.SetAttribute{
+						MarkdownDescription: "If the transport protocol is `IPV6-ICMP` (with `ip_protocol = \"inet6\"`), this option allows you to specify the ICMPv6 types. Defaults to `[]`.",
+						Optional:            true,
+						Computed:            true,
+						ElementType:         types.StringType,
+						Default:             setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{})),
+						Validators: []validator.Set{
+							setvalidator.ValueStringsAre(stringvalidator.OneOf(icmp6TypeNames()...)),
+						},
+					},
 					"source": schema.SingleNestedAttribute{
 						Optional: true,
 						Computed: true,
@@ -529,6 +568,12 @@ func filterResourceSchema() schema.Schema {
 						Computed:            true,
 						Default:             stringdefault.StaticString(""),
 					},
+					"divert_to": schema.StringAttribute{
+						MarkdownDescription: "Send packets matching this rule to the service specified, when the service is not running, packets will be dropped. OPNsense offers `8000` (Intrusion Detection). Defaults to `\"\"`.",
+						Optional:            true,
+						Computed:            true,
+						Default:             stringdefault.StaticString(""),
+					},
 				},
 			},
 			"stateful_firewall": schema.SingleNestedAttribute{
@@ -537,9 +582,12 @@ func filterResourceSchema() schema.Schema {
 				Default: objectdefault.StaticValue(
 					types.ObjectValueMust(
 						map[string]attr.Type{
-							"type":    types.StringType,
-							"policy":  types.StringType,
-							"timeout": types.Int64Type,
+							"type":                 types.StringType,
+							"policy":               types.StringType,
+							"timeout":              types.Int64Type,
+							"udp_first_timeout":    types.Int64Type,
+							"udp_single_timeout":   types.Int64Type,
+							"udp_multiple_timeout": types.Int64Type,
 							"adaptive_timeouts": types.ObjectType{
 								AttrTypes: map[string]attr.Type{
 									"start": types.Int64Type,
@@ -564,9 +612,12 @@ func filterResourceSchema() schema.Schema {
 							"no_pfsync":      types.BoolType,
 						},
 						map[string]attr.Value{
-							"type":    types.StringValue("keep"),
-							"policy":  types.StringValue(""),
-							"timeout": types.Int64Value(-1),
+							"type":                 types.StringValue("keep"),
+							"policy":               types.StringValue(""),
+							"timeout":              types.Int64Value(-1),
+							"udp_first_timeout":    types.Int64Value(-1),
+							"udp_single_timeout":   types.Int64Value(-1),
+							"udp_multiple_timeout": types.Int64Value(-1),
 							"adaptive_timeouts": types.ObjectValueMust(
 								map[string]attr.Type{
 									"start": types.Int64Type,
@@ -633,6 +684,24 @@ func filterResourceSchema() schema.Schema {
 					},
 					"timeout": schema.Int64Attribute{
 						MarkdownDescription: "State Timeout in seconds (TCP only). Defaults to `-1`.",
+						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(-1),
+					},
+					"udp_first_timeout": schema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds after the first UDP packet. Defaults to `-1` (system default).",
+						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(-1),
+					},
+					"udp_single_timeout": schema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds if the source host sends more than one UDP packet but the destination host has never sent one back (pf `udp.single`). Defaults to `-1` (system default).",
+						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(-1),
+					},
+					"udp_multiple_timeout": schema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds if both hosts have sent UDP packets (pf `udp.multiple`). Defaults to `-1` (system default).",
 						Optional:            true,
 						Computed:            true,
 						Default:             int64default.StaticInt64(-1),
@@ -770,6 +839,31 @@ func filterResourceSchema() schema.Schema {
 						Optional:            true,
 						Computed:            true,
 						Default:             booldefault.StaticBool(false),
+					},
+				},
+			},
+			"rate_limiting": schema.SingleNestedAttribute{
+				MarkdownDescription: "Maximum packet rate of this rule (pf `max-pkt-rate`). OPNsense 26.7.2 and later; older versions read it back as `-1`.",
+				Optional:            true,
+				Computed:            true,
+				Default: objectdefault.StaticValue(
+					types.ObjectValueMust(
+						map[string]attr.Type{"packets": types.Int64Type, "seconds": types.Int64Type},
+						map[string]attr.Value{"packets": types.Int64Value(-1), "seconds": types.Int64Value(-1)},
+					),
+				),
+				Attributes: map[string]schema.Attribute{
+					"packets": schema.Int64Attribute{
+						MarkdownDescription: "Maximum number of packets allowed during the configured time interval. Set together with `seconds`. Defaults to `-1` (no limit).",
+						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(-1),
+					},
+					"seconds": schema.Int64Attribute{
+						MarkdownDescription: "Time interval in seconds over which the maximum packet rate is measured. Set together with `packets`. Defaults to `-1` (no limit).",
+						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(-1),
 					},
 				},
 			},
@@ -990,6 +1084,7 @@ func filterDataSourceSchema() dschema.Schema {
 				Computed:            true,
 				ElementType:         types.StringType,
 			},
+			"note": noteDataSourceAttribute(),
 			"interface": dschema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]dschema.Attribute{
@@ -1001,6 +1096,15 @@ func filterDataSourceSchema() dschema.Schema {
 						MarkdownDescription: "The interfaces the filter rule is applied on. An empty set indicates a floating rule that applies to all interfaces.",
 						Computed:            true,
 						ElementType:         types.StringType,
+					},
+					"received_on": dschema.SetAttribute{
+						MarkdownDescription: "The interfaces or groups packets must initially have been received on. Always `[]` before OPNsense 26.7.3.",
+						Computed:            true,
+						ElementType:         types.StringType,
+					},
+					"received_on_invert": dschema.BoolAttribute{
+						MarkdownDescription: "Whether packets must not have been received on `received_on`. Always `false` before OPNsense 26.7.3.",
+						Computed:            true,
 					},
 				},
 			},
@@ -1033,6 +1137,11 @@ func filterDataSourceSchema() dschema.Schema {
 					},
 					"icmp_type": dschema.SetAttribute{
 						MarkdownDescription: "If the transport protocol is ICMP, this option allows you to specify the ICMP types.",
+						Computed:            true,
+						ElementType:         types.StringType,
+					},
+					"icmp6_type": dschema.SetAttribute{
+						MarkdownDescription: "The ICMPv6 types this rule matches.",
 						Computed:            true,
 						ElementType:         types.StringType,
 					},
@@ -1092,6 +1201,10 @@ func filterDataSourceSchema() dschema.Schema {
 						MarkdownDescription: "Rules can also be scheduled to be active at specific days or time ranges, you can create schedules in Firewall ‣ Advanced ‣ Schedules and select one in the rule. If the rule times out the states will be removed and the rule will be skipped. This means, if there is still a matching rule after the scheduled rule that allows the traffic, it will be used instead. Keep this in mind when using scheduled rules, and carefully build the ruleset around them, e.g., with additional block rules.",
 						Computed:            true,
 					},
+					"divert_to": dschema.StringAttribute{
+						MarkdownDescription: "The service (divert socket) packets matching this rule are sent to, e.g. `8000` (Intrusion Detection).",
+						Computed:            true,
+					},
 				},
 			},
 			"stateful_firewall": dschema.SingleNestedAttribute{
@@ -1107,6 +1220,18 @@ func filterDataSourceSchema() dschema.Schema {
 					},
 					"timeout": dschema.Int64Attribute{
 						MarkdownDescription: "State Timeout in seconds (TCP only).",
+						Computed:            true,
+					},
+					"udp_first_timeout": dschema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds after the first UDP packet.",
+						Computed:            true,
+					},
+					"udp_single_timeout": dschema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds if the source host sends more than one UDP packet but the destination host has never sent one back.",
+						Computed:            true,
+					},
+					"udp_multiple_timeout": dschema.Int64Attribute{
+						MarkdownDescription: "The state timeout in seconds if both hosts have sent UDP packets.",
 						Computed:            true,
 					},
 					"adaptive_timeouts": dschema.SingleNestedAttribute{
@@ -1162,6 +1287,20 @@ func filterDataSourceSchema() dschema.Schema {
 					},
 					"no_pfsync": dschema.BoolAttribute{
 						MarkdownDescription: "Whether states created by this rule are prevented from being synced with pfsync.",
+						Computed:            true,
+					},
+				},
+			},
+			"rate_limiting": dschema.SingleNestedAttribute{
+				MarkdownDescription: "Maximum packet rate of this rule. Always `-1` before OPNsense 26.7.2.",
+				Computed:            true,
+				Attributes: map[string]dschema.Attribute{
+					"packets": dschema.Int64Attribute{
+						MarkdownDescription: "Maximum number of packets allowed during the configured time interval.",
+						Computed:            true,
+					},
+					"seconds": dschema.Int64Attribute{
+						MarkdownDescription: "Time interval in seconds over which the maximum packet rate is measured.",
 						Computed:            true,
 					},
 				},
@@ -1257,7 +1396,17 @@ func convertFilterSchemaToStruct(d *filterResourceModel) (*firewall.Filter, erro
 		d.Interface.Interface.ElementsAs(context.Background(), &interfaceList, false)
 		sort.Strings(interfaceList)
 		result.Interface = api.SelectedMapList(interfaceList)
+		// 26.7.3+ fields are sent only when set: unset keeps the stored value.
+		if !d.Interface.ReceivedOn.IsNull() && !d.Interface.ReceivedOn.IsUnknown() {
+			receivedOn := api.SelectedMapList(tools.SetToStringSlice(d.Interface.ReceivedOn))
+			result.ReceivedOn = &receivedOn
+		}
+		if !d.Interface.ReceivedOnInvert.IsNull() && !d.Interface.ReceivedOnInvert.IsUnknown() {
+			result.ReceivedOnInvert = tools.BoolToString(d.Interface.ReceivedOnInvert.ValueBool())
+		}
 	}
+
+	result.Audit = noteToAudit(d.Note)
 
 	// Parse 'Filter' block
 	if d.Filter != nil {
@@ -1269,6 +1418,10 @@ func convertFilterSchemaToStruct(d *filterResourceModel) (*firewall.Filter, erro
 		result.Protocol = api.SelectedMap(d.Filter.Protocol.ValueString())
 		result.Log = tools.BoolToString(d.Filter.Log.ValueBool())
 		result.Schedule = api.SelectedMap(d.Filter.Schedule.ValueString())
+		divertTo := api.SelectedMap(d.Filter.DivertTo.ValueString())
+		result.DivertTo = &divertTo
+		icmp6Types := api.SelectedMapList(icmp6TypesToAPI(tools.SetToStringSlice(d.Filter.ICMP6Type)))
+		result.ICMP6Type = &icmp6Types
 
 		// ICMP Type
 		if !d.Filter.ICMPType.IsNull() && !d.Filter.ICMPType.IsUnknown() {
@@ -1321,6 +1474,9 @@ func convertFilterSchemaToStruct(d *filterResourceModel) (*firewall.Filter, erro
 		result.StateTimeout = tools.Int64ToStringNegative(d.StatefulFirewall.Timeout.ValueInt64())
 		result.OverloadTable = api.SelectedMap(d.StatefulFirewall.OverloadTable.ValueString())
 		result.NoPfsync = tools.BoolToString(d.StatefulFirewall.NoPfsync.ValueBool())
+		result.UDPFirstTimeout = new(tools.Int64ToStringNegative(d.StatefulFirewall.UDPFirstTimeout.ValueInt64()))
+		result.UDPSingleTimeout = new(tools.Int64ToStringNegative(d.StatefulFirewall.UDPSingleTimeout.ValueInt64()))
+		result.UDPMultipleTimeout = new(tools.Int64ToStringNegative(d.StatefulFirewall.UDPMultipleTimeout.ValueInt64()))
 
 		if d.StatefulFirewall.AdaptiveTimeouts != nil {
 			result.AdaptiveTimeoutsStart = tools.Int64ToStringNegative(d.StatefulFirewall.AdaptiveTimeouts.Start.ValueInt64())
@@ -1338,6 +1494,11 @@ func convertFilterSchemaToStruct(d *filterResourceModel) (*firewall.Filter, erro
 				result.MaxNewConnectionsSeconds = tools.Int64ToStringNegative(d.StatefulFirewall.Max.NewConnections.Seconds.ValueInt64())
 			}
 		}
+	}
+
+	if d.RateLimiting != nil {
+		result.MaxPacketRateCount = new(tools.Int64ToStringNegative(d.RateLimiting.Packets.ValueInt64()))
+		result.MaxPacketRateSeconds = new(tools.Int64ToStringNegative(d.RateLimiting.Seconds.ValueInt64()))
 	}
 
 	// Parse 'TrafficShaping' block
@@ -1376,6 +1537,7 @@ func convertFilterStructToSchema(d *firewall.Filter) (*filterResourceModel, erro
 		Sequence:     tools.StringToInt64Null(d.Sequence),
 		NoXMLRPCSync: types.BoolValue(tools.StringToBool(d.NoXMLRPCSync)),
 		Description:  tools.StringOrNull(d.Description),
+		Note:         auditToNote(d.Audit),
 	}
 
 	// Parse 'Categories'
@@ -1385,8 +1547,10 @@ func convertFilterStructToSchema(d *firewall.Filter) (*filterResourceModel, erro
 	// Parse 'Interface' block
 	interfaceSet := tools.StringSliceToSet(d.Interface)
 	model.Interface = &filterInterfaceBlock{
-		Invert:    types.BoolValue(tools.StringToBool(d.InvertInterface)),
-		Interface: interfaceSet,
+		Invert:           types.BoolValue(tools.StringToBool(d.InvertInterface)),
+		Interface:        interfaceSet,
+		ReceivedOn:       tools.StringSliceToSet(derefOr(d.ReceivedOn, nil)),
+		ReceivedOnInvert: types.BoolValue(tools.StringToBool(d.ReceivedOnInvert)),
 	}
 
 	// Parse 'Filter' block
@@ -1399,6 +1563,8 @@ func convertFilterStructToSchema(d *firewall.Filter) (*filterResourceModel, erro
 		Protocol:     types.StringValue(d.Protocol.String()),
 		Log:          types.BoolValue(tools.StringToBool(d.Log)),
 		Schedule:     types.StringValue(d.Schedule.String()),
+		DivertTo:     types.StringValue(string(derefOr(d.DivertTo, ""))),
+		ICMP6Type:    tools.StringSliceToSet(icmp6TypesFromAPI(derefOr(d.ICMP6Type, nil))),
 		Source: &firewallLocation{
 			Net:    types.StringValue(d.SourceNet),
 			Port:   types.StringValue(d.SourcePort),
@@ -1426,11 +1592,14 @@ func convertFilterStructToSchema(d *firewall.Filter) (*filterResourceModel, erro
 
 	// Parse 'StatefulFirewall' block
 	model.StatefulFirewall = &filterStatefulFirewallBlock{
-		Type:          types.StringValue(d.StateType.String()),
-		Policy:        types.StringValue(d.StatePolicy.String()),
-		Timeout:       types.Int64Value(tools.StringToInt64(d.StateTimeout)),
-		OverloadTable: types.StringValue(d.OverloadTable.String()),
-		NoPfsync:      types.BoolValue(tools.StringToBool(d.NoPfsync)),
+		Type:               types.StringValue(d.StateType.String()),
+		Policy:             types.StringValue(d.StatePolicy.String()),
+		Timeout:            types.Int64Value(tools.StringToInt64(d.StateTimeout)),
+		OverloadTable:      types.StringValue(d.OverloadTable.String()),
+		NoPfsync:           types.BoolValue(tools.StringToBool(d.NoPfsync)),
+		UDPFirstTimeout:    types.Int64Value(tools.StringToInt64(derefOr(d.UDPFirstTimeout, ""))),
+		UDPSingleTimeout:   types.Int64Value(tools.StringToInt64(derefOr(d.UDPSingleTimeout, ""))),
+		UDPMultipleTimeout: types.Int64Value(tools.StringToInt64(derefOr(d.UDPMultipleTimeout, ""))),
 		AdaptiveTimeouts: &filterAdaptiveTimeouts{
 			Start: types.Int64Value(tools.StringToInt64(d.AdaptiveTimeoutsStart)),
 			End:   types.Int64Value(tools.StringToInt64(d.AdaptiveTimeoutsEnd)),
@@ -1445,6 +1614,11 @@ func convertFilterStructToSchema(d *firewall.Filter) (*filterResourceModel, erro
 				Seconds: types.Int64Value(tools.StringToInt64(d.MaxNewConnectionsSeconds)),
 			},
 		},
+	}
+
+	model.RateLimiting = &filterRateLimitingBlock{
+		Packets: types.Int64Value(tools.StringToInt64(derefOr(d.MaxPacketRateCount, ""))),
+		Seconds: types.Int64Value(tools.StringToInt64(derefOr(d.MaxPacketRateSeconds, ""))),
 	}
 
 	// Parse 'TrafficShaping' block
@@ -1647,4 +1821,47 @@ func filterResourceSchemaV0() schema.Schema {
 			},
 		},
 	}
+}
+
+// icmp6TypeKeys maps the ICMPv6 type names (as pf and the OPNsense form use
+// them) to the numeric option keys the API stores.
+var icmp6TypeKeys = map[string]string{
+	"unreach": "1", "toobig": "2", "timex": "3", "paramprob": "4",
+	"echoreq": "128", "echorep": "129", "listqry": "130", "listenrep": "131", "listendone": "132",
+	"routersol": "133", "routeradv": "134", "neighbrsol": "135", "neighbradv": "136", "redir": "137",
+	"routrrenum": "138", "niqry": "139", "nirep": "140", "mtraceresp": "200", "mtrace": "201",
+}
+
+func icmp6TypeNames() []string {
+	names := make([]string, 0, len(icmp6TypeKeys))
+	for n := range icmp6TypeKeys {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
+}
+
+func icmp6TypesToAPI(names []string) []string {
+	keys := make([]string, 0, len(names))
+	for _, n := range names {
+		keys = append(keys, icmp6TypeKeys[n])
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// icmp6TypesFromAPI keeps a key it doesn't know (a type added in a later
+// OPNsense version) as is.
+func icmp6TypesFromAPI(keys []string) []string {
+	names := make([]string, 0, len(keys))
+	for _, k := range keys {
+		name := k
+		for n, key := range icmp6TypeKeys {
+			if key == k {
+				name = n
+			}
+		}
+		names = append(names, name)
+	}
+	return names
 }

@@ -8,7 +8,6 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/errs"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/browningluke/terraform-provider-opnsense/internal/validators"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -132,7 +131,7 @@ func (r *filterResource) Create(ctx context.Context, req resource.CreateRequest,
 
 	// Tag new resource with ID from OPNsense
 	data.Id = types.StringValue(id)
-	r.resolveTCPFlagsAny(ctx, data, &resp.Diagnostics)
+	r.resolveUnknowns(ctx, data, &resp.Diagnostics)
 
 	// Write logs using the tflog package
 	tflog.Trace(ctx, "created a resource")
@@ -208,7 +207,7 @@ func (r *filterResource) Update(ctx context.Context, req resource.UpdateRequest,
 	}
 
 	// Save updated data into Terraform state
-	r.resolveTCPFlagsAny(ctx, data, &resp.Diagnostics)
+	r.resolveUnknowns(ctx, data, &resp.Diagnostics)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
@@ -294,9 +293,12 @@ func upgradeFilterStateV0toV1(ctx context.Context, req resource.UpgradeStateRequ
 
 		// Interface block (transform Set → nested with invert)
 		Interface: &filterInterfaceBlock{
-			Invert:    types.BoolValue(false),
-			Interface: oldState.Interface,
+			Invert:           types.BoolValue(false),
+			Interface:        oldState.Interface,
+			ReceivedOn:       types.SetValueMust(types.StringType, []attr.Value{}),
+			ReceivedOnInvert: types.BoolValue(false),
 		},
+		Note: types.StringValue(""),
 
 		// Filter block (consolidate many old top-level fields)
 		Filter: &filterFilterBlock{
@@ -307,6 +309,8 @@ func upgradeFilterStateV0toV1(ctx context.Context, req resource.UpgradeStateRequ
 			IPProtocol:    oldState.IPProtocol,
 			Protocol:      oldState.Protocol,
 			ICMPType:      types.SetValueMust(types.StringType, []attr.Value{}), // New field, default
+			ICMP6Type:     types.SetValueMust(types.StringType, []attr.Value{}), // New field, default
+			DivertTo:      types.StringValue(""),                                // New field, default
 			Source:        oldSource,
 			Destination:   oldDest,
 			Log:           oldState.Log,
@@ -317,9 +321,12 @@ func upgradeFilterStateV0toV1(ctx context.Context, req resource.UpgradeStateRequ
 
 		// Stateful Firewall block (new, all defaults)
 		StatefulFirewall: &filterStatefulFirewallBlock{
-			Type:    types.StringValue("keep"),
-			Policy:  types.StringValue(""),
-			Timeout: types.Int64Value(-1),
+			Type:               types.StringValue("keep"),
+			Policy:             types.StringValue(""),
+			Timeout:            types.Int64Value(-1),
+			UDPFirstTimeout:    types.Int64Value(-1),
+			UDPSingleTimeout:   types.Int64Value(-1),
+			UDPMultipleTimeout: types.Int64Value(-1),
 			AdaptiveTimeouts: &filterAdaptiveTimeouts{
 				Start: types.Int64Value(-1),
 				End:   types.Int64Value(-1),
@@ -337,6 +344,8 @@ func upgradeFilterStateV0toV1(ctx context.Context, req resource.UpgradeStateRequ
 			OverloadTable: types.StringValue(""),
 			NoPfsync:      types.BoolValue(false),
 		},
+
+		RateLimiting: &filterRateLimitingBlock{Packets: types.Int64Value(-1), Seconds: types.Int64Value(-1)},
 
 		// Traffic Shaping block (new, all defaults)
 		TrafficShaping: &filterTrafficShapingBlock{
@@ -376,10 +385,14 @@ func upgradeFilterStateV0toV1(ctx context.Context, req resource.UpgradeStateRequ
 	}
 }
 
-// resolveTCPFlagsAny fills an unset tcp_flags_any from the firewall after a write.
-// It isn't sent when unset, so the firewall keeps (or defaults) the value.
-func (r *filterResource) resolveTCPFlagsAny(ctx context.Context, data *filterResourceModel, diags *diag.Diagnostics) {
-	if data.Filter == nil || !data.Filter.TCPFlagsAny.IsUnknown() {
+// resolveUnknowns fills unset attributes that aren't sent when unset
+// (tcp_flags_any and the 26.7.x fields) from the firewall after a write, so the
+// firewall keeps (or defaults) the value.
+func (r *filterResource) resolveUnknowns(ctx context.Context, data *filterResourceModel, diags *diag.Diagnostics) {
+	unknown := data.Note.IsUnknown() ||
+		(data.Filter != nil && data.Filter.TCPFlagsAny.IsUnknown()) ||
+		(data.Interface != nil && (data.Interface.ReceivedOn.IsUnknown() || data.Interface.ReceivedOnInvert.IsUnknown()))
+	if !unknown {
 		return
 	}
 	f, err := r.client.Firewall().GetFilter(ctx, data.Id.ValueString())
@@ -387,5 +400,23 @@ func (r *filterResource) resolveTCPFlagsAny(ctx context.Context, data *filterRes
 		diags.AddError("Client Error", fmt.Sprintf("Unable to read firewall filter after write, got error: %s", err))
 		return
 	}
-	data.Filter.TCPFlagsAny = types.BoolValue(tools.StringToBool(f.TCPFlagsAny))
+	read, err := convertFilterStructToSchema(f)
+	if err != nil {
+		diags.AddError("Client Error", fmt.Sprintf("Unable to read firewall filter after write, got error: %s", err))
+		return
+	}
+	if data.Note.IsUnknown() {
+		data.Note = read.Note
+	}
+	if data.Filter != nil && data.Filter.TCPFlagsAny.IsUnknown() {
+		data.Filter.TCPFlagsAny = read.Filter.TCPFlagsAny
+	}
+	if data.Interface != nil {
+		if data.Interface.ReceivedOn.IsUnknown() {
+			data.Interface.ReceivedOn = read.Interface.ReceivedOn
+		}
+		if data.Interface.ReceivedOnInvert.IsUnknown() {
+			data.Interface.ReceivedOnInvert = read.Interface.ReceivedOnInvert
+		}
+	}
 }
