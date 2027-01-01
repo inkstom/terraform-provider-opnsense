@@ -33,6 +33,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(ospfRedistributionDefinition),
 		generic.NewResource(ospfRouteMapDefinition),
 		generic.NewSingletonResource(ospf6Definition),
+		generic.NewResource(ospf6AreaDefinition),
 		generic.NewResource(ospf6PrefixListDefinition),
 	}
 }
@@ -62,6 +63,7 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(ospfRedistributionDefinition),
 		generic.NewDataSource(ospfRouteMapDefinition),
 		generic.NewDataSource(ospf6Definition),
+		generic.NewDataSource(ospf6AreaDefinition),
 		generic.NewDataSource(ospf6PrefixListDefinition),
 	}
 }
