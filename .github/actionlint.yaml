@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # Gitea runner on m720q (.gitea/workflows/acceptance.yml)
+  labels:
+    - m720q-kvm

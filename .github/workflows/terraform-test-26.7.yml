@@ -18,6 +18,7 @@ on:
     paths:
       - '.github/workflows/terraform-test-26.7.yml'
       - '.github/workflows/build-opnsense-image-reusable.yml'
+      - 'scripts/ci/**'
   workflow_dispatch: {}
 
 permissions:
