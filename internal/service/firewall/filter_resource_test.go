@@ -649,32 +649,37 @@ func testAccCheckPfRule(name string, want, absent []string) resource.TestCheckFu
 		if !ok {
 			return fmt.Errorf("%s not found", name)
 		}
-		rules, err := testAccLoadedPfRules("filter rules")
-		if err != nil {
-			return err
-		}
-		label := `label "` + rs.Primary.ID + `"`
-		var text string
-		for _, rule := range rules {
-			if strings.Contains(rule, label) {
-				text += rule + "\n"
-			}
-		}
-		if text == "" {
-			return fmt.Errorf("no loaded pf rule with %s", label)
-		}
-		for _, w := range want {
-			if !strings.Contains(text, w) {
-				return fmt.Errorf("pf rules %q do not contain %q", text, w)
-			}
-		}
-		for _, a := range absent {
-			if strings.Contains(text, a) {
-				return fmt.Errorf("pf rules %q still contain %q", text, a)
-			}
-		}
-		return nil
+		return testAccCheckPfRules("filter rules", `label "`+rs.Primary.ID+`"`, want, absent)
 	}
+}
+
+// testAccCheckPfRules checks the loaded pf rules of a section that contain
+// match (NAT rules carry no label, so match on an address).
+func testAccCheckPfRules(section, match string, want, absent []string) error {
+	rules, err := testAccLoadedPfRules(section)
+	if err != nil {
+		return err
+	}
+	var text string
+	for _, rule := range rules {
+		if strings.Contains(rule, match) {
+			text += rule + "\n"
+		}
+	}
+	if text == "" {
+		return fmt.Errorf("no loaded pf %s with %s", section, match)
+	}
+	for _, w := range want {
+		if !strings.Contains(text, w) {
+			return fmt.Errorf("pf rules %q do not contain %q", text, w)
+		}
+	}
+	for _, a := range absent {
+		if strings.Contains(text, a) {
+			return fmt.Errorf("pf rules %q still contain %q", text, a)
+		}
+	}
+	return nil
 }
 
 // testAccLoadedPfRules lists the loaded pf rules of a section ("filter rules"

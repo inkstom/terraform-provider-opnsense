@@ -1,8 +1,11 @@
 package firewall
 
 import (
+	"fmt"
+
 	"github.com/browningluke/opnsense-go/pkg/firewall"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -40,4 +43,18 @@ func auditToNote(a *firewall.Audit) types.String {
 		return types.StringValue("")
 	}
 	return types.StringValue(a.UserData.Note)
+}
+
+// resolveNote fills an unset note from the firewall after a write, for
+// resources that store the plan instead of reading back.
+func resolveNote(note *types.String, get func() (*firewall.Audit, error), diags *diag.Diagnostics) {
+	if !note.IsUnknown() {
+		return
+	}
+	a, err := get()
+	if err != nil {
+		diags.AddError("Client Error", fmt.Sprintf("Unable to read the rule note after write, got error: %s", err))
+		return
+	}
+	*note = auditToNote(a)
 }

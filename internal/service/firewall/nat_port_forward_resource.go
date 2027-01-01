@@ -8,6 +8,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/errs"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -99,6 +100,7 @@ func (r *natPortForwardResource) Create(ctx context.Context, req resource.Create
 
 	// Tag new resource with ID from OPNsense
 	data.Id = types.StringValue(id)
+	r.resolveUnknowns(ctx, data, &resp.Diagnostics)
 
 	// Write logs using the tflog package
 	tflog.Trace(ctx, "created a resource")
@@ -172,6 +174,7 @@ func (r *natPortForwardResource) Update(ctx context.Context, req resource.Update
 			fmt.Sprintf("Unable to update firewall nat port forward, got error: %s", err))
 		return
 	}
+	r.resolveUnknowns(ctx, data, &resp.Diagnostics)
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -241,5 +244,29 @@ func upgradeNATPortForwardStateV1toV2(ctx context.Context, req resource.UpgradeS
 		tflog.Info(ctx, "Successfully upgraded NAT port forward resource state from v1 to v2", map[string]any{
 			"id": oldState.Id.ValueString(),
 		})
+	}
+}
+
+// resolveUnknowns fills attributes that aren't sent when unset (filter_rule,
+// note) from the firewall after a write, so the firewall keeps its value.
+func (r *natPortForwardResource) resolveUnknowns(ctx context.Context, data *natPortForwardResourceModel, diags *diag.Diagnostics) {
+	if !data.FilterRule.IsUnknown() && !data.Note.IsUnknown() {
+		return
+	}
+	f, err := r.client.Firewall().GetNatPortForward(ctx, data.Id.ValueString())
+	if err != nil {
+		diags.AddError("Client Error", fmt.Sprintf("Unable to read firewall nat port forward after write, got error: %s", err))
+		return
+	}
+	read, err := convertNATPortForwardStructToSchema(f)
+	if err != nil {
+		diags.AddError("Client Error", fmt.Sprintf("Unable to read firewall nat port forward after write, got error: %s", err))
+		return
+	}
+	if data.FilterRule.IsUnknown() {
+		data.FilterRule = read.FilterRule
+	}
+	if data.Note.IsUnknown() {
+		data.Note = read.Note
 	}
 }

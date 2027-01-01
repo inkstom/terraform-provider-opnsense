@@ -33,7 +33,11 @@ resource "opnsense_firewall_nat_port_forward" "wan_https_k3s_ingress" {
     port = "443"
   }
 
+  # Register an automatic filter rule instead of writing one by hand.
+  filter_rule = "register"
+
   description = "WAN HTTPS to k3s Traefik ingress VIP"
+  note        = "Public ingress for the cluster" # OPNsense 26.7.4 and later
 }
 ```
 
@@ -50,11 +54,17 @@ resource "opnsense_firewall_nat_port_forward" "wan_https_k3s_ingress" {
 
 - `description` (String) Optional description here for your reference (not parsed). Must be between 1 and 255 characters, on a single line.
 - `destination` (Attributes) (see [below for nested schema](#nestedatt--destination))
+- `disable_redirect` (Boolean) Enabling this option will disable redirection for traffic matching this rule (pf `no rdr`). OPNsense then requires `target.ip` and `target.port` to be `""`. Defaults to `false`.
 - `enabled` (Boolean) Enable this port forwarding rule. Defaults to `true`.
+- `filter_rule` (String) By default, firewall rules need to be created manually (`manual`), which is also the advised option. Alternatively you can use `pass`, which passes traffic on the nat rule (not visible in the rules tab) or `register` automatic interface rules which can be overruled via rules with a higher priority. Please keep in mind the destination for the rule should match the target defined in this NAT rule. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `manual`.
 - `ip_protocol` (String) Select the Internet Protocol version this rule applies to. Available values: `inet`, `inet6`. Defaults to `inet`.
 - `log` (Boolean) Log packets that are handled by this rule. Defaults to `false`.
+- `match_local_tag` (String) Only match packets that have this tag. Defaults to `""`.
 - `nat_reflection` (String) NAT reflection mode. One of `default`, `enable`, or `disable`. `default` means OPNsense uses the global firewall NAT reflection setting. Defaults to `default`.
+- `note` (String) Add a note to describe why this rule was created or changed. OPNsense 26.7.4 and later; older versions read it back as `""`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `""`.
+- `pool_options` (String) Choose how traffic is distributed when multiple target IPs are used: `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash` or `bitmask`. Defaults to `""` (OPNsense default).
 - `sequence` (Number) Specify the order of this port forwarding rule. Defaults to `1`.
+- `set_local_tag` (String) Assign a tag to packets matching this rule. Defaults to `""`.
 - `source` (Attributes) (see [below for nested schema](#nestedatt--source))
 
 ### Read-Only
