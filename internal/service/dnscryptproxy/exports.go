@@ -13,6 +13,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(settingsDefinition),
 		generic.NewSingletonResource(dnsblDefinition),
 		generic.NewResource(serverDefinition),
+		generic.NewResource(forwarderDefinition),
 	}
 }
 
@@ -21,5 +22,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(settingsDefinition),
 		generic.NewDataSource(dnsblDefinition),
 		generic.NewDataSource(serverDefinition),
+		generic.NewDataSource(forwarderDefinition),
 	}
 }
