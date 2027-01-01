@@ -14,6 +14,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(rulesetDefinition),
 		generic.NewResource(policyDefinition),
 		generic.NewResource(userRuleDefinition),
+		generic.NewResource(ruleAdjustmentDefinition),
 	}
 }
 
@@ -23,5 +24,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(rulesetDefinition),
 		generic.NewDataSource(policyDefinition),
 		generic.NewDataSource(userRuleDefinition),
+		generic.NewDataSource(ruleAdjustmentDefinition),
 	}
 }
