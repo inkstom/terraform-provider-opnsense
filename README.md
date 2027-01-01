@@ -94,7 +94,7 @@ Interested in contributing? Please see our [Contributing Guide](./CONTRIBUTING.m
 This provider is actively expanding to cover the OPNsense API. The tables below contain the current status of said coverage.
 
 - ✅ = Fully implemented
-- 🚧 = Missing acceptance tests
+- 🚧 = Missing acceptance tests (in the Data Source column: no test reads the data source back and compares it with the resource)
 - ❌ = Not implemented
 
 ### Core API
@@ -125,20 +125,20 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Dnsmasq/Settings`               | ✅        | ✅           |
 | `Dnsmasq/Settings/Boot`          | ✅        | ✅           |
 | `Dnsmasq/Settings/Domain`        | ✅        | ✅           |
-| `Dnsmasq/Settings/Host`          | ✅        | ✅           |
+| `Dnsmasq/Settings/Host`          | ✅        | 🚧           |
 | `Dnsmasq/Settings/Option`        | ✅        | ✅           |
 | `Dnsmasq/Settings/Range`         | ✅        | ✅           |
 | `Dnsmasq/Settings/Tag`           | ✅        | ✅           |
-| `Firewall/Alias`                 | ✅        | ✅           |
+| `Firewall/Alias`                 | ✅        | 🚧           |
 | `Firewall/Alias/GeoIP`           | ✅        | ✅           |
 | `Firewall/Category`              | ✅        | ✅           |
-| `Firewall/Filter`                | ✅        | ✅           |
+| `Firewall/Filter`                | ✅        | 🚧           |
 | `Firewall/Group`                 | ✅        | ✅           |
 | `Firewall/NPTv6`                 | ✅        | ✅           |
 | `Firewall/Source NAT`            | ✅        | ✅           |
 | `Firewall/Source NAT/Settings`   | ✅        | ✅           |
 | `Firewall/Destination NAT`       | ✅        | ✅           |
-| `Firewall/One-to-One NAT`        | ✅        | ✅           |
+| `Firewall/One-to-One NAT`        | ✅        | 🚧           |
 | `Hostdiscovery/Settings`         | ✅        | ✅           |
 | `IDS/Settings`                   | ✅        | ✅           |
 | `IDS/Settings/Policy`            | ✅        | ✅           |
@@ -155,7 +155,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Interfaces/Settings`            | ✅        | ✅           |
 | `Interfaces/Tap`                 | ✅        | ✅           |
 | `Interfaces/Vip`                 | ✅        | ✅           |
-| `Interfaces/Vlan`                | ✅        | ✅           |
+| `Interfaces/Vlan`                | ✅        | 🚧           |
 | `Interfaces/Vxlan`               | ✅        | ✅           |
 | `Interfaces/Wireless`            | ❌        | ❌           |
 | `Ipsec/Settings`                 | ✅        | ✅           |
@@ -171,22 +171,22 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Kea/CtrlAgent`                  | ✅        | ✅           |
 | `Kea/Ddns`                       | ✅        | ✅           |
 | `Kea/Dhcpv4`                     | ✅        | ✅           |
-| `Kea/Dhcpv4/Peer`                | ✅        | ✅           |
+| `Kea/Dhcpv4/Peer`                | ✅        | 🚧           |
 | `Kea/Dhcpv4/Option`              | ✅        | ✅           |
 | `Kea/Dhcpv4/Reservation`         | ✅        | ✅           |
 | `Kea/Dhcpv4/Subnet`              | ✅        | ✅           |
 | `Kea/Dhcpv6`                     | ✅        | ✅           |
 | `Kea/Dhcpv6/Option`              | ✅        | ✅           |
-| `Kea/Dhcpv6/PD Pool`             | ✅        | ✅           |
-| `Kea/Dhcpv6/Peer`                | ✅        | ✅           |
+| `Kea/Dhcpv6/PD Pool`             | ✅        | 🚧           |
+| `Kea/Dhcpv6/Peer`                | ✅        | 🚧           |
 | `Kea/Dhcpv6/Reservation`         | ✅        | ✅           |
 | `Kea/Dhcpv6/Subnet`              | ✅        | ✅           |
 | `Monit/Settings`                 | ✅        | ✅           |
 | `Monit/Settings/Alert`           | ✅        | ✅           |
 | `Monit/Settings/Service`         | ✅        | ✅           |
 | `Monit/Settings/Test`            | ✅        | ✅           |
-| `Openvpn/Client Overwrites`      | ✅        | ✅           |
-| `Openvpn/Instances`              | ✅        | ✅           |
+| `Openvpn/Client Overwrites`      | ✅        | 🚧           |
+| `Openvpn/Instances`              | ✅        | 🚧           |
 | `Openvpn/Instances/Static Key`   | ✅        | ✅           |
 | `Openvpn/Instances/Generate Key` | ✅ (ephemeral) |        |
 | `Radvd/Entry`                    | ✅        | ✅           |
@@ -202,11 +202,11 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Trust/CA`                       | ✅        | ✅           |
 | `Trust/Cert`                     | ✅        | ✅           |
 | `Trust/CRL`                      | ✅        | ✅           |
-| `Unbound/Settings`               | ✅        | ✅           |
-| `Unbound/Settings/Domain Override` | ✅      | ✅           |
-| `Unbound/Settings/Forward`       | ✅        | ✅           |
-| `Unbound/Settings/Host Alias`    | ✅        | ✅           |
-| `Unbound/Settings/Host Override` | ✅        | ✅           |
+| `Unbound/Settings`               | ✅        | 🚧           |
+| `Unbound/Settings/Domain Override` | ✅      | 🚧           |
+| `Unbound/Settings/Forward`       | ✅        | 🚧           |
+| `Unbound/Settings/Host Alias`    | ✅        | 🚧           |
+| `Unbound/Settings/Host Override` | ✅        | 🚧           |
 | `Unbound/Settings/ACL`           | ✅        | ✅           |
 | `Unbound/Settings/Dnsbl`         | ✅        | ✅           |
 | `Wireguard/Settings`             | ✅        | ✅           |
