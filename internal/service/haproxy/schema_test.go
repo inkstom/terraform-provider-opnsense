@@ -63,6 +63,16 @@ func TestFrontendRulesKeepOrder(t *testing.T) {
 	assert.Equal(t, "fe-id", model.FrontendId.ValueString())
 }
 
+func TestErrorFileCodeKey(t *testing.T) {
+	e, err := convertErrorFileSchemaToStruct(&errorFileResourceModel{Code: types.StringValue("503")})
+	require.NoError(t, err)
+	assert.Equal(t, api.SelectedMap("x503"), e.Code)
+
+	m, err := convertErrorFileStructToSchema(e)
+	require.NoError(t, err)
+	assert.Equal(t, "503", m.Code.ValueString())
+}
+
 func TestServerPortSentinel(t *testing.T) {
 	s, err := convertServerSchemaToStruct(&serverResourceModel{Port: types.Int64Value(-1)})
 	require.NoError(t, err)

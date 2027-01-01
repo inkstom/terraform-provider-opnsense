@@ -19,6 +19,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(userDefinition),
 		generic.NewResource(groupDefinition),
 		generic.NewResource(healthCheckDefinition),
+		generic.NewResource(errorFileDefinition),
 	}
 }
 
@@ -32,5 +33,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(userDefinition),
 		generic.NewDataSource(groupDefinition),
 		generic.NewDataSource(healthCheckDefinition),
+		generic.NewDataSource(errorFileDefinition),
 	}
 }

@@ -117,6 +117,7 @@ func TestAccHAProxyDataSources_NotFound(t *testing.T) {
 		"opnsense_haproxy_user",
 		"opnsense_haproxy_group",
 		"opnsense_haproxy_health_check",
+		"opnsense_haproxy_error_file",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
