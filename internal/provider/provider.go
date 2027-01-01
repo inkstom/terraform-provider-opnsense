@@ -42,6 +42,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/unbound"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/wireguard"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/zerotier"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
@@ -349,6 +350,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		haproxy.Resources(ctx),
 		hwprobe.Resources(ctx),
 		tailscale.Resources(ctx),
+		zerotier.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -396,6 +398,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		haproxy.DataSources(ctx),
 		hwprobe.DataSources(ctx),
 		tailscale.DataSources(ctx),
+		zerotier.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
