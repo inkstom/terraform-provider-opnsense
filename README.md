@@ -132,7 +132,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Firewall/Alias`                 | ✅        | ✅           |
 | `Firewall/Alias/GeoIP`           | ✅        | ✅           |
 | `Firewall/Category`              | ✅        | ✅           |
-| `Firewall/Filter`                | ✅        | 🚧           |
+| `Firewall/Filter`                | ✅        | ✅           |
 | `Firewall/Group`                 | ✅        | ✅           |
 | `Firewall/NPTv6`                 | ✅        | ✅           |
 | `Firewall/Source NAT`            | ✅        | ✅           |

@@ -120,8 +120,60 @@ data "opnsense_firewall_alias" "test" {
 	})
 }
 
+func TestAccFirewallFilterDataSource(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: `
+resource "opnsense_firewall_category" "test" {
+  name = "tf-acc-ds-filter"
+}
+
+resource "opnsense_firewall_filter" "test" {
+  enabled     = false
+  sequence    = 12
+  description = "tf acc ds"
+  categories  = [opnsense_firewall_category.test.id]
+  interface = {
+    interface = ["wan"]
+  }
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "IPV6-ICMP"
+    icmp6_type  = ["echoreq"]
+    log         = true
+    source = {
+      net = "2001:db8::/64"
+    }
+    destination = {
+      net    = "2001:db8:1::/64"
+      invert = true
+    }
+  }
+  stateful_firewall = {
+    udp_first_timeout = 30
+  }
+  internal_tagging = {
+    set_local = "tfacc"
+  }
+}
+
+data "opnsense_firewall_filter" "test" {
+  id = opnsense_firewall_filter.test.id
+}
+`,
+			Check: dsCovPairs("opnsense_firewall_filter", "enabled", "sequence", "description", "categories.#", "note",
+				"interface.interface.#", "filter.icmp6_type.#", "filter.destination.invert", "stateful_firewall.udp_first_timeout",
+				"rate_limiting.packets", "internal_tagging.set_local"),
+		}},
+	})
+}
+
 func TestAccFirewallDataSources_NotFound(t *testing.T) {
-	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt", "opnsense_firewall_alias"} {
+	for _, typ := range []string{"opnsense_firewall_group", "opnsense_firewall_nat_npt", "opnsense_firewall_alias", "opnsense_firewall_filter"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { acctest.AccPreCheck(t) },
