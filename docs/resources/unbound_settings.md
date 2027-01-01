@@ -62,6 +62,9 @@ resource "opnsense_unbound_settings" "settings" {
   general = {
     enabled = true
     port    = 53
+
+    # OPNsense 26.7.11 and later
+    safesearch_providers = ["google", "youtube"]
   }
 
   advanced = {
@@ -223,6 +226,7 @@ Optional:
 - `register_dhcp_static_mappings` (Boolean) When set, then DHCP static mappings will be registered in Unbound, so that their name can be resolved. You should also set the domain in `System: Settings: General` to the proper value. Defaults to `false`.
 - `register_ipv6_link_local` (Boolean) When set, then IPv6 link-local addresses will be registered in Unbound, allowing return of unreachable address when more than one listen interface is configured. Defaults to `true`.
 - `register_systems_records` (Boolean) When set, then A/AAAA records for the configured listen interfaces will be generated. Disable this to control which interface IP addresses are mapped to the system host/domain name as well as to restrict the amount of information exposed in replies to queries for the system host/domain name. Defaults to `true`.
+- `safesearch_providers` (Set of String) Force the usage of SafeSearch for selected providers: `google`, `duckduckgo`, `bing`, `youtube`, `pixabay`, `ecosia`. Set to `[]` to disable. When unset, the value on the firewall is kept. OPNsense 26.7.11 and later; older versions read it back as `[]`.
 
 ## Import
 

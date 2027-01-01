@@ -143,6 +143,73 @@ resource "opnsense_unbound_settings" "settings" {
 	})
 }
 
+// TestAccUnboundSettingsResource_safeSearchProviders sets safesearch_providers,
+// checks that dropping it from config keeps the firewall's value (also while
+// another setting changes), asks Unbound for the Bing SafeSearch redirect, and
+// clears it again.
+func TestAccUnboundSettingsResource_safeSearchProviders(t *testing.T) {
+	const name = "opnsense_unbound_settings.settings"
+	config := func(general, advanced string) string {
+		return `
+resource "opnsense_unbound_settings" "settings" {
+  general = {
+    enabled         = true
+    local_zone_type = "transparent"
+    ` + general + `
+  }
+
+  advanced = {
+    ` + advanced + `
+  }
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.MinVersionPreCheck(t, "26.7.11") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:             config("", ""),
+				ResourceName:       name,
+				ImportState:        true,
+				ImportStateId:      "unbound_settings",
+				ImportStatePersist: true,
+			},
+			{
+				Config: config(`safesearch_providers = ["bing", "youtube"]`, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "2"),
+					resource.TestCheckTypeSetElemAttr(name, "general.safesearch_providers.*", "bing"),
+					resource.TestCheckTypeSetElemAttr(name, "general.safesearch_providers.*", "youtube"),
+					testAccCheckDNSAnswer("bing.com", "A", "CNAME\tstrict.bing.com.", true),
+				),
+			},
+			{
+				Config:           config("", ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+			},
+			{
+				Config: config("", "hide_identity = true"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("general").AtMapKey("safesearch_providers"),
+							knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("bing"), knownvalue.StringExact("youtube")})),
+					},
+				},
+				Check: resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "2"),
+			},
+			{
+				Config: config("safesearch_providers = []", ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "0"),
+					resource.TestCheckResourceAttr(name, "advanced.hide_identity", "false"),
+					testAccCheckDNSAnswer("bing.com", "A", "CNAME\tstrict.bing.com.", false),
+				),
+			},
+		},
+	})
+}
+
 // TestAccUnboundSettingsResource_CreateBlocked verifies that attempting to create
 // this singleton resource without importing it first returns a clear error.
 func TestAccUnboundSettingsResource_CreateBlocked(t *testing.T) {
