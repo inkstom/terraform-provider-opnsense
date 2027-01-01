@@ -25,6 +25,7 @@ IPv6 network prefix translation rules (Firewall > NAT > NPTv6): map an internal 
 - `interface` (String) Choose which interface this rule applies to. Interface identifier, e.g. `wan`.
 - `internal_prefix` (String) Enter the internal IPv6 prefix (source) for this network prefix translation. For example `fd00:1::/64`.
 - `log` (Boolean) Log packets that are handled by this rule. Defaults to `false`.
+- `note` (String) Add a note to describe why this rule was created or changed. OPNsense 26.7.4 and later; older versions read it back as `""`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `""`.
 - `sequence` (Number) Sequence (order of evaluation), between `1` and `999999`. Defaults to `100`.
 - `track_interface` (String) Use prefix defined on the selected interface instead of the interface this rule applies to when target prefix is not provided. Interface identifier; the interface must have a prefix ID. Defaults to `""`.
 

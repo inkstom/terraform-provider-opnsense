@@ -24,6 +24,7 @@ type nptResourceModel struct {
 	TrackInterface types.String `tfsdk:"track_interface"`
 	Categories     types.Set    `tfsdk:"categories"`
 	Description    types.String `tfsdk:"description"`
+	Note           types.String `tfsdk:"note"`
 
 	Id types.String `tfsdk:"id"`
 }
@@ -84,6 +85,7 @@ func nptResourceSchema() schema.Schema {
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
 			},
+			"note": noteResourceAttribute(),
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the rule.",
@@ -104,6 +106,7 @@ func convertNptSchemaToStruct(d *nptResourceModel) (*firewall.NPT, error) {
 		TrackInterface: api.SelectedMap(d.TrackInterface.ValueString()),
 		Categories:     api.SelectedMapList(tools.SetToStringSlice(d.Categories)),
 		Description:    d.Description.ValueString(),
+		Audit:          noteToAudit(d.Note),
 	}, nil
 }
 
@@ -118,6 +121,7 @@ func convertNptStructToSchema(d *firewall.NPT) (*nptResourceModel, error) {
 		TrackInterface: types.StringValue(d.TrackInterface.String()),
 		Categories:     tools.StringSliceToSet(d.Categories),
 		Description:    types.StringValue(d.Description),
+		Note:           auditToNote(d.Audit),
 	}, nil
 }
 

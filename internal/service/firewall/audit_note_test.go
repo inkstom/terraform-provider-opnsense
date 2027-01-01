@@ -16,6 +16,16 @@ import (
 // opnsense_firewall_filter covers note in its own test.
 func TestAccFirewallRuleNote(t *testing.T) {
 	configs := map[string]string{
+		"opnsense_firewall_nat_npt": `
+resource "opnsense_firewall_nat_npt" "test" {
+  enabled         = false
+  interface       = "wan"
+  internal_prefix = "fd00:3::/64"
+  external_prefix = "2001:db8:5::/64"
+  description     = %q
+%s
+}
+`,
 		"opnsense_firewall_nat_one_to_one": `
 resource "opnsense_firewall_nat_one_to_one" "test" {
   enabled      = false
