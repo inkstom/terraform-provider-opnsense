@@ -319,6 +319,21 @@ $ TF_ACC=1 go test -v -p 1 ./internal/service/firewall/ -run TestAccFirewallFilt
 
 > **Note:** The `-p 1` flag is **required** to run tests serially, avoiding conflicts from concurrent access to the shared OPNsense instance.
 
+#### Running CI on Gitea (self-hosted m720q KVM runner)
+
+`.gitea/workflows/acceptance.yml` runs the same shards as GitHub (`scripts/ci/plan-shards.py`, one throwaway VM per shard via `scripts/ci/acc-vm.sh`) on Thomas's Gitea, https://gitea.tinks.us/inkstom/terraform-provider-opnsense/actions (runner label `m720q-kvm`), on both lanes (26.1, 26.7), plus build, vet, golangci-lint and go generate drift. A newer run on the same ref cancels the older one.
+
+- **Push a branch**: tests the packages changed against Gitea's `main` (the full suite when Gitea has no `main`, or when go.mod, core code or the harness changed). Gitea rejects pushes from shallow clones (`git fetch --unshallow` first). For commits without `.gitea/workflows/` it falls back to `.github/workflows/`, whose `ubuntu-latest` jobs never start there, so only push commits that contain it.
+  ```bash
+  $ git push https://gitea.tinks.us/inkstom/terraform-provider-opnsense.git <branch>
+  ```
+- **Dispatch** to pick packages and lanes (or Actions > Acceptance (m720q) > Run workflow in the web UI). `packages` defaults to `./...`, `lanes` to `26.1 26.7`:
+  ```bash
+  $ curl -fsS -X POST -H "Authorization: token $GITEA_TOKEN" -H 'Content-Type: application/json' \
+      https://gitea.tinks.us/api/v1/repos/inkstom/terraform-provider-opnsense/actions/workflows/acceptance.yml/dispatches \
+      -d '{"ref": "refs/heads/<branch>", "inputs": {"packages": "./internal/service/cron/...", "lanes": "26.7"}}'
+  ```
+
 ### Writing Tests
 
 Acceptance tests should follow this pattern:
