@@ -23,6 +23,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(generalDefinition),
 		generic.NewSingletonResource(ripDefinition),
 		generic.NewSingletonResource(staticDefinition),
+		generic.NewResource(staticRouteDefinition),
 	}
 }
 
@@ -41,5 +42,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(generalDefinition),
 		generic.NewDataSource(ripDefinition),
 		generic.NewDataSource(staticDefinition),
+		generic.NewDataSource(staticRouteDefinition),
 	}
 }
