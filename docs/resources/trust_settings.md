@@ -33,6 +33,11 @@ resource "opnsense_trust_settings" "settings" {
   fetch_crls                = false
   enable_legacy_sect        = true
   enable_config_constraints = false
+
+  # Global TLS policy for OpenSSL based services.
+  min_protocol = "TLSv1.2"
+  ciphersuites = ["TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"]
+  groups       = ["X25519", "secp384r1"]
 }
 ```
 
@@ -42,10 +47,15 @@ resource "opnsense_trust_settings" "settings" {
 ### Optional
 
 - `cipher_string` (Set of String) Set of TLS cipher names to allow (OpenSSL cipher-suite identifiers, e.g. `TLS_AES_256_GCM_SHA384`). When empty, OPNsense applies its built-in safe default set.
+- `ciphersuites` (Set of String) Sets the available ciphersuites for TLSv1.3 (OpenSSL names, e.g. `TLS_AES_256_GCM_SHA384`). Empty uses the OpenSSL defaults.
 - `enable_config_constraints` (Boolean) When enabled, OpenSSL policy constraints are enforced. Defaults to `false`.
 - `enable_legacy_sect` (Boolean) When enabled, the OpenSSL legacy provider section is active (enables older algorithms such as MD4, DES). Defaults to `true`.
 - `fetch_crls` (Boolean) When enabled, a cron job periodically fetches CRLs from distribution points embedded in certificates. Defaults to `false`.
+- `groups` (Set of String) DHGroups / Curves: limit the default set of built-in curves to be used when using the standard openssl configuration (OpenSSL names, e.g. `X25519`). Empty uses the OpenSSL defaults.
 - `install_crls` (Boolean) When enabled, fetched CRLs are automatically installed into the system trust store. Defaults to `false`.
+- `min_protocol` (String) Sets the minimum supported SSL or TLS version. One of `TLSv1`, `TLSv1.1`, `TLSv1.2`, `TLSv1.3`, or `""` for the OpenSSL default.
+- `min_protocol_dtls` (String) Sets the minimum supported DTLS version, when configuring `min_protocol` and leaving this empty, DTLS will be disabled. One of `DTLSv1`, `DTLSv1.1` (before OPNsense 26.7.1), `DTLSv1.2` (OPNsense 26.7.1 and later), or `""`.
+- `signature_algorithms` (Set of String) Sets the available SignatureAlgorithms. Any of `ECDSA+SHA256`, `ECDSA+SHA384`, `ECDSA+SHA512`, `ed25519:ed448`, `rsa_pss_pss_sha256`, `rsa_pss_pss_sha384`, `rsa_pss_pss_sha512`, `rsa_pss_rsae_sha256`, `rsa_pss_rsae_sha384`, `rsa_pss_rsae_sha512`, `RSA+SHA256`, `RSA+SHA384`, `RSA+SHA512`, `ECDSA+SHA224`, `RSA+SHA224`. Empty uses the OpenSSL defaults.
 - `store_intermediate_certs` (Boolean) When enabled, intermediate CA certificates are stored in the system trust store. Defaults to `false`.
 
 ### Read-Only
