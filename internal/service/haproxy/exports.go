@@ -24,5 +24,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(serverDefinition),
 		generic.NewDataSource(backendDefinition),
 		generic.NewDataSource(conditionDefinition),
+		generic.NewDataSource(ruleDefinition),
 	}
 }
