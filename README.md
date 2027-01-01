@@ -314,6 +314,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Tailscale/Authentication`     | ✅        | ✅           |
 | `Telegraf/General`             | ✅        | ✅           |
 | `Telegraf/Input`               | ✅        | ✅           |
+| `Telegraf/Output`              | ✅        | ✅           |
 | `Udpbroadcastrelay/Settings/Relay` | ✅        | ✅           |
 | `Wol/Host`                     | ✅        | ✅           |
 | `Zerotier/Settings`            | ✅        | ✅           |
