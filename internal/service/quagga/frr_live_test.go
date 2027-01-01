@@ -57,11 +57,11 @@ func frrStatus() (string, error) {
 
 // testAccCheckFRRRunningConfig checks that FRR runs and that its running
 // configuration (vtysh "show running-config") contains every want string.
-// FRR needs a moment after reconfigure, so it retries for a few seconds.
+// FRR needs a moment after reconfigure, so it retries for up to 30 seconds.
 func testAccCheckFRRRunningConfig(want ...string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
 		var lastErr error
-		for i := 0; i < 10; i++ {
+		for i := 0; i < 30; i++ {
 			if i > 0 {
 				time.Sleep(time.Second)
 			}
@@ -128,7 +128,7 @@ resource "opnsense_quagga_general" "test" {
 const testAccFRRDisabledDependsOn = "depends_on = [opnsense_quagga_general.test]"
 
 // frrSections maps each settings section to its API body key.
-var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd"}
+var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd", "ospfsettings": "ospf"}
 
 // testAccDisableFRR switches FRR off, then the given daemon sections, after
 // destroy, which only drops settings singletons from state: a failed step
