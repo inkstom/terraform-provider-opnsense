@@ -128,7 +128,7 @@ resource "opnsense_quagga_general" "test" {
 const testAccFRRDisabledDependsOn = "depends_on = [opnsense_quagga_general.test]"
 
 // frrSections maps each settings section to its API body key.
-var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd", "ospfsettings": "ospf"}
+var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd", "ospfsettings": "ospf", "ospf6settings": "ospf6"}
 
 // testAccDisableFRR switches FRR off, then the given daemon sections, after
 // destroy, which only drops settings singletons from state: a failed step

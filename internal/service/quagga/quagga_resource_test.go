@@ -239,7 +239,7 @@ func TestAccQuaggaDataSources_NotFound(t *testing.T) {
 	quaggaPreCheck(t)
 
 	// Types whose os-frr 1.x model differs; see quaggaFRR2PreCheck.
-	frr2 := map[string]bool{"opnsense_quagga_ospf_area": true, "opnsense_quagga_ospf_network": true, "opnsense_quagga_ospf_interface": true, "opnsense_quagga_ospf6_area": true}
+	frr2 := map[string]bool{"opnsense_quagga_ospf_area": true, "opnsense_quagga_ospf_network": true, "opnsense_quagga_ospf_interface": true, "opnsense_quagga_ospf6_area": true, "opnsense_quagga_ospf6_interface": true}
 	for _, typ := range []string{
 		"opnsense_quagga_bgp_aspath", "opnsense_quagga_bgp_prefixlist", "opnsense_quagga_bgp_communitylist",
 		"opnsense_quagga_bgp_routemap", "opnsense_quagga_bgp_neighbor", "opnsense_quagga_bgp_redistribution",
@@ -255,6 +255,7 @@ func TestAccQuaggaDataSources_NotFound(t *testing.T) {
 		"opnsense_quagga_ospf6_area",
 		"opnsense_quagga_ospf6_routemap",
 		"opnsense_quagga_ospf6_redistribution",
+		"opnsense_quagga_ospf6_interface",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			if frr2[typ] {
