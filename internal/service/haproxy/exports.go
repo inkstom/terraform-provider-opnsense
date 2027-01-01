@@ -17,6 +17,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(frontendDefinition),
 		newFrontendRulesResource,
 		generic.NewResource(userDefinition),
+		generic.NewResource(groupDefinition),
 	}
 }
 
@@ -28,5 +29,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(ruleDefinition),
 		generic.NewDataSource(frontendDefinition),
 		generic.NewDataSource(userDefinition),
+		generic.NewDataSource(groupDefinition),
 	}
 }
