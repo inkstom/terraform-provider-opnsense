@@ -284,7 +284,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Quagga/Ospf6/Interface`       | ❌        | ❌           |
 | `Quagga/Ospf6/Neighbor`        | ❌        | ❌           |
 | `Quagga/Ospf6/Network`         | ❌        | ❌           |
-| `Quagga/Ospf6/Prefix List`     | ❌        | ❌           |
+| `Quagga/Ospf6/Prefix List`     | ✅        | ✅           |
 | `Quagga/Ospf6/Redistribution`  | ❌        | ❌           |
 | `Quagga/Rip`                   | ✅        | ✅           |
 | `Quagga/Static`                | ✅        | ✅           |
