@@ -30,3 +30,10 @@ resource "opnsense_kea_dhcpv6_subnet" "example" {
 
   description = "EXAMPLE IPv6 Subnet"
 }
+
+# Dynamic prefix: subnet and pools follow the prefix delegated to the interface
+resource "opnsense_kea_dhcpv6_subnet" "dynamic" {
+  interface      = "lan"
+  dynamic_prefix = true
+  description    = "LAN IPv6 from the delegated prefix"
+}

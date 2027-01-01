@@ -43,11 +43,12 @@ data "opnsense_kea_dhcpv6_subnet" "example" {
 - `description` (String) Optional description.
 - `dns_servers` (Set of String) DNS servers to offer. Defaults to `[]`.
 - `domain_search` (List of String) Specifies a search list of Domain Names to be used by the client to locate not-fully-qualified domain names. Clients try them in the given order. Defaults to `[]`.
+- `dynamic_prefix` (Boolean) Use the identity association prefix allocated to this interface and generate subnet and pools automatically. DHCP options that are not auto collected are unaffected by prefix changes and remain static. Requires an `interface` with an identity association prefix, an empty `subnet` and no `pools`. OPNsense refuses to change this on an existing subnet, so changing it replaces the subnet. When unset, the value on the firewall is kept.
 - `interface` (String) Interface to listen on. Defaults to `""`.
 - `options` (Set of String) Select custom DHCPv6 options (`opnsense_kea_dhcpv6_option` IDs) to offer to the clients.
 - `pd_allocator` (String) Prefix delegation allocator. Defaults to `""`.
 - `pools` (Set of String) Set of address pools (e.g. `"2001:db8::100 - 2001:db8::200"`). Defaults to `[]`.
-- `subnet` (String) IPv6 Subnet (e.g. `"2001:db8::/64"`).
+- `subnet` (String) IPv6 Subnet (e.g. `"2001:db8::/64"`). Required unless `dynamic_prefix` is enabled, in which case it must be empty. Defaults to `""`.
 - `subnet_id` (Number) ID used to identify this subnet and its leases in the running configuration. OPNsense assigns the next free ID when it is not set. `-1` on OPNsense versions before 26.7.2, which have no subnet IDs.
 - `v6_dnr` (String) DNR (Discovery of Network-designated Resolvers) option content, only single backslashes required. See the Kea documentation for option `v6-dnr` to understand the syntax.
 - `valid_lifetime` (Number) Valid lifetime for this subnet scope, in seconds. `-1` inherits the Kea DHCPv6 `valid_lifetime`.

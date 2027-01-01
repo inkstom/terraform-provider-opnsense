@@ -51,7 +51,7 @@ func TestAccKeaDataSources(t *testing.T) {
 			typ:      "opnsense_kea_dhcpv6_subnet",
 			preCheck: acctest.KeaDhcpv6PreCheck,
 			config:   testAccDhcpv6SubnetResourceConfig("fd00:210::/64", "fd00:210::100-fd00:210::200", "wan", "tf-acc kea v6 subnet data source"),
-			attrs:    []string{"id", "subnet", "allocator", "pd_allocator", "pools.#", "interface", "dns_servers.#", "domain_search.#", "description"},
+			attrs:    []string{"id", "subnet", "allocator", "pd_allocator", "pools.#", "interface", "dynamic_prefix", "dns_servers.#", "domain_search.#", "description"},
 		},
 		{
 			typ:      "opnsense_kea_dhcpv6_reservation",
