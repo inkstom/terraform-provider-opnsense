@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -36,6 +37,10 @@ type aliasResourceModel struct {
 
 	UpdateFreq     types.Float64 `tfsdk:"update_freq"`
 	PathExpression types.String  `tfsdk:"path_expression"`
+	AuthType       types.String  `tfsdk:"auth_type"`
+	Username       types.String  `tfsdk:"username"`
+	Password       types.String  `tfsdk:"password"`
+	Expire         types.Int64   `tfsdk:"expire"`
 
 	Statistics  types.Bool   `tfsdk:"stats"`
 	Description types.String `tfsdk:"description"`
@@ -112,6 +117,32 @@ func aliasResourceSchema() schema.Schema {
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
 			},
+			"auth_type": schema.StringAttribute{
+				MarkdownDescription: "If the remote server enforces authorization, you can specify the authorization type here: `Basic` (`username` and `password`), `Bearer` (API token in `password`) or `Header` (HTTP header name in `username`, API token in `password`). Only applies when `type = \"urltable\"` or `type = \"urljson\"`. Defaults to `\"\"` (none).",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
+				Validators:          []validator.String{stringvalidator.OneOf("", "Basic", "Bearer", "Header")},
+			},
+			"username": schema.StringAttribute{
+				MarkdownDescription: "Username (`auth_type = \"Basic\"`) or HTTP header name (`auth_type = \"Header\"`) for the remote server. Defaults to `\"\"`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
+			},
+			"password": schema.StringAttribute{
+				MarkdownDescription: "Password (`auth_type = \"Basic\"`) or API token (`auth_type = \"Bearer\"` or `\"Header\"`) for the remote server. OPNsense returns it in plain text, so it is kept in state. Defaults to `\"\"`.",
+				Optional:            true,
+				Computed:            true,
+				Sensitive:           true,
+				Default:             stringdefault.StaticString(""),
+			},
+			"expire": schema.Int64Attribute{
+				MarkdownDescription: "Time in seconds after which addresses are purged from the alias when not being used (`60` to `999999999`). Only applies when `type = \"external\"`. Defaults to `-1` (never).",
+				Optional:            true,
+				Computed:            true,
+				Default:             int64default.StaticInt64(-1),
+			},
 			"stats": schema.BoolAttribute{
 				MarkdownDescription: "Whether to maintain a set of counters for each table entry.",
 				Optional:            true,
@@ -181,6 +212,23 @@ func aliasDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "A `jq` expression to extract IP addresses from the downloaded JSON. Only applies (and must be set) when `type = \"urljson\"`.",
 				Computed:            true,
 			},
+			"auth_type": dschema.StringAttribute{
+				MarkdownDescription: "Authorization type for the remote server (`Basic`, `Bearer`, `Header` or `\"\"`).",
+				Computed:            true,
+			},
+			"username": dschema.StringAttribute{
+				MarkdownDescription: "Username or HTTP header name for the remote server.",
+				Computed:            true,
+			},
+			"password": dschema.StringAttribute{
+				MarkdownDescription: "Password or API token for the remote server.",
+				Computed:            true,
+				Sensitive:           true,
+			},
+			"expire": dschema.Int64Attribute{
+				MarkdownDescription: "Time in seconds after which unused addresses are purged from an `external` alias (`-1` when not set).",
+				Computed:            true,
+			},
 			"stats": dschema.BoolAttribute{
 				MarkdownDescription: "Whether to maintain a set of counters for each table entry.",
 				Computed:            true,
@@ -218,6 +266,10 @@ func convertAliasSchemaToStruct(d *aliasResourceModel) (*firewall.Alias, error) 
 		Categories:     categoriesList,
 		UpdateFreq:     tools.Float64ToStringNegative(d.UpdateFreq.ValueFloat64()),
 		PathExpression: d.PathExpression.ValueString(),
+		AuthType:       new(api.SelectedMap(d.AuthType.ValueString())),
+		Username:       new(d.Username.ValueString()),
+		Password:       new(d.Password.ValueString()),
+		Expire:         new(tools.Int64ToStringNegative(d.Expire.ValueInt64())),
 		Statistics:     tools.BoolToString(d.Statistics.ValueBool()),
 		Description:    d.Description.ValueString(),
 	}, nil
@@ -234,6 +286,10 @@ func convertAliasStructToSchema(d *firewall.Alias) (*aliasResourceModel, error) 
 		Categories:     types.SetNull(types.StringType),
 		UpdateFreq:     types.Float64Value(tools.StringToFloat64(d.UpdateFreq)),
 		PathExpression: types.StringValue(d.PathExpression),
+		AuthType:       types.StringValue(string(derefOr(d.AuthType, ""))),
+		Username:       types.StringValue(derefOr(d.Username, "")),
+		Password:       types.StringValue(derefOr(d.Password, "")),
+		Expire:         types.Int64Value(tools.StringToInt64(derefOr(d.Expire, ""))),
 		Statistics:     types.BoolValue(tools.StringToBool(d.Statistics)),
 		Description:    tools.StringOrNull(d.Description),
 	}
