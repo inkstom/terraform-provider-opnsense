@@ -35,23 +35,29 @@ type bgpResourceModel struct {
 	Id types.String `tfsdk:"id"`
 }
 
+// keepBool, keepString, keepInt and keepSet build settings singleton
+// attributes: unset keeps the firewall's value.
+func keepBool(desc string) schema.BoolAttribute {
+	return schema.BoolAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
+		PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}}
+}
+
+func keepString(desc string) schema.StringAttribute {
+	return schema.StringAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
+		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}
+}
+
+func keepInt(desc string) schema.Int64Attribute {
+	return schema.Int64Attribute{MarkdownDescription: desc + " `-1` leaves it empty. Unset keeps the current value.", Optional: true, Computed: true,
+		PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}}
+}
+
+func keepSet(desc string) schema.SetAttribute {
+	return schema.SetAttribute{MarkdownDescription: desc + " Unset keeps the current value.", ElementType: types.StringType, Optional: true, Computed: true,
+		PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()}}
+}
+
 func bgpResourceSchema() schema.Schema {
-	keepBool := func(desc string) schema.BoolAttribute {
-		return schema.BoolAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}}
-	}
-	keepString := func(desc string) schema.StringAttribute {
-		return schema.StringAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}
-	}
-	keepInt := func(desc string) schema.Int64Attribute {
-		return schema.Int64Attribute{MarkdownDescription: desc + " `-1` leaves it empty. Unset keeps the current value.", Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}}
-	}
-	keepSet := func(desc string) schema.SetAttribute {
-		return schema.SetAttribute{MarkdownDescription: desc + " Unset keeps the current value.", ElementType: types.StringType, Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()}}
-	}
 	bestPath := keepSet("BGP best-path selection options.")
 	bestPath.Validators = []validator.Set{setvalidator.ValueStringsAre(stringvalidator.OneOf(
 		"as-path confed", "as-path multipath-relax", "compare-routerid", "peer-type multipath-relax", "aigp", "med missing-as-worst",
