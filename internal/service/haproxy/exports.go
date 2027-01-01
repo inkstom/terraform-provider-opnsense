@@ -18,6 +18,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		newFrontendRulesResource,
 		generic.NewResource(userDefinition),
 		generic.NewResource(groupDefinition),
+		generic.NewResource(healthCheckDefinition),
 	}
 }
 
@@ -30,5 +31,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(frontendDefinition),
 		generic.NewDataSource(userDefinition),
 		generic.NewDataSource(groupDefinition),
+		generic.NewDataSource(healthCheckDefinition),
 	}
 }
