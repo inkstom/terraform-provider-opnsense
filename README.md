@@ -247,7 +247,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Haproxy/Settings/Acl`         | ✅        | ✅           |
 | `Haproxy/Settings/Action`      | ✅        | ✅           |
 | `Haproxy/Settings/Backend`     | ✅        | ✅           |
-| `Haproxy/Settings/Cpu`         | ❌        | ❌           |
+| `Haproxy/Settings/Cpu`         | ✅        | ✅           |
 | `Haproxy/Settings/Errorfile`   | ✅        | ✅           |
 | `Haproxy/Settings/Fcgi`        | ❌        | ❌           |
 | `Haproxy/Settings/Frontend`    | ✅        | ✅           |

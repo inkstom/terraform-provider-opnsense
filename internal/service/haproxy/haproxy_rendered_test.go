@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -117,4 +118,21 @@ func haproxyConfContains(conf string, want ...string) error {
 		}
 	}
 	return nil
+}
+
+var spaces = regexp.MustCompile(`[ \t]+`)
+
+// testAccCheckHAProxyConfig checks the rendered haproxy.conf for lines
+// matching each pattern, or for none of them with absent set. Runs of blanks
+// collapse to one space.
+func testAccCheckHAProxyConfig(absent bool, patterns ...string) resource.TestCheckFunc {
+	return testAccCheckHAProxyRendered(func(conf string, _ map[string]string) error {
+		conf = spaces.ReplaceAllString(conf, " ")
+		for _, p := range patterns {
+			if found := regexp.MustCompile(`(?m)` + p).MatchString(conf); found == absent {
+				return fmt.Errorf("haproxy.conf: pattern %q found=%v, want %v", p, found, !absent)
+			}
+		}
+		return nil
+	})
 }

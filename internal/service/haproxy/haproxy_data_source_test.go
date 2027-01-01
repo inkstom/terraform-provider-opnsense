@@ -120,6 +120,7 @@ func TestAccHAProxyDataSources_NotFound(t *testing.T) {
 		"opnsense_haproxy_error_file",
 		"opnsense_haproxy_lua_script",
 		"opnsense_haproxy_map_file",
+		"opnsense_haproxy_cpu_affinity",
 	} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
@@ -133,4 +134,17 @@ func TestAccHAProxyDataSources_NotFound(t *testing.T) {
 			})
 		})
 	}
+}
+
+// withDataSource builds a resource of type typ with body and its data source.
+func withDataSource(typ, body string) string {
+	return fmt.Sprintf(`
+resource %[1]q "test" {
+%[2]s
+}
+
+data %[1]q "test" {
+  id = %[1]s.test.id
+}
+`, typ, body)
 }

@@ -22,6 +22,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(errorFileDefinition),
 		generic.NewResource(luaScriptDefinition),
 		generic.NewResource(mapFileDefinition),
+		generic.NewResource(cpuAffinityDefinition),
 	}
 }
 
@@ -38,5 +39,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(errorFileDefinition),
 		generic.NewDataSource(luaScriptDefinition),
 		generic.NewDataSource(mapFileDefinition),
+		generic.NewDataSource(cpuAffinityDefinition),
 	}
 }
