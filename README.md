@@ -297,6 +297,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Redis/Settings`               | ✅        | ✅           |
 | `Tailscale/Settings`           | ✅        | ✅           |
 | `Tailscale/Settings/Subnet`    | ✅        | ✅           |
+| `Tailscale/Authentication`     | ✅        | ✅           |
 
 The complete OPNsense API documentation can be found at: [docs.opnsense.org](https://docs.opnsense.org/development/api.html)
 

@@ -102,7 +102,7 @@ func dsPairs(typ string) resource.TestCheckFunc {
 func TestAccTailscaleSingletons_CreateBlocked(t *testing.T) {
 	tailscalePreCheck(t)
 
-	for _, typ := range []string{"opnsense_tailscale_settings"} {
+	for _, typ := range []string{"opnsense_tailscale_settings", "opnsense_tailscale_authentication"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
