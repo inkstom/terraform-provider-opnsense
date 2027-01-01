@@ -15,6 +15,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(serverDefinition),
 		generic.NewResource(forwarderDefinition),
 		generic.NewResource(overrideDefinition),
+		generic.NewResource(whitelistDefinition),
 	}
 }
 
@@ -25,5 +26,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(serverDefinition),
 		generic.NewDataSource(forwarderDefinition),
 		generic.NewDataSource(overrideDefinition),
+		generic.NewDataSource(whitelistDefinition),
 	}
 }

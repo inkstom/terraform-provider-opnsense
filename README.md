@@ -247,6 +247,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Dnscryptproxy/Server`         | ✅        | ✅           |
 | `Dnscryptproxy/Forward`        | ✅        | ✅           |
 | `Dnscryptproxy/Cloak`          | ✅        | ✅           |
+| `Dnscryptproxy/Whitelist`      | ✅        | ✅           |
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
