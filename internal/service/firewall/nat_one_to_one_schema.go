@@ -46,6 +46,7 @@ type natOneToOneResourceModel struct {
 	NatReflection types.String              `tfsdk:"nat_reflection"`
 	Categories    types.Set                 `tfsdk:"categories"`
 	Description   types.String              `tfsdk:"description"`
+	Note          types.String              `tfsdk:"note"`
 	Id            types.String              `tfsdk:"id"`
 }
 
@@ -161,6 +162,7 @@ func natOneToOneResourceSchema() schema.Schema {
 				MarkdownDescription: "Optional description here for your reference (not parsed). Must be at most 255 characters, on a single line.",
 				Optional:            true,
 			},
+			"note": noteResourceAttribute(),
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the resource.",
@@ -177,6 +179,7 @@ func natOneToOneDataSourceSchema() dschema.Schema {
 		MarkdownDescription: "1:1 NAT maps a public IP or subnet to an internal private IP or subnet. All traffic to the public address is forwarded to the internal host or network. Unlike port forwarding, it exposes the full internal system, useful for servers behind a firewall. BINAT rules enable bidirectional translation for consistent incoming and outgoing connections.",
 
 		Attributes: map[string]dschema.Attribute{
+			"note": noteDataSourceAttribute(),
 			"id": dschema.StringAttribute{
 				MarkdownDescription: "UUID of the resource.",
 				Required:            true,
@@ -274,6 +277,7 @@ func convertNATOneToOneSchemaToStruct(d *natOneToOneResourceModel) (*firewall.Na
 		Categories:        categoriesList,
 		Log:               tools.BoolToString(d.Log.ValueBool()),
 		Description:       d.Description.ValueString(),
+		Audit:             noteToAudit(d.Note),
 	}, nil
 }
 
@@ -303,6 +307,7 @@ func convertNATOneToOneStructToSchema(d *firewall.NatOneToOne) (*natOneToOneReso
 		NatReflection: types.StringValue(natReflection),
 		Categories:    types.SetNull(types.StringType),
 		Description:   tools.StringOrNull(d.Description),
+		Note:          auditToNote(d.Audit),
 	}
 
 	// Parse 'Categories'

@@ -16,6 +16,17 @@ import (
 // opnsense_firewall_filter covers note in its own test.
 func TestAccFirewallRuleNote(t *testing.T) {
 	configs := map[string]string{
+		"opnsense_firewall_nat_one_to_one": `
+resource "opnsense_firewall_nat_one_to_one" "test" {
+  enabled      = false
+  external_net = "198.51.100.40/32"
+  source = {
+    net = "192.0.2.40/32"
+  }
+  description = %q
+%s
+}
+`,
 		"opnsense_firewall_nat": `
 resource "opnsense_firewall_nat" "test" {
   enabled     = false

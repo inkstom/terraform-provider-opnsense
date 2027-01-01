@@ -26,6 +26,7 @@ description: |-
 - `interface` (String) Choose which interface this rule applies to.
 - `log` (Boolean) Log packets that are handled by this rule.
 - `nat_reflection` (String) NAT reflection mode. One of `default`, `enable`, or `disable`. `default` means OPNsense uses the global firewall NAT reflection setting.
+- `note` (String) Note describing why this rule was created or changed. Always `""` before OPNsense 26.7.4.
 - `sequence` (Number) Specify the order of this NAT rule.
 - `source` (Attributes) (see [below for nested schema](#nestedatt--source))
 - `type` (String) Select `binat` (default) or `nat` here, when nets are equally sized `binat` is usually the best option. Using `nat` we can also map unequal sized networks. A `binat` rule specifies a bidirectional mapping between an external and internal network and can be used from both ends, `nat` only applies in one direction.
