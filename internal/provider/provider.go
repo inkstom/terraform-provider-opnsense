@@ -44,6 +44,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/udpbroadcastrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/unbound"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/wireguard"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/wol"
@@ -361,6 +362,7 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		chrony.Resources(ctx),
 		wol.Resources(ctx),
 		nut.Resources(ctx),
+		udpbroadcastrelay.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -414,6 +416,7 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		chrony.DataSources(ctx),
 		wol.DataSources(ctx),
 		nut.DataSources(ctx),
+		udpbroadcastrelay.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource

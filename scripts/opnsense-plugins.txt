@@ -17,5 +17,6 @@ os-ntopng
 os-nut
 os-redis
 os-tailscale
+os-udpbroadcastrelay
 os-wol
 os-zerotier
