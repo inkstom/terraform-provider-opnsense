@@ -19,6 +19,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(dhcpPoolDefinition),
 		generic.NewResource(dhcpLeaseDefinition),
 		generic.NewResource(ldapGroupDefinition),
+		generic.NewSingletonResource(settingsDefinition),
 	}
 }
 
@@ -33,5 +34,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(dhcpPoolDefinition),
 		generic.NewDataSource(dhcpLeaseDefinition),
 		generic.NewDataSource(ldapGroupDefinition),
+		generic.NewDataSource(settingsDefinition),
 	}
 }
