@@ -251,6 +251,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
+| `Freeradius/Avpair`            | ✅        | ✅           |
 | `Freeradius/Client`            | ✅        | ✅           |
 | `Haproxy/Maintenance`          | ➖        | ➖           |
 | `Haproxy/Settings`             | ✅        | ✅           |

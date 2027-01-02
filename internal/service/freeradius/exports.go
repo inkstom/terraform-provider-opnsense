@@ -11,11 +11,13 @@ import (
 func Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		generic.NewResource(clientDefinition),
+		generic.NewResource(avpairDefinition),
 	}
 }
 
 func DataSources(ctx context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		generic.NewDataSource(clientDefinition),
+		generic.NewDataSource(avpairDefinition),
 	}
 }

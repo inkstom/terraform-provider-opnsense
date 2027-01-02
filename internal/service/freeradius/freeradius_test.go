@@ -151,7 +151,7 @@ func testAccObject(t *testing.T, typ, extra string, steps ...map[string]string) 
 
 func TestAccFreeradiusDataSources_NotFound(t *testing.T) {
 	freeradiusPreCheck(t)
-	for _, typ := range []string{"client"} {
+	for _, typ := range []string{"client", "avpair"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
