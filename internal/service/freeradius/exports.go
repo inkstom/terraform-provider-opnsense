@@ -13,6 +13,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(clientDefinition),
 		generic.NewResource(avpairDefinition),
 		generic.NewResource(userDefinition),
+		generic.NewResource(homeServerDefinition),
 	}
 }
 
@@ -21,5 +22,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(clientDefinition),
 		generic.NewDataSource(avpairDefinition),
 		generic.NewDataSource(userDefinition),
+		generic.NewDataSource(homeServerDefinition),
 	}
 }
