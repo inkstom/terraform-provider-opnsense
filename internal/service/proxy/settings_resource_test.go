@@ -210,10 +210,11 @@ const settingsDefaults = `
 // even when a step fails, and the last step puts the plugin defaults back.
 func TestAccWebProxySettingsResource(t *testing.T) {
 	proxyPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "proxy/settings/get", "proxy/settings/set", "proxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableSquid,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableSquid),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_web_proxy_settings" "test" {}`,

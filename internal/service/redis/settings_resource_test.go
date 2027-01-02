@@ -49,10 +49,11 @@ func testAccDisableRedis(*terraform.State) error {
 // into a configuration it accepts.
 func TestAccRedisSettingsResource(t *testing.T) {
 	redisPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "redis/settings/get", "redis/settings/set", "redis/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableRedis,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableRedis),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_redis_settings" "test" {}`,

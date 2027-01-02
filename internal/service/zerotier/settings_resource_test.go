@@ -44,6 +44,7 @@ func testAccDisableZerotier(*terraform.State) error {
 // (read back as {}); the last step puts those back.
 func TestAccZerotierSettingsResource(t *testing.T) {
 	zerotierPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "zerotier/settings/get", "zerotier/settings/set", "")
 
 	const r = "opnsense_zerotier_settings.test"
 	config := func(body string) string {
@@ -65,7 +66,7 @@ data "opnsense_zerotier_settings" "test" {
 	)
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableZerotier,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableZerotier),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_zerotier_settings" "test" {}`,

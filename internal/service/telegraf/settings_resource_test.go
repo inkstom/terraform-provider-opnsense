@@ -12,10 +12,11 @@ import (
 // the last step puts the test VM's plugin defaults back.
 func TestAccTelegrafSettingsResource(t *testing.T) {
 	telegrafPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "telegraf/general/get", "telegraf/general/set", "telegraf/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTelegraf,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTelegraf),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_telegraf_settings" "test" {}`,

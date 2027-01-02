@@ -13,10 +13,11 @@ import (
 // (never the management NIC) and asks it for its neighbor table.
 func TestAccLldpdSettingsResource(t *testing.T) {
 	lldpdPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "lldpd/general/get", "lldpd/general/set", "lldpd/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableLldpd,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableLldpd),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_lldpd_settings" "test" {}`,

@@ -13,9 +13,11 @@ import (
 // test VM's defaults (disabled, no lists) back.
 func TestAccDnscryptProxyDnsblResource(t *testing.T) {
 	dnscryptPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "dnscryptproxy/dnsbl/get", "dnscryptproxy/dnsbl/set", "dnscryptproxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_dnscrypt_proxy_dnsbl" "test" {}`,

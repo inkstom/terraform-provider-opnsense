@@ -79,10 +79,11 @@ data "opnsense_nut_settings" "test" {
 // OPNsense still reporting the service disabled, and puts the VM's values back.
 func TestAccNutSettingsResource(t *testing.T) {
 	nutPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "nut/settings/get", "nut/settings/set", "nut/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNut,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNut),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_nut_settings" "test" {}`,

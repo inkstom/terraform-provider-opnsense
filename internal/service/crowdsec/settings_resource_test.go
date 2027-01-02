@@ -51,6 +51,7 @@ func testAccDisableCrowdsec(*terraform.State) error {
 // the service disabled, then puts the VM's values back.
 func TestAccCrowdsecSettingsResource(t *testing.T) {
 	crowdsecPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "crowdsec/general/get", "crowdsec/general/set", "crowdsec/service/reconfigure")
 
 	config := func(body string) string {
 		return `
@@ -65,7 +66,7 @@ data "opnsense_crowdsec_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableCrowdsec,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableCrowdsec),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_crowdsec_settings" "test" {}`,

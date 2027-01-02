@@ -67,6 +67,7 @@ func testAccDisableChrony(*terraform.State) error {
 // from chronyc sources.
 func TestAccChronySettingsResource(t *testing.T) {
 	chronyPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "chrony/general/get", "chrony/general/set", "chrony/service/reconfigure")
 
 	config := func(body string) string {
 		return `
@@ -81,7 +82,7 @@ data "opnsense_chrony_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableChrony,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableChrony),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_chrony_settings" "test" {}`,

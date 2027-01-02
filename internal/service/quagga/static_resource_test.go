@@ -13,10 +13,11 @@ import (
 // again and CheckDestroy does so even when a step fails.
 func TestAccQuaggaStaticResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/static/get", "quagga/static/set", "quagga/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR("static"),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR("static")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_static" "test" {}`,

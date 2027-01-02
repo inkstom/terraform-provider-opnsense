@@ -5,8 +5,6 @@ import (
 	"net/http"
 	"os"
 	"regexp"
-	"sort"
-	"strings"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
@@ -34,57 +32,6 @@ func testAccCheckPostfixStatus(want string) resource.TestCheckFunc {
 		}
 		return nil
 	}
-}
-
-// snapshotSettings saves a settings section (e.g. "general") before the test
-// and returns a CheckDestroy that posts it back, reconfigures and checks that
-// postfix is switched off again. Destroying a singleton only drops it from
-// state, so this is what puts the shared VM back.
-func snapshotSettings(t *testing.T, section string) resource.TestCheckFunc {
-	t.Helper()
-	var res map[string]any
-	err := acctest.API(http.MethodGet, "postfix/"+section+"/get", nil, &res)
-	if err != nil {
-		t.Fatalf("snapshot %s: %v", section, err)
-	}
-	orig, ok := res[section].(map[string]any)
-	if !ok {
-		t.Fatalf("snapshot %s: unexpected reply %v", section, res)
-	}
-	flat := map[string]string{}
-	for k, v := range orig {
-		flat[k] = flatten(v)
-	}
-	return func(*terraform.State) error {
-		var res map[string]any
-		err := acctest.API(http.MethodPost, "postfix/"+section+"/set", map[string]any{section: flat}, &res)
-		if err != nil {
-			return err
-		}
-		if res["result"] != "saved" {
-			return fmt.Errorf("restore %s: %v", section, res)
-		}
-		if err := acctest.API(http.MethodPost, "postfix/service/reconfigure", map[string]any{}, nil); err != nil {
-			return err
-		}
-		return testAccCheckPostfixStatus("disabled")(nil)
-	}
-}
-
-// flatten turns an option map back into the comma list of its selected keys.
-func flatten(v any) string {
-	m, ok := v.(map[string]any)
-	if !ok {
-		return fmt.Sprint(v)
-	}
-	var keys []string
-	for k, o := range m {
-		if opt, ok := o.(map[string]any); ok && fmt.Sprint(opt["selected"]) == "1" && k != "" {
-			keys = append(keys, k)
-		}
-	}
-	sort.Strings(keys)
-	return strings.Join(keys, ",")
 }
 
 // objectConfig renders one object resource plus its data source.

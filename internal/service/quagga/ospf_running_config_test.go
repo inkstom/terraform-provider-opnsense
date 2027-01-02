@@ -14,10 +14,11 @@ import (
 // even when a step fails.
 func TestAccQuaggaOSPF_RunningConfig(t *testing.T) {
 	quaggaFRR2PreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/ospfsettings/get", "quagga/ospfsettings/set", "quagga/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR("ospfsettings"),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR("ospfsettings")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_ospf" "test" {}`,

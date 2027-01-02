@@ -12,6 +12,7 @@ import (
 // is a successful reconfigure that leaves the service disabled.
 func TestAccTailscaleSettingsResource(t *testing.T) {
 	tailscalePreCheck(t)
+	restore := acctest.SnapshotSettings(t, "tailscale/settings/get", "tailscale/settings/set", "tailscale/service/reconfigure")
 
 	const r = "opnsense_tailscale_settings.test"
 	config := func(body string) string {
@@ -27,7 +28,7 @@ data "opnsense_tailscale_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTailscale,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTailscale),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_tailscale_settings" "test" {}`,

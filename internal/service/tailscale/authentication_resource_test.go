@@ -11,6 +11,7 @@ import (
 // disabled, then restores the plugin defaults the test VM has.
 func TestAccTailscaleAuthenticationResource(t *testing.T) {
 	tailscalePreCheck(t)
+	restore := acctest.SnapshotSettings(t, "tailscale/authentication/get", "tailscale/authentication/set", "tailscale/service/reconfigure")
 
 	const r = "opnsense_tailscale_authentication.test"
 	config := func(body string) string {
@@ -26,7 +27,7 @@ data "opnsense_tailscale_authentication" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTailscale,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTailscale),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_tailscale_authentication" "test" {}`,

@@ -11,10 +11,11 @@ import (
 // and CRL references stay unset: their refids differ per box.
 func TestAccFreeradiusEapResource(t *testing.T) {
 	freeradiusPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/eap/get", "freeradius/eap/set", "freeradius/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_eap" "test" {}`,
@@ -83,6 +84,7 @@ data "opnsense_freeradius_eap" "test" {
 // (OPNsense 26.7): older plugins ignore them and read them back empty.
 func TestAccFreeradiusNewFields(t *testing.T) {
 	newFieldsPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/general/get", "freeradius/general/set", "freeradius/service/reconfigure")
 
 	config := func(all bool, ttls string) string {
 		return `
@@ -97,7 +99,7 @@ resource "opnsense_freeradius_eap" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_settings" "test" {}`,

@@ -14,6 +14,7 @@ import (
 // out. The last step puts the test VM's plugin defaults back and stops it.
 func TestAccTelegrafOutputResource(t *testing.T) {
 	telegrafPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "telegraf/output/get", "telegraf/output/set", "telegraf/service/reconfigure")
 
 	config := func(enabled bool, body string) string {
 		on := "false"
@@ -36,7 +37,7 @@ data "opnsense_telegraf_output" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTelegraf,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTelegraf),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_telegraf_settings" "test" {}`,

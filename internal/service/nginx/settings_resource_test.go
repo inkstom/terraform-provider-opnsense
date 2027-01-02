@@ -32,6 +32,7 @@ data "opnsense_nginx_settings" "test" {
 // then puts back the plugin defaults, which are the test VM's values.
 func TestAccNginxSettingsResource(t *testing.T) {
 	nginxPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "nginx/settings/get", "nginx/settings/set", "nginx/service/reconfigure")
 
 	bots, err := json.Marshal(defaultBots)
 	if err != nil {
@@ -39,7 +40,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNginx,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNginx),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_nginx_settings" "test" {}`,

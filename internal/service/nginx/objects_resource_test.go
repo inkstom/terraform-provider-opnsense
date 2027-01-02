@@ -196,6 +196,7 @@ resource "opnsense_nginx_http_server" "test" {
 
 func TestAccNginxObjects(t *testing.T) {
 	nginxPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "nginx/settings/get", "nginx/settings/set", "nginx/service/reconfigure")
 
 	var dsPairs []resource.TestCheckFunc
 	for _, typ := range objectTypes {
@@ -263,7 +264,7 @@ func TestAccNginxObjects(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNginx,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNginx),
 		Steps:                    steps,
 	})
 }

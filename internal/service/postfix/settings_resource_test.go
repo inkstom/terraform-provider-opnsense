@@ -15,12 +15,12 @@ import (
 // test, which switches postfix off again.
 func TestAccPostfixSettingsResource(t *testing.T) {
 	postfixPreCheck(t)
-	restore := snapshotSettings(t, "general")
+	restore := acctest.SnapshotSettings(t, "postfix/general/get", "postfix/general/set", "postfix/service/reconfigure")
 
 	const typ = "opnsense_postfix_settings"
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             restore,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccCheckPostfixStatus("disabled")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_postfix_settings" "test" {}`,

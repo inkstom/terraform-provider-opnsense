@@ -12,10 +12,11 @@ import (
 // plugin defaults the test VM has back.
 func TestAccFreeradiusLdapResource(t *testing.T) {
 	freeradiusPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/ldap/get", "freeradius/ldap/set", "freeradius/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_ldap" "test" {}`,

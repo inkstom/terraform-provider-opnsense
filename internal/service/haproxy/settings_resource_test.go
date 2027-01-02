@@ -1,65 +1,19 @@
 package haproxy_test
 
 import (
-	"fmt"
-	"net/http"
 	"regexp"
-	"strings"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
-
-// haproxySettingsSnapshot returns the general settings as a set body, with
-// option maps flattened to their selected keys.
-func haproxySettingsSnapshot(t *testing.T) map[string]any {
-	t.Helper()
-	var res map[string]any
-	if err := acctest.API(http.MethodGet, "haproxy/settings/get", nil, &res); err != nil {
-		t.Fatalf("snapshot: %s", err)
-	}
-	var flatten func(v any) any
-	flatten = func(v any) any {
-		switch m := v.(type) {
-		case map[string]any:
-			isOptions, selected := len(m) > 0, []string{}
-			for k, o := range m {
-				om, ok := o.(map[string]any)
-				if _, hasSel := om["selected"]; !ok || !hasSel {
-					isOptions = false
-					break
-				}
-				if s := fmt.Sprint(om["selected"]); s == "1" || s == "true" {
-					selected = append(selected, k)
-				}
-			}
-			if isOptions {
-				return strings.Join(selected, ",")
-			}
-			out := map[string]any{}
-			for k, o := range m {
-				out[k] = flatten(o)
-			}
-			return out
-		case []any:
-			// Empty relation fields come back as [].
-			return ""
-		}
-		return v
-	}
-	general := res["haproxy"].(map[string]any)["general"]
-	return map[string]any{"haproxy": map[string]any{"general": flatten(general)}}
-}
 
 // The test never enables HAProxy: the rendered config is the live check. The
 // last step puts the VM's defaults back, and CheckDestroy restores the
-// snapshot taken before the test (with HAProxy disabled) even if a step fails.
+// snapshot taken before the test even if a step fails.
 func TestAccHAProxySettingsResource(t *testing.T) {
 	haproxyPreCheck(t)
-	snapshot := haproxySettingsSnapshot(t)
-	snapshot["haproxy"].(map[string]any)["general"].(map[string]any)["enabled"] = "0"
+	restore := acctest.SnapshotSettings(t, "haproxy/settings/get", "haproxy/settings/set", "haproxy/service/reconfigure")
 	const typ = "opnsense_haproxy_settings"
 
 	config := func(body string) string {
@@ -75,13 +29,7 @@ data "opnsense_haproxy_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy: func(*terraform.State) error {
-			var res map[string]any
-			if err := acctest.API(http.MethodPost, "haproxy/settings/set", snapshot, &res); err != nil || res["result"] != "saved" {
-				return fmt.Errorf("restoring HAProxy settings: %v %v", res, err)
-			}
-			return acctest.API(http.MethodPost, "haproxy/service/reconfigure", map[string]any{}, &res)
-		},
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_haproxy_settings" "test" {}`,

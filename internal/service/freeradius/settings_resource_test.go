@@ -16,6 +16,7 @@ import (
 // empty values as invalid lines.
 func TestAccFreeradiusSettingsResource(t *testing.T) {
 	freeradiusPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/general/get", "freeradius/general/set", "freeradius/service/reconfigure")
 
 	const objects = `
 resource "opnsense_freeradius_client" "test" {
@@ -66,7 +67,7 @@ resource "opnsense_freeradius_realm" "test" {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_settings" "test" {}`,

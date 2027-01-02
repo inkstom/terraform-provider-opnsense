@@ -13,11 +13,12 @@ import (
 // them back and CheckDestroy switches FRR off even when a step fails.
 func TestAccQuaggaGeneralResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/general/get", "quagga/general/set", "quagga/service/reconfigure")
 
 	pairs := acctest.DataSourcePairs("opnsense_quagga_general", "carp_failover", "enabled", "firewall_rules", "log_level", "logging", "manual_config", "profile", "snmp_agentx")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR(),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR()),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_general" "test" {}`,
@@ -57,6 +58,7 @@ func TestAccQuaggaGeneralResource(t *testing.T) {
 func TestAccQuaggaGeneralResource_ManualConfig(t *testing.T) {
 	quaggaPreCheck(t)
 	acctest.MinVersionPreCheck(t, "26.7")
+	restore := acctest.SnapshotSettings(t, "quagga/general/get", "quagga/general/set", "quagga/service/reconfigure")
 
 	config := func(manual bool) string {
 		return fmt.Sprintf(`
@@ -68,7 +70,7 @@ resource "opnsense_quagga_general" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR(),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR()),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_general" "test" {}`,

@@ -14,11 +14,12 @@ import (
 // fails.
 func TestAccQuaggaRIPResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/rip/get", "quagga/rip/set", "quagga/service/reconfigure")
 
 	pairs := acctest.DataSourcePairs("opnsense_quagga_rip", "default_metric", "enabled", "networks.#", "passive_interfaces.#", "redistribute.#", "version")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR("rip"),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR("rip")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_rip" "test" {}`,

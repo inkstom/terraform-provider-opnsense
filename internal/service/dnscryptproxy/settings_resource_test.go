@@ -13,9 +13,11 @@ import (
 // reconfigure; the last step puts the test VM's plugin defaults back.
 func TestAccDnscryptProxySettingsResource(t *testing.T) {
 	dnscryptPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "dnscryptproxy/general/get", "dnscryptproxy/general/set", "dnscryptproxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_dnscrypt_proxy_settings" "test" {}`,

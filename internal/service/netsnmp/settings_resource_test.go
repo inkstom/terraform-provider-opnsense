@@ -13,10 +13,11 @@ import (
 // SNMPv3 user, to prove the settings render into a configuration it accepts.
 func TestAccSnmpSettingsResource(t *testing.T) {
 	snmpPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "netsnmp/general/get", "netsnmp/general/set", "netsnmp/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableSnmp,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableSnmp),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_snmp_settings" "test" {}`,
