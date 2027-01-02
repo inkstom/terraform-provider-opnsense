@@ -12,6 +12,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		generic.NewSingletonResource(settingsDefinition),
 		generic.NewResource(upstreamServerDefinition),
+		generic.NewResource(upstreamDefinition),
 		generic.NewResource(syslogTargetDefinition),
 	}
 }
@@ -20,6 +21,7 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		generic.NewDataSource(settingsDefinition),
 		generic.NewDataSource(upstreamServerDefinition),
+		generic.NewDataSource(upstreamDefinition),
 		generic.NewDataSource(syslogTargetDefinition),
 	}
 }
