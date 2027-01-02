@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
-	"github.com/inkstom/opnsense-go/pkg/quagga"
-	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/opnsense-go/pkg/quagga"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 const staticID = "quagga_static"

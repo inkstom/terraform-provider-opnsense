@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/inkstom/opnsense-go/pkg/core"
 	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 // testAccCoreController talks to the test box directly, for setup and cleanup

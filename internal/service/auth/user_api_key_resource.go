@@ -5,14 +5,14 @@ import (
 	"encoding/base64"
 	"fmt"
 
-	"github.com/inkstom/opnsense-go/pkg/errs"
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
-	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/errs"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type userApiKeyResourceModel struct {

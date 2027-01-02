@@ -1,9 +1,6 @@
 package ntopng
 
 import (
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/ntopng"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
@@ -13,6 +10,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/ntopng"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 const settingsID = "ntopng_settings"

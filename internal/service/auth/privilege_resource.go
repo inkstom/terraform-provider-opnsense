@@ -5,10 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/auth"
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -18,6 +14,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/auth"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 // privilegeResource manages who holds one privilege (System > Access >

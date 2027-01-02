@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The tests put OSPF on lo0, which every box has and which carries no traffic.

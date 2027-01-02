@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/kea"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // dhcpv4SettingsDefinition is opnsense_kea_dhcpv4_settings, a singleton: the

@@ -3,11 +3,11 @@ package ids
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/ids"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // userRuleDefinition is opnsense_ids_user_rule. The client's CRUD calls apply

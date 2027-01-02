@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.

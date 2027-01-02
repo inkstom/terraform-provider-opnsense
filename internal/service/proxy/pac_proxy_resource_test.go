@@ -3,8 +3,8 @@ package proxy_test
 import (
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The PAC file is served by the web GUI, not the API, so the check is

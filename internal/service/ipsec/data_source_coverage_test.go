@@ -3,8 +3,8 @@ package ipsec_test
 import (
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The test VM has automatic VPN rules on and no passthrough networks; the

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
 )
 
 type GenericDataSource[OpnSenseType any, TerraformSchema any] struct {

@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/opnsense-go/pkg/tailscale"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 const authenticationID = "tailscale_authentication"

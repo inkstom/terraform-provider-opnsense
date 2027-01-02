@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/inkstom/opnsense-go/pkg/haproxy"
 	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 // haproxyPreCheck skips without TF_ACC, since the tests call it before

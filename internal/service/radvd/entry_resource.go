@@ -3,11 +3,11 @@ package radvd
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/opnsense-go/pkg/radvd"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // entryDefinition is opnsense_radvd_entry. The client's CRUD calls apply the

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 const testAccFirewallNATAttrs = "enabled disable_nat sequence interface ip_protocol protocol source.net source.port source.invert " +

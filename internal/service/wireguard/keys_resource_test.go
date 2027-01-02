@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 var base64Key = regexp.MustCompile(`^[A-Za-z0-9+/]{43}=$`)

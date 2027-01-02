@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/trust"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/trust"
 )
 
 // The OPNsense import/import_csr/sign_csr/reissue/manual actions parse the

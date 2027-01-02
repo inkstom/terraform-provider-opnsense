@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/monit"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // settingsDefinition is opnsense_monit_settings, a singleton: the generic

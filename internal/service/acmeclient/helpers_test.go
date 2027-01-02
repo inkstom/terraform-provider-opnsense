@@ -3,9 +3,9 @@ package acmeclient
 import (
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/acmeclient"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/acmeclient"
 )
 
 func TestParameters(t *testing.T) {

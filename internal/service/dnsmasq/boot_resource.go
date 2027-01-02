@@ -3,10 +3,10 @@ package dnsmasq
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/dnsmasq"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // bootDefinition is opnsense_dnsmasq_boot.

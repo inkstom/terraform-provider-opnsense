@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // Telegraf stays disabled here (opnsense_telegraf_output's test starts it);

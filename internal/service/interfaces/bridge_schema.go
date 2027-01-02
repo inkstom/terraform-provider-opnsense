@@ -1,15 +1,15 @@
 package interfaces
 
 import (
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/interfaces"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/interfaces"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type bridgeResourceModel struct {

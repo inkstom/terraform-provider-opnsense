@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/inkstom/opnsense-go/pkg/dyndns"
 	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 )
 
 const dyndnsSettingsAttrs = "enabled verbose allow_ipv6 daemon_delay backend id"

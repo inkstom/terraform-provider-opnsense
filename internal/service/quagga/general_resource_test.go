@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The test VM has FRR disabled with OPNsense's defaults; the last step puts

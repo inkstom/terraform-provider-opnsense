@@ -1,9 +1,6 @@
 package nginx
 
 import (
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/nginx"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -11,6 +8,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/nginx"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type httpServerResourceModel struct {

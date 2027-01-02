@@ -3,11 +3,11 @@ package core
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/core"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // tunableDefinition is opnsense_system_tunable.

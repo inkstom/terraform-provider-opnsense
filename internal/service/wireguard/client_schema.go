@@ -3,8 +3,6 @@ package wireguard
 import (
 	"context"
 
-	"github.com/inkstom/opnsense-go/pkg/wireguard"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -18,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/wireguard"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 // clientResourceModel describes the resource data model.

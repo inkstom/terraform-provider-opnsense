@@ -5,11 +5,11 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // Charon values a fresh OPNsense has; the restore step sets them back.

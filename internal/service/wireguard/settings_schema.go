@@ -1,14 +1,14 @@
 package wireguard
 
 import (
-	"github.com/inkstom/opnsense-go/pkg/wireguard"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/wireguard"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 // settingsResourceModel describes the resource data model.

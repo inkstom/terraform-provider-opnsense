@@ -4,11 +4,11 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/echoprovider"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // echoFactories pairs the opnsense provider with the upstream "echo" provider

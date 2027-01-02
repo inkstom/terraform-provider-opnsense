@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/unbound"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/unbound"
 )
 
 func TestConvertSettingsStatsBelowNxDomain(t *testing.T) {

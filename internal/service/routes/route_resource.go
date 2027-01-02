@@ -3,10 +3,10 @@ package routes
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/opnsense-go/pkg/routes"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // routeDefinition is opnsense_route. TypeName is empty because the type

@@ -3,8 +3,8 @@ package kea
 import (
 	"testing"
 
-	apiKea "github.com/inkstom/opnsense-go/pkg/kea"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	apiKea "github.com/inkstom/opnsense-go/pkg/kea"
 	"github.com/stretchr/testify/require"
 )
 

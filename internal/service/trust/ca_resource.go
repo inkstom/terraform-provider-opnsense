@@ -3,10 +3,10 @@ package trust
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/inkstom/opnsense-go/pkg/trust"
 	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // caDefinition is opnsense_trust_ca.

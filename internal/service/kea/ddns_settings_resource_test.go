@@ -4,9 +4,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // DDNS stays disabled, so the VM never starts kea-dhcp-ddns. The last apply

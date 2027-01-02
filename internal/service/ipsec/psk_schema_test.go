@@ -3,9 +3,9 @@ package ipsec
 import (
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/inkstom/opnsense-go/pkg/ipsec"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/assert"
 )
 

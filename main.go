@@ -5,8 +5,8 @@ import (
 	"flag"
 	"log"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/provider"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider"
 )
 
 //go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-name terraform-provider-opnsense

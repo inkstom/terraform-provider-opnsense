@@ -4,9 +4,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // Requires OPNsense >= 26.7.7. The CI VM has a single NIC (vtnet0), so a VLAN is assigned.

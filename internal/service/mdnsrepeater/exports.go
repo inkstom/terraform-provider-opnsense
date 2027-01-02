@@ -3,9 +3,9 @@ package mdnsrepeater
 import (
 	"context"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 )
 
 func Resources(_ context.Context) []func() resource.Resource {

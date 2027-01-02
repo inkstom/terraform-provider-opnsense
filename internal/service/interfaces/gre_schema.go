@@ -1,10 +1,10 @@
 package interfaces
 
 import (
-	"github.com/inkstom/opnsense-go/pkg/interfaces"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/interfaces"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type greResourceModel struct {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
 )
 
 type testModel struct{}

@@ -7,12 +7,12 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/api"
-	"github.com/inkstom/opnsense-go/pkg/core"
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/core"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // testAccFirmwarePlugin is a small theme with no service, safe to install and remove.

@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/inkstom/opnsense-go/pkg/errs"
 	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 const userRuleRes = "opnsense_ids_user_rule.test"

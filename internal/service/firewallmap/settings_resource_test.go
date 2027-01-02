@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // os-firewall-map is third-party (DashboardPlus repository), so the CI image

@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
 )
 
 // Each reason maps to OPNsense's revoked_reason_<code> field, and back.

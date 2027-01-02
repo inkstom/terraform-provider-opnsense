@@ -3,11 +3,11 @@ package diagnostics
 import (
 	"context"
 
-	"github.com/inkstom/opnsense-go/pkg/diagnostics"
-	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/diagnostics"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type interfaceDataSourceModel struct {
