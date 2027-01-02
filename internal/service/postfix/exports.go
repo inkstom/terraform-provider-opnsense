@@ -15,6 +15,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(domainDefinition),
 		generic.NewResource(recipientDefinition),
 		generic.NewResource(recipientBccDefinition),
+		generic.NewResource(senderDefinition),
 	}
 }
 
@@ -25,5 +26,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(domainDefinition),
 		generic.NewDataSource(recipientDefinition),
 		generic.NewDataSource(recipientBccDefinition),
+		generic.NewDataSource(senderDefinition),
 	}
 }
