@@ -3,12 +3,12 @@
 page_title: "opnsense_quagga_static_route Resource - terraform-provider-opnsense"
 subcategory: ""
 description: |-
-  A static route managed by FRR staticd (Routing > Static > Routes), not the system routing table (see opnsense_route for that). Requires the os-frr plugin; staticd only runs while opnsense_quagga_static and opnsense_quagga_general are enabled.
+  A static route managed by FRR staticd (Routing > Static > Routes), not the system routing table (see opnsense_route for that). Requires the os-frr plugin; staticd only runs while opnsense_quagga_static and opnsense_quagga_settings are enabled.
 ---
 
 # opnsense_quagga_static_route (Resource)
 
-A static route managed by FRR staticd (Routing > Static > Routes), not the system routing table (see `opnsense_route` for that). Requires the `os-frr` plugin; staticd only runs while `opnsense_quagga_static` and `opnsense_quagga_general` are enabled.
+A static route managed by FRR staticd (Routing > Static > Routes), not the system routing table (see `opnsense_route` for that). Requires the `os-frr` plugin; staticd only runs while `opnsense_quagga_static` and `opnsense_quagga_settings` are enabled.
 
 ## Example Usage
 

@@ -25,7 +25,7 @@ type staticRouteResourceModel struct {
 func staticRouteResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A static route managed by FRR staticd (Routing > Static > Routes), not the system routing table (see `opnsense_route` for that). " +
-			"Requires the `os-frr` plugin; staticd only runs while `opnsense_quagga_static` and `opnsense_quagga_general` are enabled.",
+			"Requires the `os-frr` plugin; staticd only runs while `opnsense_quagga_static` and `opnsense_quagga_settings` are enabled.",
 		Attributes: map[string]schema.Attribute{
 			"enabled": schema.BoolAttribute{
 				MarkdownDescription: "Enable this route. Defaults to `true`.",

@@ -45,7 +45,7 @@ func ripResourceSchema() schema.Schema {
 	redistribute.Validators = []validator.Set{setvalidator.ValueStringsAre(stringvalidator.OneOf("bgp", "connected", "kernel", "ospf", "static"))}
 
 	return schema.Schema{
-		MarkdownDescription: "FRR RIP settings (Routing > RIP). Requires the `os-frr` plugin, and `opnsense_quagga_general` must be enabled for RIP to run. " +
+		MarkdownDescription: "FRR RIP settings (Routing > RIP). Requires the `os-frr` plugin, and `opnsense_quagga_settings` must be enabled for RIP to run. " +
 			frrDaemonRestartNote + " " +
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + ripID + "\"`); " +
 			"destroying it only removes it from state and leaves RIP as it is.",

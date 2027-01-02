@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-const generalID = "quagga_general"
+const generalID = "quagga_settings"
 
 type generalResourceModel struct {
 	Enabled       types.Bool   `tfsdk:"enabled"`

@@ -19,7 +19,7 @@ const bfdID = "quagga_bfd"
 // frrDaemonRestartNote goes in every daemon settings description: os-frr's
 // service/reconfigure only reloads the configuration of running daemons, and
 // its stop only stops the daemons still enabled.
-const frrDaemonRestartNote = "os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching `opnsense_quagga_general` off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch `opnsense_quagga_general` off first (`depends_on` on it)."
+const frrDaemonRestartNote = "os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching `opnsense_quagga_settings` off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch `opnsense_quagga_settings` off first (`depends_on` on it)."
 
 type bfdResourceModel struct {
 	Enabled types.Bool   `tfsdk:"enabled"`
@@ -28,7 +28,7 @@ type bfdResourceModel struct {
 
 func bfdResourceSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "FRR BFD settings (Routing > BFD > General). Requires the `os-frr` plugin, and `opnsense_quagga_general` must be enabled for BFD to run. " +
+		MarkdownDescription: "FRR BFD settings (Routing > BFD > General). Requires the `os-frr` plugin, and `opnsense_quagga_settings` must be enabled for BFD to run. " +
 			frrDaemonRestartNote + " " +
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + bfdID + "\"`); " +
 			"destroying it only removes it from state and leaves BFD as it is.",
