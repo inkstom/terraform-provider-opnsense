@@ -36,7 +36,7 @@ resource "opnsense_haproxy_mailer" "alerts" {
 - `description` (String) Choose a optional description for this mailer configuration. Defaults to `""`.
 - `enabled` (Boolean) Enable this mailer configuration. Defaults to `true`.
 - `hostname` (String) Declare the to hostname address to be used when communicating with mailers. Defaults to `""`.
-- `log_level` (String) Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `alert`.
+- `log_level` (String) Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `"alert"`.
 - `timeout` (Number) Defines the time (in seconds) available for a mail/connection to be made and send to the mail server. Defaults to `30`.
 
 ### Read-Only

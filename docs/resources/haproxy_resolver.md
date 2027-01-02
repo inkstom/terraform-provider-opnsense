@@ -40,8 +40,8 @@ resource "opnsense_haproxy_resolver" "dns" {
 - `nameservers` (Set of String) Add nameservers to this resolver configuration. They may be prefixed with either tcp@ or udp@ to use the TCP or UDP protocol respectively. For example 192.168.1.1:53, tcp@192.168.1.1:53 or udp@192.168.1.1:53. Defaults to `[]`.
 - `parse_resolv_conf` (Boolean) Add all nameservers found in /etc/resolv.conf to this resolver configuration. Defaults to `false`.
 - `resolve_retries` (Number) This configures the number of queries to send to resolve a server name before giving up. Defaults to `3`.
-- `timeout_resolve` (String) This configures the default time to trigger name resolutions when no other time applied. Enter a number followed by one of the supported suffixes "d" (days), "h" (hour), "m" (minute), "s" (seconds), "ms" (miliseconds). Defaults to `1s`.
-- `timeout_retry` (String) This configures the default time between two DNS queries, when no valid response has been received. Enter a number followed by one of the supported suffixes "d" (days), "h" (hour), "m" (minute), "s" (seconds), "ms" (miliseconds). Defaults to `1s`.
+- `timeout_resolve` (String) This configures the default time to trigger name resolutions when no other time applied. Enter a number followed by one of the supported suffixes "d" (days), "h" (hour), "m" (minute), "s" (seconds), "ms" (miliseconds). Defaults to `"1s"`.
+- `timeout_retry` (String) This configures the default time between two DNS queries, when no valid response has been received. Enter a number followed by one of the supported suffixes "d" (days), "h" (hour), "m" (minute), "s" (seconds), "ms" (miliseconds). Defaults to `"1s"`.
 
 ### Read-Only
 

@@ -24,24 +24,24 @@ A HAProxy health monitor. It takes effect once a backend pool uses it. Requires 
 - `esmtp_domain` (String) Specify the domain name to present to the server for ESMTP health checks. Defaults to `""`.
 - `http_expression` (String) Select health check expression: `status` (exact HTTP status code), `rstatus` (regular expression on the HTTP status code), `string` (exact string in the HTTP response body) or `rstring` (regular expression on the HTTP response body). Defaults to `""`.
 - `http_expression_enabled` (Boolean) Enable the custom HTTP check. Defaults to `false`.
-- `http_host` (String) Specify HTTP host to use for health check. Requires HTTP/1.1. Defaults to `localhost`.
-- `http_method` (String) Select HTTP method for health check: `options`, `head`, `get`, `put`, `post`, `delete` or `trace`. Defaults to `options`.
+- `http_host` (String) Specify HTTP host to use for health check. Requires HTTP/1.1. Defaults to `"localhost"`.
+- `http_method` (String) Select HTTP method for health check: `options`, `head`, `get`, `put`, `post`, `delete` or `trace`. Defaults to `"options"`.
 - `http_negate` (Boolean) Use this to invert the meaning of the expression. os-haproxy 5.1 renders the negation after the expression keyword, which HAProxy rejects, so the configuration fails its syntax check. Defaults to `false`.
-- `http_uri` (String) Specify HTTP request URI for health check. Defaults to `/`.
+- `http_uri` (String) Specify HTTP request URI for health check. Defaults to `"/"`.
 - `http_value` (String) Specify a value to match with the expression. Defaults to `""`.
-- `http_version` (String) Select HTTP version for a HTTP health check: `http10`, `http11` or `http2`. Defaults to `http10`.
-- `interval` (String) Select interval (in milliseconds) between two consecutive health checks. This value can be overriden in backend pool and real server configuration. A number, optionally followed by `d`, `h`, `m`, `s`, `ms` or `us`. Defaults to `2s`.
+- `http_version` (String) Select HTTP version for a HTTP health check: `http10`, `http11` or `http2`. Defaults to `"http10"`.
+- `interval` (String) Select interval (in milliseconds) between two consecutive health checks. This value can be overriden in backend pool and real server configuration. A number, optionally followed by `d`, `h`, `m`, `s`, `ms` or `us`. Defaults to `"2s"`.
 - `mysql_post41` (Boolean) Send checks compatible with MySQL server 4.1 and later. Defaults to `false`.
 - `mysql_user` (String) Specify the username to be used for database health checks. Defaults to `""`.
 - `name` (String) Name to identify this Health Monitor.
 - `pgsql_user` (String) Specify the username to be used for database health checks. Defaults to `""`.
 - `smtp_domain` (String) Specify the domain name to present to the server for SMTP health checks. Defaults to `""`.
-- `ssl` (String) This option forces encryption of all health checks over SSL, regardless of whether the server uses SSL or not for the normal traffic: `nopref` (use server settings), `ssl` (force SSL), `sslsni` (force SSL and SNI) or `nossl` (force no SSL). Defaults to `nopref`.
+- `ssl` (String) This option forces encryption of all health checks over SSL, regardless of whether the server uses SSL or not for the normal traffic: `nopref` (use server settings), `ssl` (force SSL), `sslsni` (force SSL and SNI) or `nossl` (force no SSL). Defaults to `"nopref"`.
 - `ssl_sni` (String) The host name sent in the SNI TLS extension to the server. Overrides the server's SNI setting for health checks. Defaults to `""`.
 - `tcp_enabled` (Boolean) Enable the custom TCP check. Defaults to `false`.
-- `tcp_match_type` (String) Select how to look for a specific pattern in the response: `string` (exact string), `rstring` (regular expression) or `binary` (hexadecimal string). Defaults to `string`.
+- `tcp_match_type` (String) Select how to look for a specific pattern in the response: `string` (exact string), `rstring` (regular expression) or `binary` (hexadecimal string). Defaults to `"string"`.
 - `tcp_match_value` (String) Specify the pattern to look for in the response buffer. If the match is set to binary, then the pattern must be passed as a serie of hexadecimal digits in an even number. Defaults to `""`.
 - `tcp_negate` (Boolean) Use this to invert the meaning of the expression. Defaults to `false`.
 - `tcp_send_value` (String) Data to send to the server before matching the response. Defaults to `""`.
-- `type` (String) Select type of health check: `tcp`, `http`, `agent`, `ldap`, `mysql`, `pgsql`, `redis`, `smtp`, `esmtp` or `ssl`. Defaults to `http`.
+- `type` (String) Select type of health check: `tcp`, `http`, `agent`, `ldap`, `mysql`, `pgsql`, `redis`, `smtp`, `esmtp` or `ssl`. Defaults to `"http"`.
 

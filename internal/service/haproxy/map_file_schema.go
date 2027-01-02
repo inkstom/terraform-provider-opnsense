@@ -38,7 +38,7 @@ func mapFileResourceSchema() schema.Schema {
 				Default:             stringdefault.StaticString(""),
 			},
 			"type": schema.StringAttribute{
-				MarkdownDescription: "The type of the map data: `beg` (key begins with requested value), `dom` (domains), `end` (key ends with requested value), `int` (integers), `ip` (IPs), `reg` (regular expressions), `str` (strings) or `sub` (substring matches requested value). Defaults to `dom`.",
+				MarkdownDescription: "The type of the map data: `beg` (key begins with requested value), `dom` (domains), `end` (key ends with requested value), `int` (integers), `ip` (IPs), `reg` (regular expressions), `str` (strings) or `sub` (substring matches requested value). Defaults to `\"dom\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("dom"),

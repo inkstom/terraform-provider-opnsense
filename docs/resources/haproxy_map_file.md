@@ -33,7 +33,7 @@ resource "opnsense_haproxy_map_file" "hosts" {
 
 - `content` (String) The content of the map file. See the [HAProxy documentation](http://docs.haproxy.org/3.2/configuration.html#map) for a full description. Defaults to `""`.
 - `description` (String) Description for this map file. Defaults to `""`.
-- `type` (String) The type of the map data: `beg` (key begins with requested value), `dom` (domains), `end` (key ends with requested value), `int` (integers), `ip` (IPs), `reg` (regular expressions), `str` (strings) or `sub` (substring matches requested value). Defaults to `dom`.
+- `type` (String) The type of the map data: `beg` (key begins with requested value), `dom` (domains), `end` (key ends with requested value), `int` (integers), `ip` (IPs), `reg` (regular expressions), `str` (strings) or `sub` (substring matches requested value). Defaults to `"dom"`.
 - `url` (String) A URL from which the map file will be downloaded. The contents will be cached until next reload/restart of HAProxy. If the download fails, then the specified content will be used instead. In order to enable automatic updates of map files, setup a cron job that periodically reloads HAProxy. Defaults to `""`.
 
 ### Read-Only

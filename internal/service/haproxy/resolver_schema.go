@@ -77,13 +77,13 @@ func resolverResourceSchema() schema.Schema {
 				Validators:          []validator.Int64{int64validator.Between(0, 100000)},
 			},
 			"timeout_resolve": schema.StringAttribute{
-				MarkdownDescription: "This configures the default time to trigger name resolutions when no other time applied. Enter a number followed by one of the supported suffixes \"d\" (days), \"h\" (hour), \"m\" (minute), \"s\" (seconds), \"ms\" (miliseconds). Defaults to `1s`.",
+				MarkdownDescription: "This configures the default time to trigger name resolutions when no other time applied. Enter a number followed by one of the supported suffixes \"d\" (days), \"h\" (hour), \"m\" (minute), \"s\" (seconds), \"ms\" (miliseconds). Defaults to `\"1s\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("1s"),
 			},
 			"timeout_retry": schema.StringAttribute{
-				MarkdownDescription: "This configures the default time between two DNS queries, when no valid response has been received. Enter a number followed by one of the supported suffixes \"d\" (days), \"h\" (hour), \"m\" (minute), \"s\" (seconds), \"ms\" (miliseconds). Defaults to `1s`.",
+				MarkdownDescription: "This configures the default time between two DNS queries, when no valid response has been received. Enter a number followed by one of the supported suffixes \"d\" (days), \"h\" (hour), \"m\" (minute), \"s\" (seconds), \"ms\" (miliseconds). Defaults to `\"1s\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("1s"),
