@@ -14,12 +14,12 @@ Host overrides can be used to change DNS results from client queries or to add c
 ```terraform
 // 'A' record
 resource "opnsense_unbound_host_override" "a_override" {
-  enabled = true
+  enabled     = true
   description = "A record override"
 
   hostname = "*"
-  domain = "example.com"
-  server = "192.168.1.1"
+  domain   = "example.com"
+  server   = "192.168.1.1"
 
   // Optional, requires OPNsense 25.7+; omit to use Unbound's default of 3600
   ttl = 300
@@ -29,23 +29,32 @@ resource "opnsense_unbound_host_override" "a_override" {
 resource "opnsense_unbound_host_override" "aaaa_override" {
   enabled = true
 
-  type = "AAAA"
+  type     = "AAAA"
   hostname = "*"
-  domain = "example.com"
-  server = "fd00:abcd::1"
+  domain   = "example.com"
+  server   = "fd00:abcd::1"
 }
 
 // 'MX' record
 resource "opnsense_unbound_host_override" "mx_override" {
-  enabled = false
+  enabled     = false
   description = "MX record override"
 
-  type = "MX"
+  type     = "MX"
   hostname = "*"
-  domain = "example.com"
+  domain   = "example.com"
 
   mx_priority = 10
-  mx_host = "mail.example.dev"
+  mx_host     = "mail.example.dev"
+}
+
+// 'TXT' record, without a PTR record for the host
+resource "opnsense_unbound_host_override" "txt_override" {
+  type     = "TXT"
+  hostname = "_acme"
+  domain   = "example.com"
+  txt_data = "v=example"
+  add_ptr  = false
 }
 ```
 
@@ -59,13 +68,15 @@ resource "opnsense_unbound_host_override" "mx_override" {
 
 ### Optional
 
+- `add_ptr` (Boolean) Add PTR record for this host, please note there can only be a single active PTR record per target address. When unset, the value on the firewall is kept; new host overrides get `true`.
 - `description` (String) Optional description here for your reference (not parsed).
 - `enabled` (Boolean) Enable the override for this host. Defaults to `true`.
 - `mx_host` (String) Host name of MX host, e.g. mail.example.com. Must be set when `type` is `MX`.
 - `mx_priority` (Number) Priority of MX record, e.g. 10. Must be set when `type` is `MX`.
 - `server` (String) IP address of the host, e.g. 192.168.100.100 or fd00:abcd::1. Must be set when `type` is `A` or `AAAA`.
 - `ttl` (Number) TTL of the host in seconds, e.g. 3600. Set to `-1` to use Unbound's default. Requires OPNsense 25.7 or later. Defaults to `-1`.
-- `type` (String) Type of resource record. Available values: `A`, `AAAA`, `MX`. Defaults to `A`.
+- `txt_data` (String) Text of the TXT record, at most 255 characters. Must be set when `type` is `TXT`. Defaults to `""`.
+- `type` (String) Type of resource record. Available values: `A`, `AAAA`, `MX`, `TXT`. Defaults to `A`.
 
 ### Read-Only
 

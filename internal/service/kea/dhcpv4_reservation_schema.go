@@ -4,6 +4,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/kea"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -32,6 +33,8 @@ type dhcpv4ReservationResourceModel struct {
 	TimeServers           types.Set    `tfsdk:"time_servers"`
 	TFTPServer            types.String `tfsdk:"tftp_server"`
 	TFTPBootfile          types.String `tfsdk:"tftp_bootfile"`
+	ServerHostname        types.String `tfsdk:"server_hostname"`
+	BootFileName          types.String `tfsdk:"boot_file_name"`
 
 	Description types.String `tfsdk:"description"`
 
@@ -76,6 +79,8 @@ func dhcpv4ReservationResourceSchema() schema.Schema {
 			"time_servers":            keaComputedSet("Specifies a list of RFC 868 time servers available to the client."),
 			"tftp_server":             keaComputedString("TFTP server address or fqdn."),
 			"tftp_bootfile":           keaComputedString("Boot filename to request."),
+			"server_hostname":         keaComputedString("Boot server hostname sent in the BOOTP sname field (maximum 63 bytes). OPNsense 26.7.11 and later.", stringvalidator.LengthAtMost(63)),
+			"boot_file_name":          keaComputedString("Boot filename sent in the BOOTP file field (maximum 127 bytes). OPNsense 26.7.11 and later.", stringvalidator.LengthAtMost(127)),
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Optional:            true,
@@ -95,13 +100,15 @@ func dhcpv4ReservationResourceSchema() schema.Schema {
 
 func convertDhcpv4ReservationSchemaToStruct(d *dhcpv4ReservationResourceModel) (*kea.ReservationV4, error) {
 	return &kea.ReservationV4{
-		Subnet:     api.SelectedMap(d.SubnetId.ValueString()),
-		IpAddress:  d.IpAddress.ValueString(),
-		HwAddress:  d.MacAddress.ValueString(),
-		Hostname:   d.Hostname.ValueString(),
-		ClientId:   d.ClientId.ValueStringPointer(),
-		NextServer: d.NextServer.ValueStringPointer(),
-		Option:     setPtr(d.Options),
+		Subnet:         api.SelectedMap(d.SubnetId.ValueString()),
+		IpAddress:      d.IpAddress.ValueString(),
+		HwAddress:      d.MacAddress.ValueString(),
+		Hostname:       d.Hostname.ValueString(),
+		ClientId:       d.ClientId.ValueStringPointer(),
+		NextServer:     d.NextServer.ValueStringPointer(),
+		ServerHostname: d.ServerHostname.ValueStringPointer(),
+		BootFileName:   d.BootFileName.ValueStringPointer(),
+		Option:         setPtr(d.Options),
 		// Sent whole: the provider models every option data field.
 		OptionData: &kea.OptionDataV4{
 			Routers:              tools.SetToStringSlice(d.Routers),
@@ -141,5 +148,7 @@ func convertDhcpv4ReservationStructToSchema(d *kea.ReservationV4) (*dhcpv4Reserv
 		TimeServers:           tools.StringSliceToSet(od.TimeServers),
 		TFTPServer:            types.StringValue(od.TftpServerName),
 		TFTPBootfile:          types.StringValue(od.BootFileName),
+		ServerHostname:        types.StringValue(deref(d.ServerHostname)),
+		BootFileName:          types.StringValue(deref(d.BootFileName)),
 	}, nil
 }

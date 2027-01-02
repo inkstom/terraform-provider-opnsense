@@ -18,8 +18,11 @@ Query Forwarding section allows for entering arbitrary nameservers to forward qu
 
 ### Read-Only
 
+- `description` (String) Description for your reference.
 - `domain` (String) If a domain is entered here, queries for this specific domain will be forwarded to the specified server.
 - `enabled` (Boolean) Whether this route is enabled.
+- `forward_first` (Boolean) Whether Unbound falls back to normal recursive resolution when a forwarded query gets a SERVFAIL error.
+- `forward_tcp_upstream` (Boolean) Whether upstream queries use TCP only for transport.
 - `server_ip` (String) IP address of DNS server to forward all requests.
 - `server_port` (Number) Port of DNS server, for usual DNS use `53`, if you use DoT set it to `853`.
 - `type` (String) Type of forward. Available values: `query`, `dot`.

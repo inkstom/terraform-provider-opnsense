@@ -9,6 +9,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/unbound"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -19,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -46,6 +48,7 @@ type settingsGeneralBlock struct {
 	OutgoingInterfaces         types.Set    `tfsdk:"outgoing_interfaces"`
 	EnableWPAD                 types.Bool   `tfsdk:"enable_wpad"`
 	EnableStatistics           types.Bool   `tfsdk:"enable_statistics"`
+	SafeSearchProviders        types.Set    `tfsdk:"safesearch_providers"`
 }
 
 type settingsAdvancedBlock struct {
@@ -178,6 +181,7 @@ func settingsResourceSchema() schema.Schema {
 						"outgoing_interfaces":           types.SetType{ElemType: types.StringType},
 						"enable_wpad":                   types.BoolType,
 						"enable_statistics":             types.BoolType,
+						"safesearch_providers":          types.SetType{ElemType: types.StringType},
 					},
 					map[string]attr.Value{
 						"enabled":                       types.BoolValue(false),
@@ -198,6 +202,7 @@ func settingsResourceSchema() schema.Schema {
 						"outgoing_interfaces":           types.SetValueMust(types.StringType, []attr.Value{}),
 						"enable_wpad":                   types.BoolValue(false),
 						"enable_statistics":             types.BoolNull(),
+						"safesearch_providers":          types.SetNull(types.StringType),
 					},
 				)),
 				Attributes: map[string]schema.Attribute{
@@ -326,6 +331,16 @@ func settingsResourceSchema() schema.Schema {
 						Optional:            true,
 						Computed:            true,
 						PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+					},
+					"safesearch_providers": schema.SetAttribute{
+						MarkdownDescription: "Force the usage of SafeSearch for selected providers: `google`, `duckduckgo`, `bing`, `youtube`, `pixabay`, `ecosia`. Set to `[]` to disable. When unset, the value on the firewall is kept. OPNsense 26.7.11 and later; older versions read it back as `[]`.",
+						Optional:            true,
+						Computed:            true,
+						ElementType:         types.StringType,
+						PlanModifiers:       []planmodifier.Set{setplanmodifier.UseStateForUnknown()},
+						Validators: []validator.Set{
+							setvalidator.ValueStringsAre(stringvalidator.OneOf("google", "duckduckgo", "bing", "youtube", "pixabay", "ecosia")),
+						},
 					},
 				},
 			},
@@ -1068,6 +1083,11 @@ func settingsDataSourceSchema() dschema.Schema {
 						MarkdownDescription: "Enable Unbound statistics.",
 						Computed:            true,
 					},
+					"safesearch_providers": dschema.SetAttribute{
+						MarkdownDescription: "Providers for which SafeSearch is forced. OPNsense 26.7.11 and later.",
+						Computed:            true,
+						ElementType:         types.StringType,
+					},
 				},
 			},
 			"advanced": dschema.SingleNestedAttribute{
@@ -1358,6 +1378,11 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*unbound.Settings,
 			sort.Strings(outgoingInterfaceList)
 			result.General.OutgoingInterface = api.SelectedMapList(outgoingInterfaceList)
 		}
+
+		// Unset leaves the firewall's value alone.
+		if !d.General.SafeSearchProviders.IsNull() && !d.General.SafeSearchProviders.IsUnknown() {
+			result.General.SafeSearchProviders = new(api.SelectedMapList(tools.SetToStringSlice(d.General.SafeSearchProviders)))
+		}
 	}
 
 	// Parse 'Advanced' block
@@ -1526,6 +1551,7 @@ func convertSettingsStructToSchema(dRaw *unbound.SettingsMonad) (*settingsResour
 		EnableStatistics:           types.BoolValue(tools.StringToBool(d.General.Stats)),
 		ListenInterfaces:           tools.StringSliceToSet(d.General.ActiveInterface),
 		OutgoingInterfaces:         tools.StringSliceToSet(d.General.OutgoingInterface),
+		SafeSearchProviders:        tools.StringSliceToSet(deref(d.General.SafeSearchProviders)),
 	}
 
 	// Parse 'Advanced' block

@@ -1,6 +1,7 @@
 package unbound_test
 
 import (
+	"fmt"
 	"regexp"
 	"testing"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
@@ -35,8 +37,9 @@ func TestAccUnboundSettingsResource(t *testing.T) {
 			},
 			// Apply the baseline config and verify key attributes round-trip correctly.
 			{
-				Config: testAccSettingsResourceConfig(false, false, false),
+				Config: testAccSettingsResourceConfig(false, false, false) + settingsDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					settingsDataSourcePairs,
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "id", "unbound_settings"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "general.enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_identity", "false"),
@@ -46,8 +49,9 @@ func TestAccUnboundSettingsResource(t *testing.T) {
 			},
 			// Update safe settings and verify changes are applied upstream.
 			{
-				Config: testAccSettingsResourceConfig(true, true, true),
+				Config: testAccSettingsResourceConfig(true, true, true) + settingsDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					settingsDataSourcePairs,
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "id", "unbound_settings"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_identity", "true"),
 					resource.TestCheckResourceAttr("opnsense_unbound_settings.settings", "advanced.hide_version", "true"),
@@ -143,6 +147,73 @@ resource "opnsense_unbound_settings" "settings" {
 	})
 }
 
+// TestAccUnboundSettingsResource_safeSearchProviders sets safesearch_providers,
+// checks that dropping it from config keeps the firewall's value (also while
+// another setting changes), asks Unbound for the Bing SafeSearch redirect, and
+// clears it again.
+func TestAccUnboundSettingsResource_safeSearchProviders(t *testing.T) {
+	const name = "opnsense_unbound_settings.settings"
+	config := func(general, advanced string) string {
+		return `
+resource "opnsense_unbound_settings" "settings" {
+  general = {
+    enabled         = true
+    local_zone_type = "transparent"
+    ` + general + `
+  }
+
+  advanced = {
+    ` + advanced + `
+  }
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.MinVersionPreCheck(t, "26.7.11") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:             config("", ""),
+				ResourceName:       name,
+				ImportState:        true,
+				ImportStateId:      "unbound_settings",
+				ImportStatePersist: true,
+			},
+			{
+				Config: config(`safesearch_providers = ["bing", "youtube"]`, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "2"),
+					resource.TestCheckTypeSetElemAttr(name, "general.safesearch_providers.*", "bing"),
+					resource.TestCheckTypeSetElemAttr(name, "general.safesearch_providers.*", "youtube"),
+					testAccCheckDNSAnswer("bing.com", "A", "CNAME\tstrict.bing.com.", true),
+				),
+			},
+			{
+				Config:           config("", ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+			},
+			{
+				Config: config("", "hide_identity = true"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("general").AtMapKey("safesearch_providers"),
+							knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("bing"), knownvalue.StringExact("youtube")})),
+					},
+				},
+				Check: resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "2"),
+			},
+			{
+				Config: config("safesearch_providers = []", ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "general.safesearch_providers.#", "0"),
+					resource.TestCheckResourceAttr(name, "advanced.hide_identity", "false"),
+					testAccCheckDNSAnswer("bing.com", "A", "CNAME\tstrict.bing.com.", false),
+				),
+			},
+		},
+	})
+}
+
 // TestAccUnboundSettingsResource_CreateBlocked verifies that attempting to create
 // this singleton resource without importing it first returns a clear error.
 func TestAccUnboundSettingsResource_CreateBlocked(t *testing.T) {
@@ -183,6 +254,31 @@ resource "opnsense_unbound_settings" "settings" {
   }
 }
 `
+}
+
+// The singleton data source reads after the resource has applied.
+const settingsDataSourceConfig = `
+data "opnsense_unbound_settings" "test" {
+  depends_on = [opnsense_unbound_settings.settings]
+}
+`
+
+// settingsDataSourcePairs pairs every data source attribute with the resource.
+func settingsDataSourcePairs(s *terraform.State) error {
+	ds, ok := s.RootModule().Resources["data.opnsense_unbound_settings.test"]
+	if !ok {
+		return fmt.Errorf("data.opnsense_unbound_settings.test not found in state")
+	}
+	var checks []resource.TestCheckFunc
+	for k := range ds.Primary.Attributes {
+		if k != "%" {
+			checks = append(checks, resource.TestCheckResourceAttrPair("data.opnsense_unbound_settings.test", k, "opnsense_unbound_settings.settings", k))
+		}
+	}
+	if len(checks) < 50 {
+		return fmt.Errorf("only %d data source attributes in state", len(checks))
+	}
+	return resource.ComposeAggregateTestCheckFunc(checks...)(s)
 }
 
 // testAccSettingsResourceConfigMinimal is used only by TestAccUnboundSettingsResource_CreateBlocked

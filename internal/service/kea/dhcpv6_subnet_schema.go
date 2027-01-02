@@ -8,6 +8,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
@@ -23,6 +24,8 @@ type dhcpv6SubnetResourceModel struct {
 	PDAllocator types.String `tfsdk:"pd_allocator"`
 	Pools       types.Set    `tfsdk:"pools"`
 	Interface   types.String `tfsdk:"interface"`
+
+	DynamicPrefix types.Bool `tfsdk:"dynamic_prefix"`
 
 	DnsServers   types.Set  `tfsdk:"dns_servers"`
 	DomainSearch types.List `tfsdk:"domain_search"`
@@ -46,8 +49,10 @@ func dhcpv6SubnetResourceSchema() schema.Schema {
 
 		Attributes: map[string]schema.Attribute{
 			"subnet": schema.StringAttribute{
-				MarkdownDescription: "IPv6 Subnet (e.g. `\"2001:db8::/64\"`).",
-				Required:            true,
+				MarkdownDescription: "IPv6 Subnet (e.g. `\"2001:db8::/64\"`). Required unless `dynamic_prefix` is enabled, in which case it must be empty. Defaults to `\"\"`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
 			},
 			"allocator": schema.StringAttribute{
 				MarkdownDescription: "Address allocator to use. Defaults to `\"\"`.",
@@ -88,6 +93,16 @@ func dhcpv6SubnetResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 				Default:             listdefault.StaticValue(tools.EmptyListValue(types.StringType)),
 			},
+			"dynamic_prefix": schema.BoolAttribute{
+				MarkdownDescription: "Use the identity association prefix allocated to this interface and generate subnet and pools automatically. DHCP options that are not auto collected are unaffected by prefix changes and remain static. " +
+					"Requires an `interface` with an identity association prefix, an empty `subnet` and no `pools`. OPNsense refuses to change this on an existing subnet, so changing it replaces the subnet. When unset, the value on the firewall is kept.",
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.RequiresReplace(),
+				},
+			},
 			"auto_collect": keaComputedBool("Automatically update option data for relevant attributes such as dns servers when applying settings from the gui."),
 			"v6_dnr":       keaComputedString("DNR (Discovery of Network-designated Resolvers) option content, only single backslashes required. See the Kea documentation for option `v6-dnr` to understand the syntax."),
 			"valid_lifetime": keaComputedInt64("Valid lifetime for this subnet scope, in seconds. `-1` inherits the Kea DHCPv6 `valid_lifetime`.",
@@ -121,6 +136,8 @@ func convertDhcpv6SubnetSchemaToStruct(d *dhcpv6SubnetResourceModel) (*kea.Subne
 		PDAllocator: api.SelectedMap(d.PDAllocator.ValueString()),
 		Pools:       tools.SetToString(d.Pools, "\n"),
 		Interface:   api.SelectedMap(d.Interface.ValueString()),
+		// Unset is omitted, so OPNsense keeps its value (0 on create).
+		DynamicPrefix: deref(boolPtr(d.DynamicPrefix)),
 		OptionData: kea.OptionDataV6{
 			DomainNameServers: tools.SetToStringSlice(d.DnsServers),
 			DomainSearch:      tools.ListToStringSlice(d.DomainSearch),
@@ -149,14 +166,15 @@ func convertDhcpv6SubnetSchemaToStruct(d *dhcpv6SubnetResourceModel) (*kea.Subne
 
 func convertDhcpv6SubnetStructToSchema(d *kea.SubnetV6) (*dhcpv6SubnetResourceModel, error) {
 	return &dhcpv6SubnetResourceModel{
-		Subnet:       types.StringValue(d.Subnet),
-		Allocator:    types.StringValue(d.Allocator.String()),
-		PDAllocator:  types.StringValue(d.PDAllocator.String()),
-		Pools:        tools.StringSliceToSet(strings.Split(d.Pools, "\n")),
-		Interface:    types.StringValue(d.Interface.String()),
-		DnsServers:   tools.StringSliceToSet(d.OptionData.DomainNameServers),
-		DomainSearch: tools.StringSliceToList(d.OptionData.DomainSearch),
-		Description:  types.StringValue(d.Description),
+		Subnet:        types.StringValue(d.Subnet),
+		Allocator:     types.StringValue(d.Allocator.String()),
+		PDAllocator:   types.StringValue(d.PDAllocator.String()),
+		Pools:         tools.StringSliceToSet(strings.Split(d.Pools, "\n")),
+		Interface:     types.StringValue(d.Interface.String()),
+		DynamicPrefix: types.BoolValue(tools.StringToBool(d.DynamicPrefix)),
+		DnsServers:    tools.StringSliceToSet(d.OptionData.DomainNameServers),
+		DomainSearch:  tools.StringSliceToList(d.OptionData.DomainSearch),
+		Description:   types.StringValue(d.Description),
 
 		AutoCollect:   types.BoolValue(tools.StringToBool(d.OptionDataAutoCollect)),
 		V6Dnr:         types.StringValue(deref(d.OptionData.V6Dnr)),

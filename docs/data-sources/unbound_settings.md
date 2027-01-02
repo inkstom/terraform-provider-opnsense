@@ -161,3 +161,4 @@ Read-Only:
 - `register_dhcp_static_mappings` (Boolean) When set, then DHCP static mappings will be registered in Unbound, so that their name can be resolved.
 - `register_ipv6_link_local` (Boolean) When set, then IPv6 link-local addresses will also be registered.
 - `register_systems_records` (Boolean) When set, then entries configured under System: Settings: General will be added to Unbound's DNS resolver.
+- `safesearch_providers` (Set of String) Providers for which SafeSearch is forced. OPNsense 26.7.11 and later.

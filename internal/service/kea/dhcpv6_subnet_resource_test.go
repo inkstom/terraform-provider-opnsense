@@ -2,6 +2,7 @@ package kea_test
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
@@ -80,13 +81,15 @@ func TestAccKeaDhcpv6SubnetResource_Fields(t *testing.T) {
   auto_collect   = true
   v6_dnr         = "100, dot1.example.org., 2001:db8::53, alpn=dot"
   valid_lifetime = 7200
+  dynamic_prefix = false
   options        = [opnsense_kea_dhcpv6_option.test.id]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(res, "auto_collect", "true"),
+					resource.TestCheckResourceAttr(res, "dynamic_prefix", "false"),
 					resource.TestCheckResourceAttr(res, "v6_dnr", "100, dot1.example.org., 2001:db8::53, alpn=dot"),
 					resource.TestCheckResourceAttr(res, "valid_lifetime", "7200"),
 					resource.TestCheckResourceAttrPair(res, "options.0", "opnsense_kea_dhcpv6_option.test", "id"),
-					checkDataSourcePairs("opnsense_kea_dhcpv6_subnet", "auto_collect", "v6_dnr", "valid_lifetime", "subnet_id", "options.#"),
+					checkDataSourcePairs("opnsense_kea_dhcpv6_subnet", "auto_collect", "v6_dnr", "valid_lifetime", "subnet_id", "options.#", "dynamic_prefix"),
 				),
 			},
 			{ResourceName: res, ImportState: true, ImportStateVerify: true},
@@ -108,6 +111,26 @@ func TestAccKeaDhcpv6SubnetResource_Fields(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
 			},
 		},
+	})
+}
+
+// A dynamic prefix subnet needs an interface with an identity association
+// prefix, which the test VMs don't have. OPNsense's refusal proves that
+// dynamic_prefix and the empty subnet reach it.
+func TestAccKeaDhcpv6SubnetResource_DynamicPrefix(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.KeaDhcpv6PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: `
+resource "opnsense_kea_dhcpv6_subnet" "test" {
+  interface      = "wan"
+  dynamic_prefix = true
+  description    = "tf-acc kea v6 dynamic prefix"
+}
+`,
+			ExpectError: regexp.MustCompile(`Interface\s+has\s+no\s+identity\s+association\s+prefix`),
+		}},
 	})
 }
 

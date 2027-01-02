@@ -6,6 +6,9 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccUnboundHostOverrideResource(t *testing.T) {
@@ -181,6 +184,66 @@ func TestAccUnboundHostOverrideResource_TTL(t *testing.T) {
 				Config: testAccUnboundHostOverrideResourceConfig("testhost", "example.com", "192.168.1.10"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_unbound_host_override.test", "ttl", "-1"),
+				),
+			},
+		},
+	})
+}
+
+// TestAccUnboundHostOverrideResource_TXTAndPTR sets add_ptr and txt_data, then
+// clears them, and asks the firewall's Unbound whether the records are served.
+func TestAccUnboundHostOverrideResource_TXTAndPTR(t *testing.T) {
+	const res = "opnsense_unbound_host_override.test"
+	config := func(fields string) string {
+		return `
+resource "opnsense_unbound_host_override" "test" {
+  hostname = "tfacc-host"
+  domain   = "example.com"
+  ` + fields + `
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config(`server = "192.0.2.10"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "add_ptr", "true"),
+					resource.TestCheckResourceAttr(res, "txt_data", ""),
+					testAccCheckDNSAnswer("192.0.2.10", "PTR", "tfacc-host.example.com.", true),
+				),
+			},
+			{
+				Config: config("server  = \"192.0.2.10\"\n  add_ptr = false"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "add_ptr", "false"),
+					testAccCheckDNSAnswer("192.0.2.10", "PTR", "tfacc-host.example.com.", false),
+				),
+			},
+			{
+				// Dropping add_ptr while the record changes keeps the firewall's value.
+				Config: config("type     = \"TXT\"\n  txt_data = \"v=tfacc1\""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectKnownValue(res, tfjsonpath.New("add_ptr"), knownvalue.Bool(false)),
+				}},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "type", "TXT"),
+					resource.TestCheckResourceAttr(res, "txt_data", "v=tfacc1"),
+					resource.TestCheckResourceAttr(res, "add_ptr", "false"),
+					testAccCheckDNSAnswer("tfacc-host.example.com", "TXT", `"v=tfacc1"`, true),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
+			{
+				Config: config("server  = \"192.0.2.10\"\n  add_ptr = true"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "type", "A"),
+					resource.TestCheckResourceAttr(res, "txt_data", ""),
+					resource.TestCheckResourceAttr(res, "add_ptr", "true"),
+					testAccCheckDNSAnswer("tfacc-host.example.com", "TXT", `"v=tfacc1"`, false),
+					testAccCheckDNSAnswer("192.0.2.10", "PTR", "tfacc-host.example.com.", true),
 				),
 			},
 		},

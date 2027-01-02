@@ -8,6 +8,7 @@ import (
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -24,6 +25,10 @@ type forwardResourceModel struct {
 	ServerIP   types.String `tfsdk:"server_ip"`
 	ServerPort types.Int64  `tfsdk:"server_port"`
 	VerifyCN   types.String `tfsdk:"verify_cn"`
+
+	ForwardFirst       types.Bool   `tfsdk:"forward_first"`
+	ForwardTCPUpstream types.Bool   `tfsdk:"forward_tcp_upstream"`
+	Description        types.String `tfsdk:"description"`
 
 	Id types.String `tfsdk:"id"`
 }
@@ -67,6 +72,24 @@ func forwardResourceSchema() schema.Schema {
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
+			},
+			"forward_first": schema.BoolAttribute{
+				MarkdownDescription: "If a forwarded query is met with a SERVFAIL error, and this option is enabled, Unbound will fall back to normal recursive resolution for this query as if no query forwarding had been specified. The fallback will only occur after a delay, so consider refining any server timeouts as needed. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use this setting. When unset, the value on the firewall is kept; new forwards get `false`.",
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+			},
+			"forward_tcp_upstream": schema.BoolAttribute{
+				MarkdownDescription: "Upstream queries use TCP only for transport regardless of global flag tcp-upstream. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use tcp only. When unset, the value on the firewall is kept; new forwards get `false`.",
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+			},
+			"description": schema.StringAttribute{
+				MarkdownDescription: "You may enter a description here for your reference (not parsed). When unset, the value on the firewall is kept.",
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -112,6 +135,18 @@ func forwardDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "The Common Name of the DNS server (e.g. `dns.example.com`). This field is required to verify its TLS certificate. DNS-over-TLS is susceptible to man-in-the-middle attacks unless certificates can be verified.",
 				Computed:            true,
 			},
+			"forward_first": dschema.BoolAttribute{
+				MarkdownDescription: "Whether Unbound falls back to normal recursive resolution when a forwarded query gets a SERVFAIL error.",
+				Computed:            true,
+			},
+			"forward_tcp_upstream": dschema.BoolAttribute{
+				MarkdownDescription: "Whether upstream queries use TCP only for transport.",
+				Computed:            true,
+			},
+			"description": dschema.StringAttribute{
+				MarkdownDescription: "Description for your reference.",
+				Computed:            true,
+			},
 		},
 	}
 }
@@ -142,6 +177,10 @@ func convertForwardSchemaToStruct(d *forwardResourceModel) (*unbound.Forward, er
 		Server:   d.ServerIP.ValueString(),
 		Port:     tools.Int64ToString(d.ServerPort.ValueInt64()),
 		VerifyCN: d.VerifyCN.ValueString(),
+
+		ForwardFirst:       boolOrEmpty(d.ForwardFirst),
+		ForwardTcpUpstream: boolOrEmpty(d.ForwardTCPUpstream),
+		Description:        d.Description.ValueStringPointer(),
 	}, nil
 }
 
@@ -153,5 +192,9 @@ func convertForwardStructToSchema(d *unbound.Forward) (*forwardResourceModel, er
 		ServerIP:   types.StringValue(d.Server),
 		ServerPort: types.Int64Value(tools.StringToInt64(d.Port)),
 		VerifyCN:   types.StringValue(d.VerifyCN),
+
+		ForwardFirst:       types.BoolValue(tools.StringToBool(d.ForwardFirst)),
+		ForwardTCPUpstream: types.BoolValue(tools.StringToBool(d.ForwardTcpUpstream)),
+		Description:        types.StringValue(deref(d.Description)),
 	}, nil
 }

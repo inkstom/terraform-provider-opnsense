@@ -26,6 +26,7 @@ data "opnsense_kea_dhcpv4_reservation" "example" {
 
 ### Read-Only
 
+- `boot_file_name` (String) Boot filename sent in the BOOTP file field (maximum 127 bytes). OPNsense 26.7.11 and later.
 - `classless_static_routes` (Attributes Set) Classless static routes (option 121) that the client should install in its routing cache. (see [below for nested schema](#nestedatt--classless_static_routes))
 - `client_id` (String) ID of the client in question, e.g. `"01:aa:bb:cc:dd:ee:ff"`. Set either this or `mac_address`, not both.
 - `description` (String) Optional description here for your reference (not parsed).
@@ -39,6 +40,7 @@ data "opnsense_kea_dhcpv4_reservation" "example" {
 - `ntp_servers` (Set of String) Specifies a list of IP addresses indicating NTP (RFC 5905) servers available to the client.
 - `options` (Set of String) Select custom DHCPv4 options (`opnsense_kea_dhcpv4_option` IDs) to offer to the client.
 - `routers` (Set of String) Default gateways to offer to the clients.
+- `server_hostname` (String) Boot server hostname sent in the BOOTP sname field (maximum 63 bytes). OPNsense 26.7.11 and later.
 - `static_routes` (Attributes Set) Static routes that the client should install in its routing cache. (see [below for nested schema](#nestedatt--static_routes))
 - `subnet_id` (String) Subnet ID the reservation belongs to.
 - `tftp_bootfile` (String) Boot filename to request.

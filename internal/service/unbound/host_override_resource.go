@@ -8,6 +8,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/errs"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -98,6 +99,10 @@ func (r *hostOverrideResource) Create(ctx context.Context, req resource.CreateRe
 
 	// Tag new resource with ID from OPNsense
 	data.Id = types.StringValue(id)
+	if err := r.resolveUnknown(ctx, data); err != nil {
+		resp.Diagnostics.AddError("Client Error", err.Error())
+		return
+	}
 
 	// Write logs using the tflog package
 	tflog.Trace(ctx, "created a resource")
@@ -171,9 +176,27 @@ func (r *hostOverrideResource) Update(ctx context.Context, req resource.UpdateRe
 			fmt.Sprintf("Unable to create host override, got error: %s", err))
 		return
 	}
+	if err := r.resolveUnknown(ctx, data); err != nil {
+		resp.Diagnostics.AddError("Client Error", err.Error())
+		return
+	}
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+// resolveUnknown reads back add_ptr when it was unset (and so left out of the
+// write) and had no prior state, since its value is whatever OPNsense holds.
+func (r *hostOverrideResource) resolveUnknown(ctx context.Context, data *hostOverrideResourceModel) error {
+	if !data.AddPTR.IsUnknown() {
+		return nil
+	}
+	read, err := r.client.Unbound().GetHostOverride(ctx, data.Id.ValueString())
+	if err != nil {
+		return fmt.Errorf("unable to read host override after write, got error: %w", err)
+	}
+	data.AddPTR = types.BoolValue(tools.StringToBool(read.AddPtr))
+	return nil
 }
 
 func (r *hostOverrideResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

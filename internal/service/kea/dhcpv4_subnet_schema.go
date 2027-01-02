@@ -57,6 +57,8 @@ type dhcpv4SubnetResourceModel struct {
 	ClasslessStaticRoutes types.Set    `tfsdk:"classless_static_routes"`
 	V6OnlyPreferred       types.Int64  `tfsdk:"v6_only_preferred"`
 	V4Dnr                 types.String `tfsdk:"v4_dnr"`
+	ServerHostname        types.String `tfsdk:"server_hostname"`
+	BootFileName          types.String `tfsdk:"boot_file_name"`
 
 	subnetDdnsModel
 
@@ -200,7 +202,9 @@ func dhcpv4SubnetResourceSchema() schema.Schema {
 			"classless_static_routes": keaClasslessStaticRoutesAttribute(),
 			"v6_only_preferred": keaComputedInt64("IPv6-only Preferred (option 108): the number of seconds for which the client should disable DHCPv4. The minimum value is 300 seconds. `-1` does not send the option.",
 				int64validator.Any(int64validator.OneOf(-1), int64validator.AtLeast(300))),
-			"v4_dnr": keaComputedString("DNR (Discovery of Network-designated Resolvers) option content, only single backslashes required. See the Kea documentation for option `v4-dnr` to understand the syntax."),
+			"server_hostname": keaComputedString("Boot server hostname sent in the BOOTP sname field (maximum 63 bytes). OPNsense 26.7.11 and later.", stringvalidator.LengthAtMost(63)),
+			"boot_file_name":  keaComputedString("Boot filename sent in the BOOTP file field (maximum 127 bytes). OPNsense 26.7.11 and later.", stringvalidator.LengthAtMost(127)),
+			"v4_dnr":          keaComputedString("DNR (Discovery of Network-designated Resolvers) option content, only single backslashes required. See the Kea documentation for option `v4-dnr` to understand the syntax."),
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Optional:            true,
@@ -266,6 +270,9 @@ func convertDhcpv4SubnetSchemaToStruct(d *dhcpv4SubnetResourceModel) (*kea.Subne
 		SubnetId:      int64OrUnset(d.SubnetId),
 		Description:   d.Description.ValueString(),
 
+		ServerHostname: d.ServerHostname.ValueStringPointer(),
+		BootFileName:   d.BootFileName.ValueStringPointer(),
+
 		DdnsForwardZone:            d.DdnsForwardZone.ValueStringPointer(),
 		DdnsReverseZone:            d.DdnsReverseZone.ValueStringPointer(),
 		DdnsQualifyingSuffix:       d.DdnsQualifyingSuffix.ValueStringPointer(),
@@ -310,6 +317,8 @@ func convertDhcpv4SubnetStructToSchema(d *kea.SubnetV4) (*dhcpv4SubnetResourceMo
 		ClasslessStaticRoutes: classlessStaticRoutesFromString(deref(d.OptionData.ClasslessStaticRoute)),
 		V6OnlyPreferred:       types.Int64Value(tools.StringToInt64(deref(d.OptionData.V6OnlyPreferred))),
 		V4Dnr:                 types.StringValue(deref(d.OptionData.V4Dnr)),
+		ServerHostname:        types.StringValue(deref(d.ServerHostname)),
+		BootFileName:          types.StringValue(deref(d.BootFileName)),
 
 		subnetDdnsModel: subnetDdnsModel{
 			DdnsForwardZone:            types.StringValue(deref(d.DdnsForwardZone)),
@@ -393,7 +402,7 @@ func dhcpv4SubnetResourceSchemaV0() schema.Schema {
 	previous.Version = 0
 	// Attributes added after schema version 0; their state starts out null.
 	for _, a := range []string{"valid_lifetime", "options", "allocator", "ping_check", "interface", "match_code", "match_encoding",
-		"match_data", "subnet_id", "classless_static_routes", "v6_only_preferred", "v4_dnr"} {
+		"match_data", "subnet_id", "classless_static_routes", "v6_only_preferred", "v4_dnr", "server_hostname", "boot_file_name"} {
 		delete(previous.Attributes, a)
 	}
 	for _, a := range subnetDdnsAttributeNames {

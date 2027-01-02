@@ -26,6 +26,9 @@ resource "opnsense_unbound_settings" "settings" {
   general = {
     enabled = true
     port    = 53
+
+    # OPNsense 26.7.11 and later
+    safesearch_providers = ["google", "youtube"]
   }
 
   advanced = {
