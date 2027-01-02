@@ -74,6 +74,7 @@ resource "opnsense_firewall_nat_one_to_one" "example_three" {
 - `interface` (String) Choose which interface this rule applies to. Defaults to `wan`.
 - `log` (Boolean) Log packets that are handled by this rule. Defaults to `false`.
 - `nat_reflection` (String) NAT reflection mode. One of `default`, `enable`, or `disable`. `default` means OPNsense uses the global firewall NAT reflection setting.
+- `note` (String) Add a note to describe why this rule was created or changed. OPNsense 26.7.4 and later; older versions read it back as `""`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `""`.
 - `sequence` (Number) Specify the order of this NAT rule. Defaults to `1`.
 - `type` (String) Select `binat` (default) or `nat` here, when nets are equally sized `binat` is usually the best option. Using `nat` we can also map unequal sized networks. A `binat` rule specifies a bidirectional mapping between an external and internal network and can be used from both ends, `nat` only applies in one direction.
 

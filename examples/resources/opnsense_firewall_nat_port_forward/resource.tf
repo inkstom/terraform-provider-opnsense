@@ -19,5 +19,9 @@ resource "opnsense_firewall_nat_port_forward" "wan_https_k3s_ingress" {
     port = "443"
   }
 
+  # Register an automatic filter rule instead of writing one by hand.
+  filter_rule = "register"
+
   description = "WAN HTTPS to k3s Traefik ingress VIP"
+  note        = "Public ingress for the cluster" # OPNsense 26.7.4 and later
 }

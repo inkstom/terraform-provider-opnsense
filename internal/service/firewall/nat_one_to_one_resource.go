@@ -7,7 +7,9 @@ import (
 
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/errs"
+	"github.com/browningluke/opnsense-go/pkg/firewall"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -90,6 +92,7 @@ func (r *natOneToOneResource) Create(ctx context.Context, req resource.CreateReq
 
 	// Tag new resource with ID from OPNsense
 	data.Id = types.StringValue(id)
+	r.resolveNote(ctx, data, &resp.Diagnostics)
 
 	// Write logs using the tflog package
 	tflog.Trace(ctx, "created a resource")
@@ -163,6 +166,7 @@ func (r *natOneToOneResource) Update(ctx context.Context, req resource.UpdateReq
 			fmt.Sprintf("Unable to create firewall nat 1:1, got error: %s", err))
 		return
 	}
+	r.resolveNote(ctx, data, &resp.Diagnostics)
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -189,4 +193,14 @@ func (r *natOneToOneResource) Delete(ctx context.Context, req resource.DeleteReq
 
 func (r *natOneToOneResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+func (r *natOneToOneResource) resolveNote(ctx context.Context, data *natOneToOneResourceModel, diags *diag.Diagnostics) {
+	resolveNote(&data.Note, func() (*firewall.Audit, error) {
+		f, err := r.client.Firewall().GetNatOneToOne(ctx, data.Id.ValueString())
+		if err != nil {
+			return nil, err
+		}
+		return f.Audit, nil
+	}, diags)
 }

@@ -32,6 +32,7 @@ resource "opnsense_firewall_filter" "floating_icmpv6" {
     direction   = "in"
     protocol    = "IPV6-ICMP"
     ip_protocol = "inet6"
+    icmp6_type  = ["echoreq", "echorep", "neighbrsol", "neighbradv"]
   }
 }
 
@@ -78,6 +79,7 @@ resource "opnsense_firewall_filter" "comprehensive" {
   sequence       = 200
   no_xmlrpc_sync = false
   description    = "Comprehensive example with all attributes"
+  note           = "Requested in change ticket 1234" # OPNsense 26.7.4 and later
 
   categories = [
     opnsense_firewall_category.example.id,
@@ -130,13 +132,17 @@ resource "opnsense_firewall_filter" "comprehensive" {
       "rst",
     ]
 
-    schedule = ""
+    schedule  = ""
+    divert_to = ""
   }
 
   stateful_firewall = {
-    type    = "keep"
-    policy  = ""
-    timeout = 3600
+    type                 = "keep"
+    policy               = ""
+    timeout              = 3600
+    udp_first_timeout    = 60
+    udp_single_timeout   = 30
+    udp_multiple_timeout = 60
 
     adaptive_timeouts = {
       start = 60000
@@ -157,6 +163,12 @@ resource "opnsense_firewall_filter" "comprehensive" {
 
     overload_table = ""
     no_pfsync      = false
+  }
+
+  # OPNsense 26.7.2 and later
+  rate_limiting = {
+    packets = 1000
+    seconds = 1
   }
 
   traffic_shaping = {
@@ -208,7 +220,7 @@ resource "opnsense_firewall_filter" "allow_from_multiple_networks" {
     }
 
     destination = {
-      net  = "192.168.17.100"
+      net = "192.168.17.100"
     }
 
     log = true
@@ -216,5 +228,21 @@ resource "opnsense_firewall_filter" "allow_from_multiple_networks" {
 
   stateful_firewall = {
     type = "keep"
+  }
+}
+
+# Example 7: Security zone rule: pass traffic leaving WAN only when it came in on LAN (OPNsense 26.7.3 and later)
+resource "opnsense_firewall_filter" "zone_lan_to_wan" {
+  description = "LAN zone to WAN"
+
+  interface = {
+    interface   = ["wan"]
+    received_on = ["lan"]
+  }
+
+  filter = {
+    action    = "pass"
+    direction = "out"
+    protocol  = "any"
   }
 }

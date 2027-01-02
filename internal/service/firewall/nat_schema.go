@@ -63,6 +63,7 @@ type natResourceModel struct {
 	SetLocalTag              types.String `tfsdk:"set_local_tag"`
 	MatchLocalTag            types.String `tfsdk:"match_local_tag"`
 	Description              types.String `tfsdk:"description"`
+	Note                     types.String `tfsdk:"note"`
 
 	Id types.String `tfsdk:"id"`
 }
@@ -281,6 +282,7 @@ func natResourceSchema() schema.Schema {
 					stringvalidator.LengthBetween(1, 255),
 				},
 			},
+			"note": noteResourceAttribute(),
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the resource.",
@@ -391,6 +393,7 @@ func natDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Computed:            true,
 			},
+			"note": noteDataSourceAttribute(),
 		},
 	}
 }
@@ -425,6 +428,7 @@ func convertNATSchemaToStruct(d *natResourceModel) (*firewall.NAT, error) {
 		EndpointIndependent:      tools.BoolToString(d.EndpointIndependent.ValueBool()),
 		SetLocalTag:              d.SetLocalTag.ValueStringPointer(),
 		MatchLocalTag:            d.MatchLocalTag.ValueStringPointer(),
+		Audit:                    noteToAudit(d.Note),
 	}, nil
 }
 
@@ -461,6 +465,7 @@ func convertNATStructToSchema(d *firewall.NAT) (*natResourceModel, error) {
 		EndpointIndependent:      types.BoolValue(tools.StringToBool(d.EndpointIndependent)),
 		SetLocalTag:              types.StringValue(derefOr(d.SetLocalTag, "")),
 		MatchLocalTag:            types.StringValue(derefOr(d.MatchLocalTag, "")),
+		Note:                     auditToNote(d.Audit),
 	}, nil
 }
 

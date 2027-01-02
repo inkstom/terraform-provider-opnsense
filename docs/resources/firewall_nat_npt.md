@@ -36,6 +36,7 @@ resource "opnsense_firewall_nat_npt" "lan" {
 - `enabled` (Boolean) Enable this rule. Defaults to `true`.
 - `external_prefix` (String) Enter the external IPv6 prefix (target) for this network prefix translation. Leave empty to auto-detect the prefix address using the specified tracking interface instead. The prefix size specified for the internal prefix will also be applied to the external prefix. Required unless `track_interface` is set. Defaults to `""`.
 - `log` (Boolean) Log packets that are handled by this rule. Defaults to `false`.
+- `note` (String) Add a note to describe why this rule was created or changed. OPNsense 26.7.4 and later; older versions read it back as `""`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `""`.
 - `sequence` (Number) Sequence (order of evaluation), between `1` and `999999`. Defaults to `100`.
 - `track_interface` (String) Use prefix defined on the selected interface instead of the interface this rule applies to when target prefix is not provided. Interface identifier; the interface must have a prefix ID. Defaults to `""`.
 

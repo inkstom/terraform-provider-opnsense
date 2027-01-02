@@ -20,13 +20,19 @@ Destination NAT (port forwarding) redirects traffic arriving on an external inte
 
 - `description` (String) Optional description for reference.
 - `destination` (Attributes) (see [below for nested schema](#nestedatt--destination))
+- `disable_redirect` (Boolean) Whether redirection is disabled for traffic matching this rule.
 - `enabled` (Boolean) Whether this port forwarding rule is enabled.
+- `filter_rule` (String) How matching traffic is passed: `manual`, `pass` or `register`.
 - `interface` (Set of String) The interfaces on which packets must come in to match this rule.
 - `ip_protocol` (String) The Internet Protocol version this rule applies to. Available values: `inet`, `inet6`.
 - `log` (Boolean) Whether packets handled by this rule are logged.
+- `match_local_tag` (String) Tag packets must have to match this rule.
 - `nat_reflection` (String) NAT reflection mode. One of `default`, `enable`, or `disable`.
+- `note` (String) Note describing why this rule was created or changed. Always `""` before OPNsense 26.7.4.
+- `pool_options` (String) How traffic is distributed when multiple target IPs are used (`""` is the OPNsense default).
 - `protocol` (String) The IP protocol this rule matches.
 - `sequence` (Number) The order of this port forwarding rule.
+- `set_local_tag` (String) Tag assigned to packets matching this rule.
 - `source` (Attributes) (see [below for nested schema](#nestedatt--source))
 - `target` (Attributes) (see [below for nested schema](#nestedatt--target))
 

@@ -46,6 +46,7 @@ resource "opnsense_firewall_filter" "floating_icmpv6" {
     direction   = "in"
     protocol    = "IPV6-ICMP"
     ip_protocol = "inet6"
+    icmp6_type  = ["echoreq", "echorep", "neighbrsol", "neighbradv"]
   }
 }
 
@@ -92,6 +93,7 @@ resource "opnsense_firewall_filter" "comprehensive" {
   sequence       = 200
   no_xmlrpc_sync = false
   description    = "Comprehensive example with all attributes"
+  note           = "Requested in change ticket 1234" # OPNsense 26.7.4 and later
 
   categories = [
     opnsense_firewall_category.example.id,
@@ -144,13 +146,17 @@ resource "opnsense_firewall_filter" "comprehensive" {
       "rst",
     ]
 
-    schedule = ""
+    schedule  = ""
+    divert_to = ""
   }
 
   stateful_firewall = {
-    type    = "keep"
-    policy  = ""
-    timeout = 3600
+    type                 = "keep"
+    policy               = ""
+    timeout              = 3600
+    udp_first_timeout    = 60
+    udp_single_timeout   = 30
+    udp_multiple_timeout = 60
 
     adaptive_timeouts = {
       start = 60000
@@ -171,6 +177,12 @@ resource "opnsense_firewall_filter" "comprehensive" {
 
     overload_table = ""
     no_pfsync      = false
+  }
+
+  # OPNsense 26.7.2 and later
+  rate_limiting = {
+    packets = 1000
+    seconds = 1
   }
 
   traffic_shaping = {
@@ -222,7 +234,7 @@ resource "opnsense_firewall_filter" "allow_from_multiple_networks" {
     }
 
     destination = {
-      net  = "192.168.17.100"
+      net = "192.168.17.100"
     }
 
     log = true
@@ -230,6 +242,22 @@ resource "opnsense_firewall_filter" "allow_from_multiple_networks" {
 
   stateful_firewall = {
     type = "keep"
+  }
+}
+
+# Example 7: Security zone rule: pass traffic leaving WAN only when it came in on LAN (OPNsense 26.7.3 and later)
+resource "opnsense_firewall_filter" "zone_lan_to_wan" {
+  description = "LAN zone to WAN"
+
+  interface = {
+    interface   = ["wan"]
+    received_on = ["lan"]
+  }
+
+  filter = {
+    action    = "pass"
+    direction = "out"
+    protocol  = "any"
   }
 }
 ```
@@ -249,7 +277,9 @@ resource "opnsense_firewall_filter" "allow_from_multiple_networks" {
 - `enabled` (Boolean) Enable this firewall filter rule. Defaults to `true`.
 - `internal_tagging` (Attributes) (see [below for nested schema](#nestedatt--internal_tagging))
 - `no_xmlrpc_sync` (Boolean) Whether to exclude this item from the HA synchronization process. An already existing item with the same UUID on the synchronization target will not be altered or deleted as long as this is active. Defaults to `false`.
+- `note` (String) Add a note to describe why this rule was created or changed. OPNsense 26.7.4 and later; older versions read it back as `""`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `""`.
 - `priority` (Attributes) (see [below for nested schema](#nestedatt--priority))
+- `rate_limiting` (Attributes) Maximum packet rate of this rule (pf `max-pkt-rate`). OPNsense 26.7.2 and later; older versions read it back as `-1`. (see [below for nested schema](#nestedatt--rate_limiting))
 - `sequence` (Number) Specify the order of this filter rule. Defaults to `1`.
 - `source_routing` (Attributes) (see [below for nested schema](#nestedatt--source_routing))
 - `stateful_firewall` (Attributes) (see [below for nested schema](#nestedatt--stateful_firewall))
@@ -272,6 +302,8 @@ Optional:
 
 - `allow_options` (Boolean) Whether to allow packets with IP options to pass. Otherwise they are blocked. Defaults to `false`.
 - `destination` (Attributes) (see [below for nested schema](#nestedatt--filter--destination))
+- `divert_to` (String) Send packets matching this rule to the service specified, when the service is not running, packets will be dropped. OPNsense offers `8000` (Intrusion Detection). Defaults to `""`.
+- `icmp6_type` (Set of String) If the transport protocol is `IPV6-ICMP` (with `ip_protocol = "inet6"`), this option allows you to specify the ICMPv6 types. Defaults to `[]`.
 - `icmp_type` (Set of String) If the transport protocol is ICMP, this option allows you to specify the ICMP types.
 - `ip_protocol` (String) The IP protocol version that should match, e.g., IPv4 or IPv6. Valid values are `inet` (v4), `inet66` (v6) or `inet46` (v4 and/or v6).
 - `log` (Boolean) Whether to log packets that are handled by this rule. Defaults to `false`.
@@ -310,6 +342,8 @@ Optional:
 
 - `interface` (Set of String) The interfaces to apply the filter rule on. Leave empty (`[]`) for a floating rule that applies to all interfaces.
 - `invert` (Boolean) Whether to use all but selected interfaces. Defaults to `false`.
+- `received_on` (Set of String) Only match packets that were initially received on the selected interfaces or groups. This is mostly relevant for out direction rules when creating a security zone ruleset (OPNsense only accepts it on `out` rules). OPNsense 26.7.3 and later; older versions read it back as `[]`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `[]`.
+- `received_on_invert` (Boolean) Match packets that were not received on the selected interface. OPNsense 26.7.3 and later; older versions read it back as `false`. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `false`.
 
 
 <a id="nestedatt--internal_tagging"></a>
@@ -330,6 +364,15 @@ Optional:
 - `match` (Number) Only match packets which have the given queueing priority assigned. Defaults to `-1`.
 - `match_tos` (String) Only match packets which have the given TOS/DSCP marker.
 - `set` (Number) Packets matching this rule will be assigned a specific queueing priority. If the packet is transmitted on a vlan(4) interface, the queueing priority will be written as the priority code point in the 802.1Q VLAN header. Defaults to `-1`.
+
+
+<a id="nestedatt--rate_limiting"></a>
+### Nested Schema for `rate_limiting`
+
+Optional:
+
+- `packets` (Number) Maximum number of packets allowed during the configured time interval. Set together with `seconds`. Defaults to `-1` (no limit).
+- `seconds` (Number) Time interval in seconds over which the maximum packet rate is measured. Set together with `packets`. Defaults to `-1` (no limit).
 
 
 <a id="nestedatt--source_routing"></a>
@@ -354,6 +397,9 @@ Optional:
 - `policy` (String) How states created by this rule are treated, default (as defined in advanced), floating in which case states are valid on all interfaces or interface bound. Interface bound states are more secure, floating more flexible. Defaults to `""`.
 - `timeout` (Number) State Timeout in seconds (TCP only). Defaults to `-1`.
 - `type` (String) State tracking mechanism to use, default is full stateful tracking, sloppy ignores sequence numbers, use none for stateless rules. Defaults to `"keep"`.
+- `udp_first_timeout` (Number) The state timeout in seconds after the first UDP packet. Defaults to `-1` (system default).
+- `udp_multiple_timeout` (Number) The state timeout in seconds if both hosts have sent UDP packets (pf `udp.multiple`). Defaults to `-1` (system default).
+- `udp_single_timeout` (Number) The state timeout in seconds if the source host sends more than one UDP packet but the destination host has never sent one back (pf `udp.single`). Defaults to `-1` (system default).
 
 <a id="nestedatt--stateful_firewall--adaptive_timeouts"></a>
 ### Nested Schema for `stateful_firewall.adaptive_timeouts`

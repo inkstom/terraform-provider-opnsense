@@ -42,6 +42,13 @@ type natPortForwardResourceModel struct {
 	NatReflection types.String `tfsdk:"nat_reflection"`
 	Description   types.String `tfsdk:"description"`
 
+	DisableRedirect types.Bool   `tfsdk:"disable_redirect"`
+	PoolOptions     types.String `tfsdk:"pool_options"`
+	SetLocalTag     types.String `tfsdk:"set_local_tag"`
+	MatchLocalTag   types.String `tfsdk:"match_local_tag"`
+	FilterRule      types.String `tfsdk:"filter_rule"`
+	Note            types.String `tfsdk:"note"`
+
 	Id types.String `tfsdk:"id"`
 }
 
@@ -232,6 +239,40 @@ func natPortForwardResourceSchema() schema.Schema {
 					stringvalidator.LengthBetween(1, 255),
 				},
 			},
+			"disable_redirect": schema.BoolAttribute{
+				MarkdownDescription: "Enabling this option will disable redirection for traffic matching this rule (pf `no rdr`). OPNsense then requires `target.ip` and `target.port` to be `\"\"`. Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(false),
+			},
+			"pool_options": schema.StringAttribute{
+				MarkdownDescription: "Choose how traffic is distributed when multiple target IPs are used: `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash` or `bitmask`. Defaults to `\"\"` (OPNsense default).",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
+				Validators: []validator.String{stringvalidator.OneOf("", "round-robin", "round-robin sticky-address",
+					"random", "random sticky-address", "source-hash", "bitmask")},
+			},
+			"set_local_tag": schema.StringAttribute{
+				MarkdownDescription: "Assign a tag to packets matching this rule. Defaults to `\"\"`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
+			},
+			"match_local_tag": schema.StringAttribute{
+				MarkdownDescription: "Only match packets that have this tag. Defaults to `\"\"`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             stringdefault.StaticString(""),
+			},
+			"filter_rule": schema.StringAttribute{
+				MarkdownDescription: "By default, firewall rules need to be created manually (`manual`), which is also the advised option. Alternatively you can use `pass`, which passes traffic on the nat rule (not visible in the rules tab) or `register` automatic interface rules which can be overruled via rules with a higher priority. Please keep in mind the destination for the rule should match the target defined in this NAT rule. When unset, Terraform keeps the value configured in OPNsense; a new rule gets `manual`.",
+				Optional:            true,
+				Computed:            true,
+				Validators:          []validator.String{stringvalidator.OneOf("manual", "pass", "register")},
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
+			"note": noteResourceAttribute(),
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "UUID of the resource.",
@@ -249,6 +290,9 @@ func natPortForwardResourceSchemaV1() schema.Schema {
 	s.Attributes["interface"] = schema.StringAttribute{
 		MarkdownDescription: "Choose on which interface packets must come in to match this rule.",
 		Required:            true,
+	}
+	for _, a := range []string{"disable_redirect", "pool_options", "set_local_tag", "match_local_tag", "filter_rule", "note"} {
+		delete(s.Attributes, a) // added after v1
 	}
 	return s
 }
@@ -342,8 +386,50 @@ func natPortForwardDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Optional description for reference.",
 				Computed:            true,
 			},
+			"disable_redirect": dschema.BoolAttribute{
+				MarkdownDescription: "Whether redirection is disabled for traffic matching this rule.",
+				Computed:            true,
+			},
+			"pool_options": dschema.StringAttribute{
+				MarkdownDescription: "How traffic is distributed when multiple target IPs are used (`\"\"` is the OPNsense default).",
+				Computed:            true,
+			},
+			"set_local_tag": dschema.StringAttribute{
+				MarkdownDescription: "Tag assigned to packets matching this rule.",
+				Computed:            true,
+			},
+			"match_local_tag": dschema.StringAttribute{
+				MarkdownDescription: "Tag packets must have to match this rule.",
+				Computed:            true,
+			},
+			"filter_rule": dschema.StringAttribute{
+				MarkdownDescription: "How matching traffic is passed: `manual`, `pass` or `register`.",
+				Computed:            true,
+			},
+			"note": noteDataSourceAttribute(),
 		},
 	}
+}
+
+// natPortForwardFilterRuleKeys maps filter_rule values to the API's pass option.
+var natPortForwardFilterRuleKeys = map[string]string{"manual": "", "pass": "pass", "register": "rule"}
+
+// natPortForwardFilterRuleToAPI leaves an unset filter_rule out of the request,
+// so the firewall keeps its value.
+func natPortForwardFilterRuleToAPI(v types.String) *api.SelectedMap {
+	if v.IsNull() || v.IsUnknown() {
+		return nil
+	}
+	return new(api.SelectedMap(natPortForwardFilterRuleKeys[v.ValueString()]))
+}
+
+func natPortForwardFilterRuleFromAPI(key string) string {
+	for name, k := range natPortForwardFilterRuleKeys {
+		if k == key {
+			return name
+		}
+	}
+	return key
 }
 
 // natReflectionSchemaToAPI converts the user-friendly Terraform value
@@ -427,6 +513,12 @@ func convertNATPortForwardSchemaToStruct(d *natPortForwardResourceModel) (*firew
 		Log:           tools.BoolToString(d.Log.ValueBool()),
 		NatReflection: api.SelectedMap(natReflectionSchemaToAPI(d.NatReflection.ValueString())),
 		Description:   d.Description.ValueString(),
+		NoRDR:         tools.BoolToString(d.DisableRedirect.ValueBool()),
+		PoolOpts:      api.SelectedMap(d.PoolOptions.ValueString()),
+		Tag:           d.SetLocalTag.ValueString(),
+		Tagged:        d.MatchLocalTag.ValueString(),
+		Pass:          natPortForwardFilterRuleToAPI(d.FilterRule),
+		Audit:         noteToAudit(d.Note),
 	}, nil
 }
 
@@ -464,5 +556,12 @@ func convertNATPortForwardStructToSchema(d *firewall.NatPortForward) (*natPortFo
 		Log:           types.BoolValue(tools.StringToBool(d.Log)),
 		NatReflection: types.StringValue(natReflectionAPIToSchema(d.NatReflection.String())),
 		Description:   tools.StringOrNull(d.Description),
+
+		DisableRedirect: types.BoolValue(tools.StringToBool(d.NoRDR)),
+		PoolOptions:     types.StringValue(d.PoolOpts.String()),
+		SetLocalTag:     types.StringValue(d.Tag),
+		MatchLocalTag:   types.StringValue(d.Tagged),
+		FilterRule:      types.StringValue(natPortForwardFilterRuleFromAPI(string(derefOr(d.Pass, "")))),
+		Note:            auditToNote(d.Audit),
 	}, nil
 }

@@ -129,16 +129,16 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Dnsmasq/Settings/Option`        | ✅        | ✅           |
 | `Dnsmasq/Settings/Range`         | ✅        | ✅           |
 | `Dnsmasq/Settings/Tag`           | ✅        | ✅           |
-| `Firewall/Alias`                 | ✅        | 🚧           |
+| `Firewall/Alias`                 | ✅        | ✅           |
 | `Firewall/Alias/GeoIP`           | ✅        | ✅           |
 | `Firewall/Category`              | ✅        | ✅           |
-| `Firewall/Filter`                | ✅        | 🚧           |
+| `Firewall/Filter`                | ✅        | ✅           |
 | `Firewall/Group`                 | ✅        | ✅           |
 | `Firewall/NPTv6`                 | ✅        | ✅           |
 | `Firewall/Source NAT`            | ✅        | ✅           |
 | `Firewall/Source NAT/Settings`   | ✅        | ✅           |
 | `Firewall/Destination NAT`       | ✅        | ✅           |
-| `Firewall/One-to-One NAT`        | ✅        | 🚧           |
+| `Firewall/One-to-One NAT`        | ✅        | ✅           |
 | `Hostdiscovery/Settings`         | ✅        | ✅           |
 | `IDS/Settings`                   | ✅        | ✅           |
 | `IDS/Settings/Policy`            | ✅        | ✅           |

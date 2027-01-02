@@ -11,7 +11,10 @@ import (
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 func TestAccFirewallFilterResource(t *testing.T) {
@@ -589,7 +592,7 @@ func TestAccFirewallFilterResource_TCPFlagsAny(t *testing.T) {
 				Config: testAccFirewallFilterResourceConfigTCPFlagsAny("true"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(name, "filter.tcp_flags_any", "true"),
-					testAccCheckPfRuleFlags(name, "flags any"),
+					testAccCheckPfRule(name, []string{"flags any"}, nil),
 				),
 			},
 			{
@@ -601,7 +604,7 @@ func TestAccFirewallFilterResource_TCPFlagsAny(t *testing.T) {
 				Config: testAccFirewallFilterResourceConfigTCPFlagsAny("false"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(name, "filter.tcp_flags_any", "false"),
-					testAccCheckPfRuleFlags(name, "flags S/SA"),
+					testAccCheckPfRule(name, []string{"flags S/SA"}, nil),
 				),
 			},
 			{
@@ -637,29 +640,46 @@ resource "opnsense_firewall_filter" "test" {
 `, flagsAny)
 }
 
-// testAccCheckPfRuleFlags finds the loaded pf rule labelled with the resource's
-// UUID and checks that it contains want.
-func testAccCheckPfRuleFlags(name, want string) resource.TestCheckFunc {
+// testAccCheckPfRule finds the loaded pf rules labelled with the resource's
+// UUID (one rule can expand to several) and checks that their text contains
+// every string in want and none in absent.
+func testAccCheckPfRule(name string, want, absent []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[name]
 		if !ok {
 			return fmt.Errorf("%s not found", name)
 		}
-		rules, err := testAccLoadedPfRules("filter rules")
-		if err != nil {
-			return err
-		}
-		label := `label "` + rs.Primary.ID + `"`
-		for _, rule := range rules {
-			if strings.Contains(rule, label) {
-				if !strings.Contains(rule, " "+want+" ") {
-					return fmt.Errorf("pf rule %q does not contain %q", rule, want)
-				}
-				return nil
-			}
-		}
-		return fmt.Errorf("no loaded pf rule with %s", label)
+		return testAccCheckPfRules("filter rules", `label "`+rs.Primary.ID+`"`, want, absent)
 	}
+}
+
+// testAccCheckPfRules checks the loaded pf rules of a section that contain
+// match (NAT rules carry no label, so match on an address).
+func testAccCheckPfRules(section, match string, want, absent []string) error {
+	rules, err := testAccLoadedPfRules(section)
+	if err != nil {
+		return err
+	}
+	var text string
+	for _, rule := range rules {
+		if strings.Contains(rule, match) {
+			text += rule + "\n"
+		}
+	}
+	if text == "" {
+		return fmt.Errorf("no loaded pf %s with %s", section, match)
+	}
+	for _, w := range want {
+		if !strings.Contains(text, w) {
+			return fmt.Errorf("pf rules %q do not contain %q", text, w)
+		}
+	}
+	for _, a := range absent {
+		if strings.Contains(text, a) {
+			return fmt.Errorf("pf rules %q still contain %q", text, a)
+		}
+	}
+	return nil
 }
 
 // testAccLoadedPfRules lists the loaded pf rules of a section ("filter rules"
@@ -689,4 +709,173 @@ func testAccLoadedPfRules(section string) ([]string, error) {
 		rules = append(rules, rule)
 	}
 	return rules, nil
+}
+
+// icmp6_type, divert_to and the UDP state timeouts exist on every CI version;
+// the pf check proves they reach the loaded ruleset and clearing removes them.
+func TestAccFirewallFilterResource_ICMP6DivertUDPTimeouts(t *testing.T) {
+	const name = "opnsense_firewall_filter.test"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFirewallFilterResourceConfigICMP6(`["echoreq"]`, "8000", `
+  stateful_firewall = {
+    udp_first_timeout    = 11
+    udp_single_timeout   = 12
+    udp_multiple_timeout = 13
+  }`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "filter.icmp6_type.#", "1"),
+					resource.TestCheckTypeSetElemAttr(name, "filter.icmp6_type.*", "echoreq"),
+					resource.TestCheckResourceAttr(name, "filter.divert_to", "8000"),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_first_timeout", "11"),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_single_timeout", "12"),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_multiple_timeout", "13"),
+					testAccCheckPfRule(name, []string{"icmp6-type echoreq", "divert-to", "8000", "udp.first 11", "udp.single 12", "udp.multiple 13"}, nil),
+				),
+			},
+			{
+				ResourceName:      name,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccFirewallFilterResourceConfigICMP6(`["echoreq", "neighbrsol"]`, "", ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "filter.icmp6_type.#", "2"),
+					resource.TestCheckTypeSetElemAttr(name, "filter.icmp6_type.*", "neighbrsol"),
+					resource.TestCheckResourceAttr(name, "filter.divert_to", ""),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_first_timeout", "-1"),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_single_timeout", "-1"),
+					resource.TestCheckResourceAttr(name, "stateful_firewall.udp_multiple_timeout", "-1"),
+					testAccCheckPfRule(name, []string{"icmp6-type neighbrsol"}, []string{"divert-to", "udp.first", "udp.single", "udp.multiple"}),
+				),
+			},
+		},
+	})
+}
+
+func testAccFirewallFilterResourceConfigICMP6(icmp6Types, divertTo, stateful string) string {
+	return fmt.Sprintf(`
+resource "opnsense_firewall_filter" "test" {
+  description = "tfacc icmp6 divert udp"
+  interface = {
+    interface = ["wan"]
+  }
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    ip_protocol = "inet6"
+    protocol    = "IPV6-ICMP"
+    icmp6_type  = %s
+    divert_to   = %q
+    source = {
+      net = "2001:db8::/64"
+    }
+    destination = {
+      net = "2001:db8:1::/64"
+    }
+  }
+%s
+}
+`, icmp6Types, divertTo, stateful)
+}
+
+// received_on (26.7.3), rate_limiting (26.7.2) and note (26.7.4). received_on
+// and note keep the firewall's value when unset (UseStateForUnknown).
+func TestAccFirewallFilterResource_ReceivedOnRateLimitingNote(t *testing.T) {
+	const name = "opnsense_firewall_filter.test"
+	set := `
+  note = "tfacc why"
+  rate_limiting = {
+    packets = 100
+    seconds = 10
+  }`
+	receivedOn := `
+    received_on        = ["wan"]
+    received_on_invert = true`
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.MinVersionPreCheck(t, "26.7.4") },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFirewallFilterResourceConfigReceivedOn("tfacc received_on", receivedOn, set),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "interface.received_on.#", "1"),
+					resource.TestCheckTypeSetElemAttr(name, "interface.received_on.*", "wan"),
+					resource.TestCheckResourceAttr(name, "interface.received_on_invert", "true"),
+					resource.TestCheckResourceAttr(name, "rate_limiting.packets", "100"),
+					resource.TestCheckResourceAttr(name, "rate_limiting.seconds", "10"),
+					resource.TestCheckResourceAttr(name, "note", "tfacc why"),
+					testAccCheckPfRule(name, []string{"!received-on ", "max-pkt-rate 100/10"}, nil),
+				),
+			},
+			{
+				ResourceName:      name,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// Dropping the 26.7.x attributes while another attribute changes keeps their values.
+				Config: testAccFirewallFilterResourceConfigReceivedOn("tfacc received_on unset", "", `
+  rate_limiting = {
+    packets = 100
+    seconds = 10
+  }`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("note"), knownvalue.StringExact("tfacc why")),
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("interface").AtMapKey("received_on"),
+							knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("wan")})),
+						plancheck.ExpectKnownValue(name, tfjsonpath.New("interface").AtMapKey("received_on_invert"), knownvalue.Bool(true)),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "interface.received_on.#", "1"),
+					resource.TestCheckResourceAttr(name, "note", "tfacc why"),
+					testAccCheckPfRule(name, []string{"!received-on "}, nil),
+				),
+			},
+			{
+				Config: testAccFirewallFilterResourceConfigReceivedOn("tfacc received_on cleared", `
+    received_on        = []
+    received_on_invert = false`, `
+  note = ""`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "interface.received_on.#", "0"),
+					resource.TestCheckResourceAttr(name, "interface.received_on_invert", "false"),
+					resource.TestCheckResourceAttr(name, "rate_limiting.packets", "-1"),
+					resource.TestCheckResourceAttr(name, "rate_limiting.seconds", "-1"),
+					resource.TestCheckResourceAttr(name, "note", ""),
+					testAccCheckPfRule(name, nil, []string{"received-on", "max-pkt-rate"}),
+				),
+			},
+		},
+	})
+}
+
+func testAccFirewallFilterResourceConfigReceivedOn(description, receivedOn, extra string) string {
+	return fmt.Sprintf(`
+resource "opnsense_firewall_filter" "test" {
+  description = %q
+  interface = {
+    interface = ["wan"]%s
+  }
+  filter = {
+    action    = "pass"
+    direction = "out"
+    protocol  = "TCP"
+    source = {
+      net = "192.0.2.10"
+    }
+    destination = {
+      net  = "198.51.100.0/24"
+      port = "8443"
+    }
+  }
+%s
+}
+`, description, receivedOn, extra)
 }

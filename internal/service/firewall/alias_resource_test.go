@@ -219,3 +219,65 @@ resource "opnsense_firewall_alias" "test" {
 }
 `, name, description, aliasType)
 }
+
+// URL table authorization and the external alias expiry. The URL points at a
+// closed local port so the download fails at once (the VM has no internet).
+func TestAccFirewallAliasResource_URLAuthAndExpire(t *testing.T) {
+	const name = "opnsense_firewall_alias.test"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAliasResourceConfigURLAuth("Basic", "tfacc_user", "tfacc_secret"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "auth_type", "Basic"),
+					resource.TestCheckResourceAttr(name, "username", "tfacc_user"),
+					resource.TestCheckResourceAttr(name, "password", "tfacc_secret"),
+					resource.TestCheckResourceAttr(name, "expire", "-1"),
+				),
+			},
+			{
+				ResourceName:      name,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccAliasResourceConfigURLAuth("Bearer", "", "tfacc_token"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "auth_type", "Bearer"),
+					resource.TestCheckResourceAttr(name, "username", ""),
+					resource.TestCheckResourceAttr(name, "password", "tfacc_token"),
+				),
+			},
+			{
+				Config: `
+resource "opnsense_firewall_alias" "test" {
+  name   = "tfacc_alias_expire"
+  type   = "external"
+  expire = 3600
+}
+`,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "expire", "3600"),
+					resource.TestCheckResourceAttr(name, "auth_type", ""),
+					resource.TestCheckResourceAttr(name, "password", ""),
+				),
+			},
+		},
+	})
+}
+
+func testAccAliasResourceConfigURLAuth(authType, username, password string) string {
+	return fmt.Sprintf(`
+resource "opnsense_firewall_alias" "test" {
+  name        = "tfacc_alias_urlauth"
+  type        = "urltable"
+  content     = ["http://127.0.0.1:1/list.txt"]
+  update_freq = 1
+  auth_type   = %q
+  username    = %q
+  password    = %q
+}
+`, authType, username, password)
+}

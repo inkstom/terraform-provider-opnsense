@@ -33,3 +33,21 @@ resource "opnsense_firewall_alias" "example_two" {
 
   description = "Example two"
 }
+
+// URL table behind bearer token authorization
+variable "blocklist_token" {
+  type      = string
+  sensitive = true
+}
+
+resource "opnsense_firewall_alias" "example_three" {
+  name        = "example_three"
+  type        = "urltable"
+  content     = ["https://lists.example.com/blocklist.txt"]
+  update_freq = 1
+
+  auth_type = "Bearer"
+  password  = var.blocklist_token
+
+  description = "Example three"
+}

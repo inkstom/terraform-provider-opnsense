@@ -29,6 +29,7 @@ Network Address Translation (abbreviated to NAT) is a way to separate external a
 - `log` (Boolean) Log packets that are handled by this rule.
 - `match_local_tag` (String) Tag packets must already carry to match this rule.
 - `no_sync` (Boolean) Whether this rule is excluded from HA synchronization.
+- `note` (String) Note describing why this rule was created or changed. Always `""` before OPNsense 26.7.4.
 - `pool_options` (String) How traffic is distributed over multiple translation addresses (`""` is round-robin).
 - `pool_options_source_hash_key` (String) Key that keeps source hash mappings stable across ruleset reloads.
 - `protocol` (String) Choose which IP protocol this rule should match.
