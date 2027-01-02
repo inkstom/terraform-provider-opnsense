@@ -20,6 +20,7 @@ os-nginx
 os-node_exporter
 os-ntopng
 os-nut
+os-postfix
 os-redis
 os-squid
 os-tailscale

@@ -304,6 +304,16 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
+| `Postfix/General`              | ✅        | ✅           |
+| `Postfix/Address`              | ✅        | ✅           |
+| `Postfix/Antispam`             | ✅        | ✅           |
+| `Postfix/Domain`               | ✅        | ✅           |
+| `Postfix/Headerchecks`         | ✅        | ✅           |
+| `Postfix/Recipient`            | ✅        | ✅           |
+| `Postfix/Recipient BCC`        | ✅        | ✅           |
+| `Postfix/Sender`               | ✅        | ✅           |
+| `Postfix/Sender BCC`           | ✅        | ✅           |
+| `Postfix/Sender Canonical`     | ✅        | ✅           |
 | `Proxy/Settings`               | ✅        | ✅           |
 | `Proxy/Settings/Remote Blacklist` | ✅        | ✅           |
 | `Proxy/Settings/PAC Proxy`     | ✅        | ✅           |
