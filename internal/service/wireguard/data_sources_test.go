@@ -18,7 +18,7 @@ func pairs(typ string, attrs ...string) []resource.TestCheckFunc {
 }
 
 func TestAccWireguardDataSources(t *testing.T) {
-	checks := pairs("opnsense_wireguard_server", "name", "enabled", "public_key", "port", "tunnel_address.#", "instance", "peers.#", "endpoint", "peer_dns", "allowed_ips")
+	checks := pairs("opnsense_wireguard_server", "name", "enabled", "public_key", "port", "tunnel_address.#", "instance", "peers.#", "endpoint", "peer_dns.#", "allowed_ips.#")
 	checks = append(checks, pairs("opnsense_wireguard_client", "name", "enabled", "public_key", "tunnel_address.#")...)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccPreCheck(t) },
