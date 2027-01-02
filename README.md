@@ -307,6 +307,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Postfix/General`              | ✅        | ✅           |
 | `Postfix/Antispam`             | ✅        | ✅           |
 | `Postfix/Domain`               | ✅        | ✅           |
+| `Postfix/Recipient`            | ✅        | ✅           |
 | `Proxy/Settings`               | ✅        | ✅           |
 | `Proxy/Settings/Remote Blacklist` | ✅        | ✅           |
 | `Proxy/Settings/PAC Proxy`     | ✅        | ✅           |

@@ -13,6 +13,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(settingsDefinition),
 		generic.NewSingletonResource(antispamDefinition),
 		generic.NewResource(domainDefinition),
+		generic.NewResource(recipientDefinition),
 	}
 }
 
@@ -21,5 +22,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(settingsDefinition),
 		generic.NewDataSource(antispamDefinition),
 		generic.NewDataSource(domainDefinition),
+		generic.NewDataSource(recipientDefinition),
 	}
 }
