@@ -101,7 +101,7 @@ data "opnsense_haproxy_settings" "test" {
   defaults_timeout_client = "45s"
   defaults_retries        = 4
   defaults_redispatch     = "1"
-  defaults_init_addr      = ["libc"]
+  defaults_init_addr      = ["libc", "last"]
   logging_facility        = "local3"
   logging_level           = "notice"
   stats_users             = ["tfacc:tfacc-stats-password"]
@@ -111,13 +111,15 @@ data "opnsense_haproxy_settings" "test" {
 					resource.TestCheckResourceAttr(typ+".test", "id", "haproxy_settings"),
 					resource.TestCheckResourceAttr(typ+".test", "defaults_redispatch", "1"),
 					resource.TestCheckResourceAttr(typ+".test", "tuning_ssl_bind_options.#", "2"),
+					resource.TestCheckResourceAttr(typ+".test", "defaults_init_addr.0", "libc"),
 					resource.TestCheckTypeSetElemAttr(typ+".test", "stats_users.*", "tfacc:tfacc-stats-password"),
 					// Unset attributes keep the firewall's value.
 					resource.TestCheckResourceAttr(typ+".test", "tuning_max_dh_size", "2048"),
 					resource.TestCheckResourceAttr(typ+".test", "stats_port", "8822"),
-					testAccCheckHAProxyDataSource(typ+".test"),
+					// The data source reads init_addr in OPNsense's option order.
+					testAccCheckHAProxyDataSource(typ+".test", "defaults_init_addr."),
 					testAccCheckHAProxyConfig(false, `^ hard-stop-after 90s$`, `^ tune.bufsize 32768$`, `^ spread-checks 3$`,
-						`^ timeout client 45s$`, `^ retries 4$`, `^ option redispatch 1$`, `^ default-server init-addr libc$`, ` local3 notice$`),
+						`^ timeout client 45s$`, `^ retries 4$`, `^ option redispatch 1$`, `^ default-server init-addr libc,last$`, ` local3 notice$`),
 				),
 			},
 			{

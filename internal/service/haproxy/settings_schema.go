@@ -1,14 +1,18 @@
 package haproxy
 
 import (
+	"slices"
+
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -65,7 +69,7 @@ type settingsResourceModel struct {
 	DefaultsTimeoutServer                types.String `tfsdk:"defaults_timeout_server"`
 	DefaultsRetries                      types.Int64  `tfsdk:"defaults_retries"`
 	DefaultsRedispatch                   types.String `tfsdk:"defaults_redispatch"`
-	DefaultsInitAddr                     types.Set    `tfsdk:"defaults_init_addr"`
+	DefaultsInitAddr                     types.List   `tfsdk:"defaults_init_addr"`
 	DefaultsCustomOptions                types.String `tfsdk:"defaults_custom_options"`
 	LoggingHost                          types.String `tfsdk:"logging_host"`
 	LoggingFacility                      types.String `tfsdk:"logging_facility"`
@@ -110,6 +114,10 @@ func settingsResourceSchema() schema.Schema {
 	keepSet := func(desc string, v ...validator.Set) schema.SetAttribute {
 		return schema.SetAttribute{MarkdownDescription: desc + keep, ElementType: types.StringType, Optional: true, Computed: true,
 			PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()}, Validators: v}
+	}
+	keepList := func(desc string, v ...validator.List) schema.ListAttribute {
+		return schema.ListAttribute{MarkdownDescription: desc + keep, ElementType: types.StringType, Optional: true, Computed: true,
+			PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()}, Validators: v}
 	}
 	statsUsers := keepSet("Users allowed to access the statistics page, as `username:password` pairs. OPNsense stores and returns the passwords in plain text.")
 	statsUsers.Sensitive = true
@@ -166,7 +174,7 @@ func settingsResourceSchema() schema.Schema {
 			"defaults_timeout_server":                   keepString("Set the maximum inactivity time on the server side. Defaults to milliseconds. Optionally the unit may be specified as either \"d\", \"h\", \"m\", \"s\", \"ms\" or \"us\"."),
 			"defaults_retries":                          keepInt("Set the number of retries to perform on a server after a connection failure (default is 3)."),
 			"defaults_redispatch":                       keepString("Enable or disable session redistribution in case of connection failure. One of `\"\"`, `3`, `2`, `1`, `0`, `-1`, `-2`, `-3`.", stringvalidator.OneOf("", "3", "2", "1", "0", "-1", "-2", "-3")),
-			"defaults_init_addr":                        keepSet("Indicates in which order server addresses should be resolved upon startup. Method \"last\" suggests to pick the address which appears in the state file. Method \"libc\" uses the libc's internal resolver. Method \"none\" specifically indicates that the server should start without any valid IP address in a down state. It can be useful to ignore some DNS issues upon startup, waiting for the situation to get fixed later. Defaults to \"last,libc\". One of `last`, `libc`, `none`.", setvalidator.ValueStringsAre(stringvalidator.OneOf("last", "libc", "none"))),
+			"defaults_init_addr":                        keepList("Indicates in which order server addresses should be resolved upon startup. Method \"last\" suggests to pick the address which appears in the state file. Method \"libc\" uses the libc's internal resolver. Method \"none\" specifically indicates that the server should start without any valid IP address in a down state. It can be useful to ignore some DNS issues upon startup, waiting for the situation to get fixed later. Defaults to `[\"last\", \"libc\"]`. Each one of `last`, `libc`, `none`, tried in the order given. OPNsense reads the methods back in that fixed order, so the provider keeps your order while the same methods are set; a reorder made in the GUI is not detected.", listvalidator.UniqueValues(), listvalidator.ValueStringsAre(stringvalidator.OneOf("last", "libc", "none"))),
 			"defaults_custom_options":                   keepString("These lines will be added to the defaults settings of to the HAProxy configuration file. Note: The syntax will not be checked, use at your own risk!"),
 			"logging_host":                              keepString("Indicates where to send the logs. Takes an IPv4 or IPv6 address optionally followed by a colon (':') and a UDP port, i.e. 127.0.0.1 or 10.0.0.1:514."),
 			"logging_facility":                          keepString("Choose one of the 24 standard syslog facilities. The default value is local0. One of `alert`, `audit`, `auth2`, `auth`, `cron2`, `cron`, `daemon`, `ftp`, `kern`, `local0`, `local1`, `local2`, `local3`, `local4`, `local5`, `local6`, `local7`, `lpr`, `mail`, `news`, `ntp`, `syslog`, `user`, `uucp`.", stringvalidator.OneOf("alert", "audit", "auth2", "auth", "cron2", "cron", "daemon", "ftp", "kern", "local0", "local1", "local2", "local3", "local4", "local5", "local6", "local7", "lpr", "mail", "news", "ntp", "syslog", "user", "uucp")),
@@ -252,7 +260,7 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*haproxy.SettingsG
 			TimeoutServer:         d.DefaultsTimeoutServer.ValueString(),
 			Retries:               tools.Int64ToStringNegative(d.DefaultsRetries.ValueInt64()),
 			Redispatch:            api.SelectedMap(toXKey(d.DefaultsRedispatch.ValueString())),
-			InitAddr:              api.SelectedMapList(tools.SetToStringSlice(d.DefaultsInitAddr)),
+			InitAddr:              api.SelectedMapListOrdered(tools.ListToStringSlice(d.DefaultsInitAddr)),
 			CustomOptions:         d.DefaultsCustomOptions.ValueString(),
 		},
 		Logging: haproxy.SettingsLogging{
@@ -334,7 +342,7 @@ func convertSettingsStructToSchema(d *haproxy.SettingsGeneral) (*settingsResourc
 		DefaultsTimeoutServer:                types.StringValue(d.Defaults.TimeoutServer),
 		DefaultsRetries:                      types.Int64Value(tools.StringToInt64(d.Defaults.Retries)),
 		DefaultsRedispatch:                   types.StringValue(fromXKey(d.Defaults.Redispatch.String())),
-		DefaultsInitAddr:                     tools.StringSliceToSet(d.Defaults.InitAddr),
+		DefaultsInitAddr:                     tools.StringSliceToList(d.Defaults.InitAddr),
 		DefaultsCustomOptions:                types.StringValue(d.Defaults.CustomOptions),
 		LoggingHost:                          types.StringValue(d.Logging.Host),
 		LoggingFacility:                      types.StringValue(d.Logging.Facility.String()),
@@ -360,4 +368,18 @@ func convertSettingsStructToSchema(d *haproxy.SettingsGeneral) (*settingsResourc
 		CacheMaxSecondaryEntries:             types.Int64Value(tools.StringToInt64(d.Cache.MaxSecondaryEntries)),
 		Id:                                   types.StringValue(settingsID),
 	}, nil
+}
+
+// keepInitAddrOrder keeps the configured init_addr order: OPNsense stores and
+// renders the order sent, but reads the methods back in option order.
+func keepInitAddrOrder(prior, read *settingsResourceModel) {
+	if prior == nil || prior.DefaultsInitAddr.IsNull() || prior.DefaultsInitAddr.IsUnknown() {
+		return
+	}
+	p := tools.ListToStringSlice(prior.DefaultsInitAddr)
+	r := tools.ListToStringSlice(read.DefaultsInitAddr)
+	slices.Sort(r)
+	if slices.Equal(slices.Sorted(slices.Values(p)), r) {
+		read.DefaultsInitAddr = prior.DefaultsInitAddr
+	}
 }

@@ -23,6 +23,8 @@ var settingsDefinition = generic.Definition[haproxy.SettingsGeneral, settingsRes
 	FromModel: convertSettingsSchemaToStruct,
 	ToModel:   convertSettingsStructToSchema,
 
+	MergeWriteOnly: keepInitAddrOrder,
+
 	GetID: func(*settingsResourceModel) types.String { return types.StringValue(settingsID) },
 	SetID: func(m *settingsResourceModel, id types.String) { m.Id = id },
 
