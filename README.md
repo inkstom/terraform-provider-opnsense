@@ -275,6 +275,20 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Netbird/Authentication`       | ✅        | ✅           |
 | `Netsnmp/General`              | ✅        | ✅           |
 | `Netsnmp/User`                 | ✅        | ✅           |
+| `Nginx/General`                | ✅        | ✅           |
+| `Nginx/Upstream Server`        | ✅        | ✅           |
+| `Nginx/Upstream`               | ✅        | ✅           |
+| `Nginx/Location`               | ✅        | ✅           |
+| `Nginx/HTTP Server`            | ✅        | ✅           |
+| `Nginx/Stream Server`          | ✅        | ✅           |
+| `Nginx/Syslog Target`          | ✅        | ✅           |
+| `Nginx/TLS Fingerprint`        | ✅        | ✅           |
+| `Nginx/Limit Zone`             | ✅        | ✅           |
+| `Nginx/Cache Path`             | ✅        | ✅           |
+| `Nginx/Credential`             | ✅        | ✅           |
+| `Nginx/User List`              | ✅        | ✅           |
+| `Nginx/Error Page`             | ✅        | ✅           |
+| `Nginx/Security Header`        | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |

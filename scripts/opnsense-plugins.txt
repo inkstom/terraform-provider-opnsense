@@ -15,6 +15,7 @@ os-lldpd
 os-mdns-repeater
 os-net-snmp
 os-netbird
+os-nginx
 os-node_exporter
 os-ntopng
 os-nut
