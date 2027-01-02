@@ -20,10 +20,12 @@ IPsec AuthRemote Resources are used for phase 1 authentication of IPsec VPN conn
 
 - `auth_id` (String) IKE identity to use for authentication round. When using certificate authentication the IKE identity must be contained in the certificate, either as the subject DN or as a subjectAltName (the identity will default to the certificate's subject DN if not specified). Refer to https://docs.strongswan.org/docs/5.9/config/identityParsing.html for details on how identities are parsed and may be configured.
 - `authentication` (String) Authentication method for the AuthRemote Resource.
+- `ca_certificates` (Set of String) List of certificate authority candidates to use for authentication. Values are CA reference IDs (`opnsense_trust_ca.x.ref_id`).
 - `certificates` (Set of String) List of certificates for the AuthRemote Resource.
 - `description` (String) Optional description for the AuthRemote Resource.
 - `eap_id` (String) Client EAP-Identity to use in EAP-Identity exchange and the EAP method. If set to `%any` the EAP-Identity method will be used to ask the client for an EAP identity.
 - `enabled` (String) Enable or disable the AuthRemote Resource.
+- `groups` (Set of String) List of group memberships to require. The client must prove membership to at least one of the specified groups. Values are local group GIDs (e.g. `opnsense_auth_group.x.gid`); OPNsense offers this for EAP RADIUS.
 - `ipsec_connection` (String) Connection ID for the AuthRemote Resource.
 - `public_keys` (Set of String) List of public keys for the AuthRemote Resource.
 - `round` (String) Authentication round for the AuthRemote Resource.

@@ -7,11 +7,14 @@ import (
 
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/ipsec"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -29,6 +32,7 @@ type childResourceModel struct {
 	LocalNetworks   types.Set    `tfsdk:"local_networks"`
 	RemoteNetworks  types.Set    `tfsdk:"remote_networks"`
 	RequestID       types.String `tfsdk:"request_id"`
+	ReplayWindow    types.Int64  `tfsdk:"replay_window"`
 	RekeyTime       types.String `tfsdk:"rekey_time"`
 	Description     types.String `tfsdk:"description"`
 
@@ -104,6 +108,11 @@ func childResourceSchema() schema.Schema {
 			"request_id": schema.StringAttribute{
 				MarkdownDescription: "Request ID for the Child Resource.",
 				Optional:            true,
+			},
+			"replay_window": schema.Int64Attribute{
+				MarkdownDescription: "IPsec replay window size for this CHILD_SA. Set to 0 to disable IPsec replay protection. Unset uses the strongSwan default (32). OPNsense 26.7 and later.",
+				Optional:            true,
+				Validators:          []validator.Int64{int64validator.Between(0, 32)},
 			},
 			"rekey_time": schema.StringAttribute{
 				MarkdownDescription: "Rekey time for the Child Resource in seconds.",
@@ -188,6 +197,10 @@ func childDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Request ID for the Child Resource.",
 				Computed:            true,
 			},
+			"replay_window": dschema.Int64Attribute{
+				MarkdownDescription: "IPsec replay window size for this CHILD_SA. Set to 0 to disable IPsec replay protection. Unset uses the strongSwan default (32). OPNsense 26.7 and later.",
+				Computed:            true,
+			},
 			"rekey_time": dschema.StringAttribute{
 				MarkdownDescription: "Rekey time for the Child Resource in seconds.",
 				Computed:            true,
@@ -214,6 +227,12 @@ func convertChildSchemaToStruct(d *childResourceModel) (*ipsec.IPsecChild, error
 	d.RemoteNetworks.ElementsAs(context.Background(), &remoteNetworksList, false)
 	sort.Strings(remoteNetworksList)
 
+	// Null sends "" (strongSwan default); OPNsense before 26.7 ignores the key.
+	replayWindow := new(string)
+	if !d.ReplayWindow.IsNull() && !d.ReplayWindow.IsUnknown() {
+		*replayWindow = tools.Int64ToString(d.ReplayWindow.ValueInt64())
+	}
+
 	return &ipsec.IPsecChild{
 		Enabled:         d.Enabled.ValueString(),
 		Connection:      api.SelectedMap(d.IPsecConnection.ValueString()),
@@ -227,6 +246,7 @@ func convertChildSchemaToStruct(d *childResourceModel) (*ipsec.IPsecChild, error
 		LocalNetworks:   api.SelectedMapList(localNetworksList),
 		RemoteNetworks:  api.SelectedMapList(remoteNetworksList),
 		RequestID:       d.RequestID.ValueString(),
+		ReplayWindow:    replayWindow,
 		RekeyTime:       d.RekeyTime.ValueString(),
 		Description:     d.Description.ValueString(),
 	}, nil
@@ -263,8 +283,17 @@ func convertChildStructToSchema(d *ipsec.IPsecChild) (*childResourceModel, error
 		LocalNetworks:   localNetworks,
 		RemoteNetworks:  remoteNetworks,
 		RequestID:       types.StringValue(d.RequestID),
+		ReplayWindow:    tools.StringToInt64Null(derefString(d.ReplayWindow)),
 		RekeyTime:       types.StringValue(d.RekeyTime),
 		Description:     types.StringValue(d.Description),
 		Id:              types.StringValue(""), // ID will be set after creation
 	}, nil
+}
+
+// derefString reads an optional client string; nil (field absent) reads as "".
+func derefString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }

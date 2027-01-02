@@ -29,6 +29,7 @@ IPsec Child Resources are used for phase 2 of IPsec VPN connections.
 - `proposals` (Set of String) List of proposals for the Child Resource.
 - `rekey_time` (String) Rekey time for the Child Resource in seconds.
 - `remote_networks` (Set of String) List of remote networks for the Child Resource.
+- `replay_window` (Number) IPsec replay window size for this CHILD_SA. Set to 0 to disable IPsec replay protection. Unset uses the strongSwan default (32). OPNsense 26.7 and later.
 - `request_id` (String) Request ID for the Child Resource.
 - `sha256_96` (String) Enable or disable SHA256_96.
 - `start_action` (String) Start action for the Child Resource.

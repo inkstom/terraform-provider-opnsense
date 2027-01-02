@@ -27,6 +27,8 @@ func TestConvertIpsecAuthRemoteSchemaToStruct(t *testing.T) {
 				EAPId:           types.StringValue(""),
 				Certificates:    types.SetValueMust(types.StringType, []attr.Value{}),
 				PublicKeys:      types.SetValueMust(types.StringType, []attr.Value{}),
+				Groups:          types.SetValueMust(types.StringType, []attr.Value{types.StringValue("1999")}),
+				CACertificates:  types.SetValueMust(types.StringType, []attr.Value{}),
 				Description:     types.StringValue("Test Auth Remote PSK"),
 				Id:              types.StringValue("uuid-123"),
 			},
@@ -58,7 +60,9 @@ func TestConvertIpsecAuthRemoteSchemaToStruct(t *testing.T) {
 				PublicKeys: types.SetValueMust(types.StringType, []attr.Value{
 					types.StringValue("pubkey-uuid-remote"),
 				}),
-				Description: types.StringValue("Test Auth Remote Certificate"),
+				Groups:         types.SetValueMust(types.StringType, []attr.Value{types.StringValue("1999")}),
+				CACertificates: types.SetValueMust(types.StringType, []attr.Value{}),
+				Description:    types.StringValue("Test Auth Remote Certificate"),
 			},
 			expected: &ipsec.IPsecAuthRemote{
 				Enabled:        "1",
@@ -88,6 +92,8 @@ func TestConvertIpsecAuthRemoteSchemaToStruct(t *testing.T) {
 				EAPId:           types.StringValue("eap-remote@example.com"),
 				Certificates:    types.SetValueMust(types.StringType, []attr.Value{}),
 				PublicKeys:      types.SetValueMust(types.StringType, []attr.Value{}),
+				Groups:          types.SetValueMust(types.StringType, []attr.Value{types.StringValue("1999")}),
+				CACertificates:  types.SetValueMust(types.StringType, []attr.Value{}),
 				Description:     types.StringValue("Test Auth Remote EAP"),
 			},
 			expected: &ipsec.IPsecAuthRemote{
@@ -113,6 +119,8 @@ func TestConvertIpsecAuthRemoteSchemaToStruct(t *testing.T) {
 			assert.Equal(t, tt.expected.Id, result.Id)
 			assert.Equal(t, tt.expected.EAPId, result.EAPId)
 			assert.Equal(t, tt.expected.Description, result.Description)
+			assert.Equal(t, api.SelectedMapList{"1999"}, *result.Groups)
+			assert.Empty(t, *result.CACertificates)
 			// Note: SelectedMap and SelectedMapList fields are harder to compare directly
 		})
 	}
@@ -220,6 +228,8 @@ func TestConvertIpsecAuthRemoteStructToSchema(t *testing.T) {
 			assert.Equal(t, tt.expected.AuthId, result.AuthId)
 			assert.Equal(t, tt.expected.EAPId, result.EAPId)
 			assert.Equal(t, tt.expected.Description, result.Description)
+			// Absent (nil) lists read as empty sets, matching the [] default.
+			assert.True(t, result.Groups.Equal(types.SetValueMust(types.StringType, []attr.Value{})))
 		})
 	}
 }

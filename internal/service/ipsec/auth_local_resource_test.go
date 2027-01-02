@@ -10,6 +10,9 @@ import (
 )
 
 func TestAccIpsecAuthLocalResource(t *testing.T) {
+	pub, _ := testAccECDSAKeyPEM(t)
+	res := "opnsense_ipsec_auth_local.test"
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccPreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
@@ -25,6 +28,7 @@ func TestAccIpsecAuthLocalResource(t *testing.T) {
 					[]string{},              // certificates
 					[]string{},              // public_keys
 					"Test IPsec Auth Local", // description
+					pub,
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_ipsec_auth_local.test", "enabled", "1"),
@@ -56,6 +60,7 @@ func TestAccIpsecAuthLocalResource(t *testing.T) {
 					[]string{},                      // certificates - updated
 					[]string{},                      // public_keys - updated
 					"Updated Test IPsec Auth Local", // description - updated
+					pub,
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_ipsec_auth_local.test", "enabled", "1"),
@@ -68,6 +73,21 @@ func TestAccIpsecAuthLocalResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_ipsec_auth_local.test", "description", "Updated Test IPsec Auth Local"),
 				),
 			},
+			// A real key pair: the client used to send public_keys, which OPNsense
+			// ignores (the model field is pubkeys), so this read back empty.
+			{
+				Config: testAccAuthLocalResourceConfig(
+					"1", "0", "pubkey", "", "", []string{},
+					[]string{"opnsense_ipsec_key_pair.test.id"},
+					"tfacc pubkey auth", pub,
+				),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(res, "authentication", "pubkey"),
+					resource.TestCheckResourceAttr(res, "public_keys.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(res, "public_keys.*", "opnsense_ipsec_key_pair.test", "id"),
+				),
+			},
+			{ResourceName: res, ImportState: true, ImportStateVerify: true},
 			// Delete testing automatically occurs in TestCase
 		},
 	})
@@ -82,6 +102,7 @@ func testAccAuthLocalResourceConfig(
 	certificates []string,
 	publicKeys []string,
 	description string,
+	pub string,
 ) string {
 	certificatesLine := ""
 	if len(certificates) > 0 {
@@ -89,7 +110,8 @@ func testAccAuthLocalResourceConfig(
 	}
 	publicKeysLine := ""
 	if len(publicKeys) > 0 {
-		publicKeysLine = fmt.Sprintf("  public_keys  = [\"%s\"]\n", strings.Join(publicKeys, `", "`))
+		// public_keys are HCL expressions (key pair references).
+		publicKeysLine = fmt.Sprintf("  public_keys  = [%s]\n", strings.Join(publicKeys, ", "))
 	}
 
 	return fmt.Sprintf(`
@@ -116,6 +138,12 @@ resource "opnsense_ipsec_connection" "parent" {
   description              = "Test IPsec Connection for Child"
 }
 
+resource "opnsense_ipsec_key_pair" "test" {
+  name       = "tfacc-auth-local"
+  key_type   = "ecdsa"
+  public_key = %[9]q
+}
+
 resource "opnsense_ipsec_auth_local" "test" {
   enabled          = %[1]q
   ipsec_connection = opnsense_ipsec_connection.parent.id
@@ -126,5 +154,5 @@ resource "opnsense_ipsec_auth_local" "test" {
 %[6]s%[7]s  description    = %[8]q
 }
 `, enabled, round, authentication, authID, eapID,
-		certificatesLine, publicKeysLine, description)
+		certificatesLine, publicKeysLine, description, pub)
 }

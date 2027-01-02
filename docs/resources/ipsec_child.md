@@ -73,6 +73,7 @@ resource "opnsense_ipsec_child" "example" {
 - `install_policies` (String) Install policies for the Child Resource.
 - `mode` (String) Mode for the Child Resource.
 - `rekey_time` (String) Rekey time for the Child Resource in seconds.
+- `replay_window` (Number) IPsec replay window size for this CHILD_SA. Set to 0 to disable IPsec replay protection. Unset uses the strongSwan default (32). OPNsense 26.7 and later.
 - `request_id` (String) Request ID for the Child Resource.
 - `sha256_96` (String) Enable or disable SHA256_96.
 - `start_action` (String) Start action for the Child Resource.
