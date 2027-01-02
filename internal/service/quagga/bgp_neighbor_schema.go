@@ -77,6 +77,7 @@ func quaggaBGPNeighborResourceSchema() schema.Schema {
 				MarkdownDescription: "The password for BGP authentication. Defaults to `\"\"`.",
 				Optional:            true,
 				Computed:            true,
+				Sensitive:           true,
 				Default:             stringdefault.StaticString(""),
 			},
 			"weight": schema.Int64Attribute{
@@ -247,6 +248,7 @@ func bgpNeighborDataSourceSchema() dschema.Schema {
 			"md5_password": dschema.StringAttribute{
 				MarkdownDescription: "The password for BGP authentication.",
 				Computed:            true,
+				Sensitive:           true,
 			},
 			"weight": dschema.Int64Attribute{
 				MarkdownDescription: "Specify a default weight value for the neighbor’s routes.",
