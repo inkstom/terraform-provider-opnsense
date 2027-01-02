@@ -15,6 +15,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(userDefinition),
 		generic.NewResource(homeServerDefinition),
 		generic.NewResource(homeServerPoolDefinition),
+		generic.NewResource(realmDefinition),
 	}
 }
 
@@ -25,5 +26,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(userDefinition),
 		generic.NewDataSource(homeServerDefinition),
 		generic.NewDataSource(homeServerPoolDefinition),
+		generic.NewDataSource(realmDefinition),
 	}
 }

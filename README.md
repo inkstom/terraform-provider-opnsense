@@ -255,6 +255,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Freeradius/Client`            | ✅        | ✅           |
 | `Freeradius/Proxy/Homeserver`  | ✅        | ✅           |
 | `Freeradius/Proxy/Homeserverpool` | ✅        | ✅           |
+| `Freeradius/Proxy/Realm`       | ✅        | ✅           |
 | `Freeradius/User`              | ✅        | ✅           |
 | `Haproxy/Maintenance`          | ➖        | ➖           |
 | `Haproxy/Settings`             | ✅        | ✅           |
