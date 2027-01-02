@@ -8,6 +8,7 @@ os-chrony
 os-crowdsec
 os-ddclient
 os-dnscrypt-proxy
+os-freeradius
 os-frr
 os-haproxy
 os-hw-probe
