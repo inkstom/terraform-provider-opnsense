@@ -261,33 +261,36 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
-| `Quagga/General`               | ❌        | ❌           |
-| `Quagga/Bfd`                   | ❌        | ❌           |
-| `Quagga/Bfd/Neighbor`          | ❌        | ❌           |
+| `Quagga/General`               | ✅        | ✅           |
+| `Quagga/Bfd`                   | ✅        | ✅           |
+| `Quagga/Bfd/Neighbor`          | ✅        | ✅           |
 | `Quagga/Bgp`                   | ✅        | ✅           |
 | `Quagga/Bgp/AS Path`           | ✅        | ✅           |
 | `Quagga/Bgp/Community List`    | ✅        | ✅           |
 | `Quagga/Bgp/Neighbor`          | ✅        | ✅           |
-| `Quagga/Bgp/Peer Group`        | ❌        | ❌           |
+| `Quagga/Bgp/Peer Group`        | ✅        | ✅           |
 | `Quagga/Bgp/Prefix List`       | ✅        | ✅           |
 | `Quagga/Bgp/Redistribution`    | ✅        | ✅           |
 | `Quagga/Bgp/Route Map`         | ✅        | ✅           |
-| `Quagga/Ospf`                  | ❌        | ❌           |
-| `Quagga/Ospf/Interface`        | ❌        | ❌           |
-| `Quagga/Ospf/Neighbor`         | ❌        | ❌           |
-| `Quagga/Ospf/Network`          | ❌        | ❌           |
-| `Quagga/Ospf/Prefix List`      | ❌        | ❌           |
-| `Quagga/Ospf/Redistribution`   | ❌        | ❌           |
-| `Quagga/Ospf/Route Map`        | ❌        | ❌           |
-| `Quagga/Ospf6`                 | ❌        | ❌           |
-| `Quagga/Ospf6/Interface`       | ❌        | ❌           |
-| `Quagga/Ospf6/Neighbor`        | ❌        | ❌           |
+| `Quagga/Ospf`                  | ✅        | ✅           |
+| `Quagga/Ospf/Area`             | ✅        | ✅           |
+| `Quagga/Ospf/Interface`        | ✅        | ✅           |
+| `Quagga/Ospf/Neighbor`         | ✅        | ✅           |
+| `Quagga/Ospf/Network`          | ✅        | ✅           |
+| `Quagga/Ospf/Prefix List`      | ✅        | ✅           |
+| `Quagga/Ospf/Redistribution`   | ✅        | ✅           |
+| `Quagga/Ospf/Route Map`        | ✅        | ✅           |
+| `Quagga/Ospf6`                 | ✅        | ✅           |
+| `Quagga/Ospf6/Area`            | ✅        | ✅           |
+| `Quagga/Ospf6/Interface`       | ✅        | ✅           |
+| `Quagga/Ospf6/Neighbor`        | ➖        | ➖           |
 | `Quagga/Ospf6/Network`         | ❌        | ❌           |
-| `Quagga/Ospf6/Prefix List`     | ❌        | ❌           |
-| `Quagga/Ospf6/Redistribution`  | ❌        | ❌           |
-| `Quagga/Rip`                   | ❌        | ❌           |
-| `Quagga/Static`                | ❌        | ❌           |
-| `Quagga/Static/Route`          | ❌        | ❌           |
+| `Quagga/Ospf6/Prefix List`     | ✅        | ✅           |
+| `Quagga/Ospf6/Redistribution`  | ✅        | ✅           |
+| `Quagga/Ospf6/Route Map`       | ✅        | ✅           |
+| `Quagga/Rip`                   | ✅        | ✅           |
+| `Quagga/Static`                | ✅        | ✅           |
+| `Quagga/Static/Route`          | ✅        | ✅           |
 | `Redis/Settings`               | ✅        | ✅           |
 
 The complete OPNsense API documentation can be found at: [docs.opnsense.org](https://docs.opnsense.org/development/api.html)

@@ -1,0 +1,118 @@
+package quagga_test
+
+import (
+	"fmt"
+	"regexp"
+	"testing"
+
+	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+)
+
+// The test VM has FRR disabled with OPNsense's defaults; the last step puts
+// them back and CheckDestroy switches FRR off even when a step fails.
+func TestAccQuaggaGeneralResource(t *testing.T) {
+	quaggaPreCheck(t)
+
+	pairs := dsCovPairs("opnsense_quagga_general", "carp_failover", "enabled", "firewall_rules", "log_level", "logging", "manual_config", "profile", "snmp_agentx")
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             testAccDisableFRR(),
+		Steps: []resource.TestStep{
+			{
+				Config:             `resource "opnsense_quagga_general" "test" {}`,
+				ResourceName:       "opnsense_quagga_general.test",
+				ImportState:        true,
+				ImportStateId:      "quagga_general",
+				ImportStatePersist: true,
+			},
+			{
+				Config: testAccQuaggaGeneralConfig(true, "datacenter", "warnings"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "enabled", "true"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "profile", "datacenter"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "log_level", "warnings"),
+					// Unset attributes keep the firewall's value.
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "logging", "true"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "firewall_rules", "true"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "carp_failover", "false"),
+					pairs,
+					testAccCheckFRRRunningConfig("frr defaults datacenter", "log syslog warnings"),
+				),
+			},
+			{
+				Config: testAccQuaggaGeneralConfig(false, "traditional", "notifications"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "enabled", "false"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "profile", "traditional"),
+					resource.TestCheckResourceAttr("opnsense_quagga_general.test", "log_level", "notifications"),
+					pairs,
+				),
+			},
+		},
+	})
+}
+
+// manual_config is new in os-frr 2.x (OPNsense 26.7). FRR stays disabled.
+func TestAccQuaggaGeneralResource_ManualConfig(t *testing.T) {
+	quaggaPreCheck(t)
+	acctest.MinVersionPreCheck(t, "26.7")
+
+	config := func(manual bool) string {
+		return fmt.Sprintf(`
+resource "opnsense_quagga_general" "test" {
+  enabled       = false
+  manual_config = %t
+}
+`, manual)
+	}
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             testAccDisableFRR(),
+		Steps: []resource.TestStep{
+			{
+				Config:             `resource "opnsense_quagga_general" "test" {}`,
+				ResourceName:       "opnsense_quagga_general.test",
+				ImportState:        true,
+				ImportStateId:      "quagga_general",
+				ImportStatePersist: true,
+			},
+			{
+				Config: config(true),
+				Check:  resource.TestCheckResourceAttr("opnsense_quagga_general.test", "manual_config", "true"),
+			},
+			{
+				Config: config(false),
+				Check:  resource.TestCheckResourceAttr("opnsense_quagga_general.test", "manual_config", "false"),
+			},
+		},
+	})
+}
+
+func TestAccQuaggaGeneralResource_CreateBlocked(t *testing.T) {
+	quaggaPreCheck(t)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:      `resource "opnsense_quagga_general" "test" {}`,
+				ExpectError: regexp.MustCompile("Import Required"),
+			},
+		},
+	})
+}
+
+func testAccQuaggaGeneralConfig(enabled bool, profile, logLevel string) string {
+	return fmt.Sprintf(`
+resource "opnsense_quagga_general" "test" {
+  enabled   = %[1]t
+  profile   = %[2]q
+  log_level = %[3]q
+}
+
+data "opnsense_quagga_general" "test" {
+  depends_on = [opnsense_quagga_general.test]
+}
+`, enabled, profile, logLevel)
+}
