@@ -21,7 +21,7 @@ func TestAccInterfacesVipProxyArpResource(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create and Read testing
 			{
-				Config: testAccVipResourceConfig("proxyarp", "Proxy ARP VIP test", "wan", "192.168.2.22/32", false),
+				Config: testAccVipResourceConfig("proxyarp", "Proxy ARP VIP test", "wan", "192.168.2.22/32", false, ""),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "mode", "proxyarp"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "description", "Proxy ARP VIP test"),
@@ -38,7 +38,7 @@ func TestAccInterfacesVipProxyArpResource(t *testing.T) {
 			},
 			// Update and Read testing
 			{
-				Config: testAccVipResourceConfig("proxyarp", "Updated Proxy ARP VIP", "wan", "192.168.2.23/32", false),
+				Config: testAccVipResourceConfig("proxyarp", "Updated Proxy ARP VIP", "wan", "192.168.2.23/32", false, ""),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "mode", "proxyarp"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "description", "Updated Proxy ARP VIP"),
@@ -58,13 +58,15 @@ func TestAccInterfacesVipIpAliasResource(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create and Read testing
 			{
-				Config: testAccVipResourceConfig("ipalias", "IP Alias VIP test", "wan", "192.168.2.24/32", false),
+				Config: testAccVipResourceConfig("ipalias", "IP Alias VIP test", "wan", "192.168.2.24/32", false, ""),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "mode", "ipalias"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "description", "IP Alias VIP test"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "interface", "wan"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "network", "192.168.2.24/32"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_bind", "false"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_expand", "false"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_sync", "false"),
 					resource.TestCheckResourceAttrSet("opnsense_interfaces_vip.test", "id"),
 				),
 			},
@@ -76,13 +78,28 @@ func TestAccInterfacesVipIpAliasResource(t *testing.T) {
 			},
 			// Update and Read testing
 			{
-				Config: testAccVipResourceConfig("ipalias", "Updated IP Alias VIP", "wan", "192.168.2.25/32", true),
+				Config: testAccVipResourceConfig("ipalias", "Updated IP Alias VIP", "wan", "192.168.2.25/32", true, "no_expand = true\n  no_sync   = true"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "mode", "ipalias"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "description", "Updated IP Alias VIP"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "interface", "wan"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "network", "192.168.2.25/32"),
 					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_bind", "true"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_expand", "true"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_sync", "true"),
+				),
+			},
+			{
+				ResourceName:      "opnsense_interfaces_vip.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			// Clear them again.
+			{
+				Config: testAccVipResourceConfig("ipalias", "Updated IP Alias VIP", "wan", "192.168.2.25/32", true, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_expand", "false"),
+					resource.TestCheckResourceAttr("opnsense_interfaces_vip.test", "no_sync", "false"),
 				),
 			},
 			// Delete testing automatically occurs in TestCase
@@ -90,7 +107,7 @@ func TestAccInterfacesVipIpAliasResource(t *testing.T) {
 	})
 }
 
-func testAccVipResourceConfig(mode, description, interf, network string, noBind bool) string {
+func testAccVipResourceConfig(mode, description, interf, network string, noBind bool, extra string) string {
 	return fmt.Sprintf(`
 resource "opnsense_interfaces_vip" "test" {
   mode         = %[1]q
@@ -98,8 +115,9 @@ resource "opnsense_interfaces_vip" "test" {
   interface    = %[3]q
   network      = %[4]q
   no_bind      = %[5]t
+  %[6]s
 }
-`, mode, description, interf, network, noBind)
+`, mode, description, interf, network, noBind, extra)
 }
 
 func TestAccInterfacesVipCarpResource(t *testing.T) {

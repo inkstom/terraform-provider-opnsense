@@ -21,9 +21,14 @@ data "opnsense_trust_settings" "current" {}
 ### Read-Only
 
 - `cipher_string` (Set of String) Set of allowed TLS cipher names.
+- `ciphersuites` (Set of String) The available ciphersuites for TLSv1.3.
 - `enable_config_constraints` (Boolean) Whether OpenSSL policy constraints are enforced.
 - `enable_legacy_sect` (Boolean) Whether the OpenSSL legacy provider section is active.
 - `fetch_crls` (Boolean) Whether the periodic CRL fetch cron job is enabled.
+- `groups` (Set of String) The DH groups / curves in use.
 - `id` (String) Always set to `trust_settings`.
 - `install_crls` (Boolean) Whether fetched CRLs are automatically installed.
+- `min_protocol` (String) The minimum supported SSL or TLS version.
+- `min_protocol_dtls` (String) The minimum supported DTLS version.
+- `signature_algorithms` (Set of String) The available SignatureAlgorithms.
 - `store_intermediate_certs` (Boolean) Whether intermediate CA certificates are stored in the system trust store.

@@ -44,4 +44,7 @@ resource "opnsense_interfaces_vip" "carp_unicast_example_vip" {
   password    = var.carp_password
   peer        = "203.0.113.3"
   description = "unicast carp example vip"
+
+  # Keep HA sync from overwriting the per-node unicast peer.
+  no_sync = true
 }

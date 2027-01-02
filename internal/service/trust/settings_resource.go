@@ -2,6 +2,7 @@ package trust
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/opnsense-go/pkg/trust"
@@ -32,8 +33,14 @@ var settingsDefinition = generic.Definition[trust.TrustSettings, settingsResourc
 		return &result.Trust, nil
 	},
 	Update: func(ctx context.Context, c opnsense.Client, _ string, s *trust.TrustSettings) error {
-		_, err := c.Trust().SettingsSet(ctx, s)
-		return err
+		res, err := c.Trust().SettingsSet(ctx, s)
+		if err != nil {
+			return err
+		}
+		if res != nil && len(res.Validations) > 0 {
+			return fmt.Errorf("OPNsense did not save the trust settings: %v", res.Validations)
+		}
+		return nil
 	},
 	Reconfigure: func(ctx context.Context, c opnsense.Client) error {
 		return c.Trust().Client().ReconfigureService(ctx, "/trust/settings/reconfigure")

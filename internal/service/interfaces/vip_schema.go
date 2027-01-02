@@ -25,6 +25,8 @@ type vipResourceModel struct {
 	Network     types.String `tfsdk:"network"`
 	Gateway     types.String `tfsdk:"gateway"`
 	NoBind      types.Bool   `tfsdk:"no_bind"`
+	NoExpand    types.Bool   `tfsdk:"no_expand"`
+	NoSync      types.Bool   `tfsdk:"no_sync"`
 	Description types.String `tfsdk:"description"`
 	Password    types.String `tfsdk:"password"`
 	Vhid        types.Int64  `tfsdk:"vhid"`
@@ -71,6 +73,18 @@ func vipResourceSchema() schema.Schema {
 			},
 			"no_bind": schema.BoolAttribute{
 				MarkdownDescription: "Deny service binding. When enabled, services on the firewall that listen on all addresses of an interface (such as the web GUI, Unbound or NTP) won't bind to this VIP. Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(false),
+			},
+			"no_expand": schema.BoolAttribute{
+				MarkdownDescription: "Disable expansion of this entry into IPs on NAT lists (e.g. 192.168.1.0/24 expands to 256 entries). Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(false),
+			},
+			"no_sync": schema.BoolAttribute{
+				MarkdownDescription: "Exclude this item from HA synchronization. Enable manually for the same item on both master and backup to prevent changes, deletions, or syncing. If this setting is removed from the backup but kept on the master, the item will be deleted on the backup during synchronization. Useful for Unicast CARP: after initial sync, enable this and adjust Unicast IPs. Additional IP aliases in the same VHID group can then sync without overwriting their parent CARP VIP. Defaults to `false`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             booldefault.StaticBool(false),
@@ -157,6 +171,14 @@ func vipDataSourceSchema() dschema.Schema {
 				MarkdownDescription: "Deny service binding. When enabled, services on the firewall that listen on all addresses of an interface (such as the web GUI, Unbound or NTP) won't bind to this VIP.",
 				Computed:            true,
 			},
+			"no_expand": dschema.BoolAttribute{
+				MarkdownDescription: "Disable expansion of this entry into IPs on NAT lists.",
+				Computed:            true,
+			},
+			"no_sync": dschema.BoolAttribute{
+				MarkdownDescription: "Exclude this item from HA synchronization.",
+				Computed:            true,
+			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Optional description here for your reference (not parsed).",
 				Computed:            true,
@@ -202,6 +224,8 @@ func convertVipSchemaToStruct(d *vipResourceModel) (*interfaces.Vip, error) {
 		Network:     d.Network.ValueString(),
 		Gateway:     d.Gateway.ValueString(),
 		NoBind:      tools.BoolToString(d.NoBind.ValueBool()),
+		NoExpand:    tools.BoolToString(d.NoExpand.ValueBool()),
+		NoSync:      tools.BoolToString(d.NoSync.ValueBool()),
 		Password:    d.Password.ValueString(),
 		Vhid:        vhid,
 		Advbase:     tools.Int64ToString(d.Advbase.ValueInt64()),
@@ -218,6 +242,8 @@ func convertVipStructToSchema(d *interfaces.Vip) (*vipResourceModel, error) {
 		Network:     types.StringValue(d.Network),
 		Gateway:     tools.StringOrNull(d.Gateway),
 		NoBind:      types.BoolValue(tools.StringToBool(d.NoBind)),
+		NoExpand:    types.BoolValue(tools.StringToBool(d.NoExpand)),
+		NoSync:      types.BoolValue(tools.StringToBool(d.NoSync)),
 		Description: tools.StringOrNull(d.Description),
 		Password:    tools.StringOrNull(d.Password),
 		Vhid:        tools.StringToInt64Null(d.Vhid),

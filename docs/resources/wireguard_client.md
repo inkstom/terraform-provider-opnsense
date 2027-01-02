@@ -15,7 +15,7 @@ Client resources can be used to setup Wireguard clients.
 // Configure a peer
 resource "opnsense_wireguard_client" "example0" {
   enabled = false
-  name = "example0"
+  name    = "example0"
 
   public_key = "/CPjuEdvHJulOIQ56TNyeNHkDJmRCMor4U9k68vMyac="
   psk        = "CJG05xgaLA8RiisoCAmp2U0v329LsIdK1GW4EMc9fmU="
@@ -27,6 +27,21 @@ resource "opnsense_wireguard_client" "example0" {
 
   server_address = "10.10.10.10"
   server_port    = "1234"
+}
+
+// Store the peer's private key for the GUI's peer generator (OPNsense 26.7.3).
+// private_key_wo keeps it out of the Terraform plan and state (Terraform 1.11).
+// wireguard_asymmetric_key comes from the OJFord/wireguard provider.
+resource "wireguard_asymmetric_key" "example1" {
+}
+
+resource "opnsense_wireguard_client" "example1" {
+  name           = "example1"
+  public_key     = wireguard_asymmetric_key.example1.public_key
+  tunnel_address = ["192.168.1.2/32"]
+
+  private_key_wo         = wireguard_asymmetric_key.example1.private_key
+  private_key_wo_version = 1
 }
 ```
 
@@ -41,8 +56,13 @@ resource "opnsense_wireguard_client" "example0" {
 
 ### Optional
 
+> **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
+
 - `enabled` (Boolean) Enable this client config. Defaults to `true`.
 - `keep_alive` (Number) The persistent keepalive interval in seconds. Defaults to `-1`.
+- `private_key` (String, Sensitive) Private key of this peer, only used by the Peer generator. Please keep this key safe. Leave unset to keep the key stored in OPNsense out of Terraform and untouched; set `""` to remove it. Conflicts with `private_key_wo`. OPNsense 26.7.3 and later.
+- `private_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Private key of this peer for the Peer generator, as a write-only value that Terraform never stores in the plan or state. Terraform only sends it when the resource is created or updated, so change `private_key_wo_version` to replace the key. Requires Terraform 1.11 or later and OPNsense 26.7.3 or later.
+- `private_key_wo_version` (Number) Any number; change it to send `private_key_wo` again and replace the key in OPNsense.
 - `psk` (String, Sensitive) Shared secret (PSK) for this peer. You can generate a key using `wg genpsk` on a client with WireGuard installed. Must be a 256-bit base64 string. Defaults to `""`.
 - `server_address` (String) The public IP address the endpoint listens to. Defaults to `""`.
 - `server_port` (Number) The port the endpoint listens to. Defaults to `-1`.

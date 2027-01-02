@@ -155,7 +155,7 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Interfaces/Settings`            | ✅        | ✅           |
 | `Interfaces/Tap`                 | ✅        | ✅           |
 | `Interfaces/Vip`                 | ✅        | ✅           |
-| `Interfaces/Vlan`                | ✅        | 🚧           |
+| `Interfaces/Vlan`                | ✅        | ✅           |
 | `Interfaces/Vxlan`               | ✅        | ✅           |
 | `Interfaces/Wireless`            | ❌        | ❌           |
 | `Ipsec/Settings`                 | ✅        | ✅           |
@@ -185,8 +185,8 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Monit/Settings/Alert`           | ✅        | ✅           |
 | `Monit/Settings/Service`         | ✅        | ✅           |
 | `Monit/Settings/Test`            | ✅        | ✅           |
-| `Openvpn/Client Overwrites`      | ✅        | 🚧           |
-| `Openvpn/Instances`              | ✅        | 🚧           |
+| `Openvpn/Client Overwrites`      | ✅        | ✅           |
+| `Openvpn/Instances`              | ✅        | ✅           |
 | `Openvpn/Instances/Static Key`   | ✅        | ✅           |
 | `Openvpn/Instances/Generate Key` | ✅ (ephemeral) |        |
 | `Radvd/Entry`                    | ✅        | ✅           |

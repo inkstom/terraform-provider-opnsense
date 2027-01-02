@@ -77,6 +77,7 @@ Read an existing OpenVPN instance (server or client) by UUID.
 - `username_as_common_name` (Boolean) Use auth username as CN.
 - `various_flags` (Set of String) Misc flags.
 - `various_push_flags` (Set of String) Misc push flags.
+- `verb` (Number) Output verbosity level (`0` to `11`).
 - `verify_client_cert` (String) Client cert verification mode.
 - `verify_x509_name` (String) Verify peer X509 name.
 - `vpn_id` (Number) Numeric VPN ID.

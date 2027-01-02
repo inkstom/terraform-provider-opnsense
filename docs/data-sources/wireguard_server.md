@@ -18,16 +18,19 @@ Server resources can be used to setup Wireguard servers.
 
 ### Read-Only
 
+- `allowed_ips` (String) The Allowed IPs to use when peers connect, only used by the Peer generator. OPNsense 26.7.3 and later.
 - `carp_depend_on` (String) The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown. The CARP virtual IP `id` (UUID).
 - `debug` (Boolean) Enable the debug flag on this instance for enhanced error logging.
 - `device` (String) Device name of the tunnel (`wgX`), derived from `instance`.
 - `disable_routes` (Boolean) Disables installation of routes.
 - `dns` (Set of String) The interface specific DNS servers.
 - `enabled` (Boolean) Whether this server is enabled.
+- `endpoint` (String) The endpoint that the instance will be reachable at, only used by the Peer generator.
 - `gateway` (String) The gateway IP here when using Disable Routes feature.
 - `instance` (String) The instance number to give the wg interface a unique name (wgX).
 - `mtu` (Number) The interface MTU for this interface. Set to `-1` to use the MTU from main interface.
 - `name` (String) Name of the server.
+- `peer_dns` (String) The DNS Servers to use when peers connect, only used by the Peer generator.
 - `peers` (Set of String) List of peer IDs for this server.
 - `port` (Number) The fixed port for this instance to listen on. The standard port range starts at 51820.
 - `private_key` (String, Sensitive) Private key of this server.

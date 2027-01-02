@@ -6,6 +6,7 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/openvpn"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -26,6 +27,7 @@ type instanceResourceModel struct {
 	VPNID                types.Int64  `tfsdk:"vpn_id"`
 	Description          types.String `tfsdk:"description"`
 	DevType              types.String `tfsdk:"dev_type"`
+	Verb                 types.Int64  `tfsdk:"verb"`
 	Protocol             types.String `tfsdk:"protocol"`
 	Port                 types.Int64  `tfsdk:"port"`
 	PortShare            types.String `tfsdk:"port_share"`
@@ -129,6 +131,13 @@ func instanceResourceSchema() schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.OneOf("tun", "tap", "ovpn"),
 				},
+			},
+			"verb": schema.Int64Attribute{
+				MarkdownDescription: "Output verbosity level, `0` (no output except fatal errors) to `11`; `5` logs packets, `6` and up are debug levels. Defaults to `3`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             int64default.StaticInt64(3),
+				Validators:          []validator.Int64{int64validator.Between(0, 11)},
 			},
 			"protocol": schema.StringAttribute{
 				MarkdownDescription: "Network protocol. One of `udp`, `udp4`, `udp6`, `tcp`, `tcp4`, `tcp6`. Defaults to `udp`.",
@@ -523,6 +532,7 @@ func instanceDataSourceSchema() dschema.Schema {
 			"vpn_id":                  dschema.Int64Attribute{MarkdownDescription: "Numeric VPN ID.", Computed: true},
 			"description":             dschema.StringAttribute{MarkdownDescription: "Description.", Computed: true},
 			"dev_type":                dschema.StringAttribute{MarkdownDescription: "Tunnel device type.", Computed: true},
+			"verb":                    dschema.Int64Attribute{MarkdownDescription: "Output verbosity level (`0` to `11`).", Computed: true},
 			"protocol":                dschema.StringAttribute{MarkdownDescription: "Network protocol.", Computed: true},
 			"port":                    dschema.Int64Attribute{MarkdownDescription: "Port.", Computed: true},
 			"port_share":              dschema.StringAttribute{MarkdownDescription: "Port-share target.", Computed: true},
@@ -598,6 +608,7 @@ func convertInstanceSchemaToStruct(d *instanceResourceModel) (*openvpn.Instance,
 		VPNID:                tools.Int64ToStringNegative(d.VPNID.ValueInt64()),
 		Description:          d.Description.ValueString(),
 		DevType:              api.SelectedMap(d.DevType.ValueString()),
+		Verb:                 api.SelectedMap(tools.Int64ToString(d.Verb.ValueInt64())),
 		Protocol:             api.SelectedMap(d.Protocol.ValueString()),
 		Port:                 tools.Int64ToStringNegative(d.Port.ValueInt64()),
 		PortShare:            d.PortShare.ValueString(),
@@ -665,6 +676,7 @@ func convertInstanceStructToSchema(d *openvpn.Instance) (*instanceResourceModel,
 		VPNID:                types.Int64Value(tools.StringToInt64(d.VPNID)),
 		Description:          types.StringValue(d.Description),
 		DevType:              types.StringValue(d.DevType.String()),
+		Verb:                 types.Int64Value(tools.StringToInt64(d.Verb.String())),
 		Protocol:             types.StringValue(d.Protocol.String()),
 		Port:                 types.Int64Value(tools.StringToInt64(d.Port)),
 		PortShare:            types.StringValue(d.PortShare),

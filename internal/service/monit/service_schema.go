@@ -6,26 +6,29 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 type serviceResourceModel struct {
-	Enabled      types.Bool   `tfsdk:"enabled"`
-	Name         types.String `tfsdk:"name"`
-	Description  types.String `tfsdk:"description"`
-	Type         types.String `tfsdk:"type"`
-	Pidfile      types.String `tfsdk:"pidfile"`
-	Match        types.String `tfsdk:"match"`
-	Path         types.String `tfsdk:"path"`
-	Timeout      types.Int64  `tfsdk:"timeout"`
-	StartTimeout types.Int64  `tfsdk:"start_timeout"`
-	Address      types.String `tfsdk:"address"`
-	Interface    types.String `tfsdk:"interface"`
-	Start        types.String `tfsdk:"start"`
-	Stop         types.String `tfsdk:"stop"`
-	Tests        types.Set    `tfsdk:"tests"`
-	Depends      types.Set    `tfsdk:"depends"`
-	PollTime     types.String `tfsdk:"poll_time"`
+	Enabled        types.Bool   `tfsdk:"enabled"`
+	Name           types.String `tfsdk:"name"`
+	Description    types.String `tfsdk:"description"`
+	Type           types.String `tfsdk:"type"`
+	Pidfile        types.String `tfsdk:"pidfile"`
+	Match          types.String `tfsdk:"match"`
+	Path           types.String `tfsdk:"path"`
+	Timeout        types.Int64  `tfsdk:"timeout"`
+	StartTimeout   types.Int64  `tfsdk:"start_timeout"`
+	Address        types.String `tfsdk:"address"`
+	Interface      types.String `tfsdk:"interface"`
+	Start          types.String `tfsdk:"start"`
+	Stop           types.String `tfsdk:"stop"`
+	Tests          types.Set    `tfsdk:"tests"`
+	Depends        types.Set    `tfsdk:"depends"`
+	PollTime       types.String `tfsdk:"poll_time"`
+	InvertPollTime types.Bool   `tfsdk:"invert_poll_time"`
 
 	Id types.String `tfsdk:"id"`
 }
@@ -50,7 +53,13 @@ func serviceResourceSchema() schema.Schema {
 			"tests":         setDefault("This is a list with service tests. UUIDs of `opnsense_monit_test` resources."),
 			"depends":       setDefault("Optionally define a (list of) service(s) which are required before monitoring this one, if any of the dependencies are either stopped or unmonitored this service will stop/unmonitor too. UUIDs of other `opnsense_monit_service` resources."),
 			"poll_time":     strDefault("Set the service poll time. Either as a number of cycles `NUMBER CYCLES` or Cron-style `* 8-19 * * 1-5`. Leave out the `every` keyword, OPNsense adds it; empty polls every cycle.", ""),
-			"id":            idAttr("UUID of the service."),
+			"invert_poll_time": schema.BoolAttribute{
+				MarkdownDescription: "Skip the checks while the Cron-style Poll Time matches and check at all other times, e.g. `40-49 3 * * *` to pause during a nightly job. OPNsense 26.7.11 and later; unset keeps the stored value (`false` on a new service).",
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+			},
+			"id": idAttr("UUID of the service."),
 		},
 	}
 }
@@ -73,26 +82,29 @@ func convertServiceSchemaToStruct(d *serviceResourceModel) (*monit.Service, erro
 		Tests:        api.SelectedMapList(tools.SetToStringSlice(d.Tests)),
 		Depends:      api.SelectedMapList(tools.SetToStringSlice(d.Depends)),
 		Polltime:     d.PollTime.ValueString(),
+		// Unknown (unset on create) sends "0", the OPNsense default.
+		InvertPolltime: tools.BoolToString(d.InvertPollTime.ValueBool()),
 	}, nil
 }
 
 func convertServiceStructToSchema(d *monit.Service) (*serviceResourceModel, error) {
 	return &serviceResourceModel{
-		Enabled:      types.BoolValue(tools.StringToBool(d.Enabled)),
-		Name:         types.StringValue(d.Name),
-		Description:  types.StringValue(d.Description),
-		Type:         types.StringValue(d.Type.String()),
-		Pidfile:      types.StringValue(d.Pidfile),
-		Match:        types.StringValue(d.Match),
-		Path:         types.StringValue(d.Path),
-		Timeout:      types.Int64Value(tools.StringToInt64(d.Timeout)),
-		StartTimeout: types.Int64Value(tools.StringToInt64(d.Starttimeout)),
-		Address:      types.StringValue(d.Address),
-		Interface:    types.StringValue(d.Interface.String()),
-		Start:        types.StringValue(d.Start),
-		Stop:         types.StringValue(d.Stop),
-		Tests:        tools.StringSliceToSet(d.Tests),
-		Depends:      tools.StringSliceToSet(d.Depends),
-		PollTime:     types.StringValue(d.Polltime),
+		Enabled:        types.BoolValue(tools.StringToBool(d.Enabled)),
+		Name:           types.StringValue(d.Name),
+		Description:    types.StringValue(d.Description),
+		Type:           types.StringValue(d.Type.String()),
+		Pidfile:        types.StringValue(d.Pidfile),
+		Match:          types.StringValue(d.Match),
+		Path:           types.StringValue(d.Path),
+		Timeout:        types.Int64Value(tools.StringToInt64(d.Timeout)),
+		StartTimeout:   types.Int64Value(tools.StringToInt64(d.Starttimeout)),
+		Address:        types.StringValue(d.Address),
+		Interface:      types.StringValue(d.Interface.String()),
+		Start:          types.StringValue(d.Start),
+		Stop:           types.StringValue(d.Stop),
+		Tests:          tools.StringSliceToSet(d.Tests),
+		Depends:        tools.StringSliceToSet(d.Depends),
+		PollTime:       types.StringValue(d.Polltime),
+		InvertPollTime: types.BoolValue(tools.StringToBool(d.InvertPolltime)),
 	}, nil
 }
