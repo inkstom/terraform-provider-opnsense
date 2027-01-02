@@ -305,6 +305,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
 | `Postfix/General`              | ✅        | ✅           |
+| `Postfix/Address`              | ✅        | ✅           |
 | `Postfix/Antispam`             | ✅        | ✅           |
 | `Postfix/Domain`               | ✅        | ✅           |
 | `Postfix/Recipient`            | ✅        | ✅           |
