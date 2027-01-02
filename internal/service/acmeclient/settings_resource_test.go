@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // acmePreCheck skips without TF_ACC and without the os-acme-client plugin.

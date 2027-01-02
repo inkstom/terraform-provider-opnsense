@@ -3,8 +3,8 @@ package syslog_test
 import (
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The test VM keeps 31 days of logs; the last step puts that back.

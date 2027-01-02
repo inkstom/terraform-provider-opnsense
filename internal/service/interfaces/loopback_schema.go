@@ -1,9 +1,9 @@
 package interfaces
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/interfaces"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/interfaces"
 )
 
 type loopbackResourceModel struct {

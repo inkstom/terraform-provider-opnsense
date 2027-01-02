@@ -3,8 +3,8 @@ package routes
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/routes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/routes"
 )
 
 func TestConvertRouteSchemaToStructSendsBothEnabledKeys(t *testing.T) {

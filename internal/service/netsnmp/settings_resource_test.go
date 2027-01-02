@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The test VM has snmpd disabled with the plugin's defaults; the last step

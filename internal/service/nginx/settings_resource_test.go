@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // defaultBots is the plugin's default bot user agent list (the test VM's value).

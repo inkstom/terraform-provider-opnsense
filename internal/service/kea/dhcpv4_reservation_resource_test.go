@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 func TestAccKeaDhcpv4ReservationResource(t *testing.T) {

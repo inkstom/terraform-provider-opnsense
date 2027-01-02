@@ -3,12 +3,12 @@ package acmeclient
 import (
 	"strings"
 
-	"github.com/browningluke/opnsense-go/pkg/acmeclient"
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/acmeclient"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 type validationResourceModel struct {

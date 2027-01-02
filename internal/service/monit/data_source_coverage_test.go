@@ -3,8 +3,8 @@ package monit_test
 import (
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // The test VM has Monit disabled, polling every 120s and mailing via

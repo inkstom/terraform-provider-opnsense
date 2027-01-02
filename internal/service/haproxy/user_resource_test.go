@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // A user renders into haproxy.conf only through a userlist; the group test

@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // bindPreCheck skips without TF_ACC, since some tests call the API before

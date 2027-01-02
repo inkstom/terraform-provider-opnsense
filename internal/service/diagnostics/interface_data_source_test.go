@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // lo0 exists on every OPNsense install with the same address and flags.

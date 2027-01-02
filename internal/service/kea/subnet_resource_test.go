@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // opnsense_kea_subnet doesn't model the newer fields; its updates must keep

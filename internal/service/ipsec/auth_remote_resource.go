@@ -3,10 +3,10 @@ package ipsec
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/ipsec"
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/ipsec"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 )
 
 // authRemoteDefinition is opnsense_ipsec_auth_remote.

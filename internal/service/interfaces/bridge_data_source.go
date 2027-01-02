@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
 )
 
 var _ datasource.DataSource = &bridgeDataSource{}

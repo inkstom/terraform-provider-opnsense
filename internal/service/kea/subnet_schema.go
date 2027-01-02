@@ -4,9 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 
-	"github.com/browningluke/opnsense-go/pkg/kea"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -17,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/kea"
 )
 
 // subnetResourceModel describes the resource data model.

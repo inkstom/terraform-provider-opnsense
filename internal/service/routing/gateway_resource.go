@@ -3,12 +3,12 @@ package routing
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/opnsense-go/pkg/errs"
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/opnsense-go/pkg/routing"
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/errs"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/opnsense-go/pkg/routing"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 )
 
 // gatewayDefinition is everything specific to opnsense_gateway: its schemas,

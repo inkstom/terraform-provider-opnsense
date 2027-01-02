@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 var csrfInput = regexp.MustCompile(`<input type="hidden" name="([^"]+)" value="([^"]+)"`)

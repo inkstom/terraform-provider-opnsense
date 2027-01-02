@@ -3,10 +3,10 @@ package firewall
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/firewall"
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/firewall"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
 )
 
 // natDefinition is opnsense_firewall_nat (Firewall > NAT > Source NAT rules).

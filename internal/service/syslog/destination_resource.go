@@ -3,11 +3,11 @@ package syslog
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/opnsense-go/pkg/syslog"
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/opnsense-go/pkg/syslog"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
 // destinationDefinition is everything specific to opnsense_syslog_destination:

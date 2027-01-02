@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider"
 )
 
 const (

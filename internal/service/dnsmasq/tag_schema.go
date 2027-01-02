@@ -1,12 +1,12 @@
 package dnsmasq
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/dnsmasq"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/dnsmasq"
 )
 
 type tagResourceModel struct {

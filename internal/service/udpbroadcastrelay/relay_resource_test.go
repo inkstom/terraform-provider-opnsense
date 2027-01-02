@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 const relayRes = "opnsense_udp_broadcast_relay.test"

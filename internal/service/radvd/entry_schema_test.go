@@ -3,8 +3,8 @@ package radvd
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/opnsense-go/pkg/radvd"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/radvd"
 )
 
 // OPNsense before 26.1.7 has no AdvCurHopLimit and returns it empty; radvd then

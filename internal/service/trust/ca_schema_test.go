@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/trust"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/inkstom/opnsense-go/pkg/trust"
 )
 
 // The OPNsense "existing" action parses the certificate and private key

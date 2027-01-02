@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 const interfacesSettingsAttrs = "disable_checksum_offloading disable_segmentation_offloading disable_large_receive_offloading " +

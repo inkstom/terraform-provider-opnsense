@@ -67,9 +67,9 @@ $ cd terraform-provider-opnsense
 
 ### 2. Local Dependencies
 
-This provider depends *heavily* on [`opnsense-go`](https://github.com/inkstom/opnsense-go) as its API client. `go.mod` already replaces `github.com/browningluke/opnsense-go` with the `inkstom/opnsense-go` fork. To build against your local clone, point that replace at it (don't commit this change):
+This provider depends *heavily* on [`opnsense-go`](https://github.com/inkstom/opnsense-go) as its API client. To build against your local clone, add a replace (don't commit this change):
 ```bash
-$ go mod edit -replace github.com/browningluke/opnsense-go=../opnsense-go
+$ go mod edit -replace github.com/inkstom/opnsense-go=../opnsense-go
 ```
 
 If you're only working on the provider, leave `go.mod` alone and the pinned fork version is used.
@@ -89,7 +89,7 @@ Build the provider binary:
 $ make build
 
 # Or build and install to your local Terraform plugins directory
-# This makes the provider available at: dev.io/browningluke/opnsense v1.0.0
+# This makes the provider available at: dev.io/inkstom/opnsense v1.0.0
 $ make build-local
 ```
 
@@ -99,7 +99,7 @@ After running `make build-local`, you can use the provider in your Terraform con
 terraform {
   required_providers {
     opnsense = {
-      source  = "dev.io/browningluke/opnsense"
+      source  = "dev.io/inkstom/opnsense"
       version = "1.0.0"
     }
   }
@@ -208,7 +208,7 @@ If you're implementing an OPNsense API endpoint that doesn't fit into any existi
    ```go
    import (
        // ... existing imports ...
-       "github.com/browningluke/terraform-provider-opnsense/internal/service/newservice"
+       "github.com/inkstom/terraform-provider-opnsense/internal/service/newservice"
    )
 
    func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Resource {

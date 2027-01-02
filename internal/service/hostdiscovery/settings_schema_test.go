@@ -3,8 +3,8 @@ package hostdiscovery
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/opnsense-go/pkg/hostdiscovery"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/hostdiscovery"
 )
 
 // Shape of the firewall's default settings: unset intervals are "" and map to -1.

@@ -1,15 +1,15 @@
-module github.com/browningluke/terraform-provider-opnsense
+module github.com/inkstom/terraform-provider-opnsense
 
 go 1.26.0
 
 require (
-	github.com/browningluke/opnsense-go v0.37.0
 	github.com/hashicorp/terraform-plugin-docs v0.25.0
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
 	github.com/hashicorp/terraform-plugin-framework-validators v0.19.0
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 	github.com/hashicorp/terraform-plugin-log v0.11.0
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
+	github.com/inkstom/opnsense-go v0.38.1-0.20270102160712-7c6dfcc35748
 	github.com/stretchr/testify v1.12.1
 )
 
@@ -87,5 +87,3 @@ require (
 	gopkg.in/yaml.v2 v2.3.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/browningluke/opnsense-go => github.com/inkstom/opnsense-go v0.38.1-0.20270102121402-c1c29162f119

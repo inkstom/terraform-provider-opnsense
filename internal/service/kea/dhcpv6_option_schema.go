@@ -1,9 +1,9 @@
 package kea
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/kea"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/inkstom/opnsense-go/pkg/kea"
 )
 
 // OPNsense only offers the IANA-assigned DHCPv6 codes and rejects the rest

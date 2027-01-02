@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 )
 
 // Runs BGP (with the VM's existing AS number) so FRR renders the peer group;

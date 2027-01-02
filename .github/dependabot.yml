@@ -7,7 +7,7 @@ updates:
       day: monday
     ignore:
       # Bumped by the release dispatch from opnsense-go (bump-opnsense-go.yml).
-      - dependency-name: github.com/browningluke/opnsense-go
+      - dependency-name: github.com/inkstom/opnsense-go
     groups:
       go-modules:
         patterns: ["*"]
