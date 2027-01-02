@@ -1,8 +1,8 @@
 package unbound
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/unbound"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/opnsense-go/pkg/unbound"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"

@@ -5,7 +5,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
 )
 

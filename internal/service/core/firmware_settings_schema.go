@@ -1,8 +1,8 @@
 package core
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/core"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/opnsense-go/pkg/core"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"

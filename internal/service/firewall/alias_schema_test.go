@@ -3,8 +3,8 @@ package firewall
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	opnfirewall "github.com/browningluke/opnsense-go/pkg/firewall"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	opnfirewall "github.com/inkstom/opnsense-go/pkg/firewall"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/require"

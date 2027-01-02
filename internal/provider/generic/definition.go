@@ -3,7 +3,7 @@ package generic
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"

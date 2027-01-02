@@ -1,8 +1,8 @@
 package syslog
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/syslog"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/opnsense-go/pkg/syslog"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"

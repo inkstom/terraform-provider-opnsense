@@ -1,7 +1,7 @@
 package core
 
 import (
-	"github.com/browningluke/opnsense-go/pkg/core"
+	"github.com/inkstom/opnsense-go/pkg/core"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"

@@ -3,7 +3,7 @@ package acmeclient
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/acmeclient"
+	"github.com/inkstom/opnsense-go/pkg/acmeclient"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )

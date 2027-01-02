@@ -3,10 +3,10 @@ package proxy
 import (
 	"context"
 
-	"github.com/browningluke/opnsense-go/pkg/opnsense"
-	"github.com/browningluke/opnsense-go/pkg/proxy"
-	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/opnsense-go/pkg/opnsense"
+	"github.com/inkstom/opnsense-go/pkg/proxy"
+	"github.com/inkstom/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 

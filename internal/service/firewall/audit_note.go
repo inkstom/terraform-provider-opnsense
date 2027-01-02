@@ -3,7 +3,7 @@ package firewall
 import (
 	"fmt"
 
-	"github.com/browningluke/opnsense-go/pkg/firewall"
+	"github.com/inkstom/opnsense-go/pkg/firewall"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"

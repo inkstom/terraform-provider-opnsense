@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/api"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )

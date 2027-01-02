@@ -3,8 +3,8 @@ package bind
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/api"
-	"github.com/browningluke/opnsense-go/pkg/bind"
+	"github.com/inkstom/opnsense-go/pkg/api"
+	"github.com/inkstom/opnsense-go/pkg/bind"
 )
 
 func TestRequirePrimary(t *testing.T) {

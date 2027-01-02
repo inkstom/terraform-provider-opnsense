@@ -2,9 +2,9 @@
 
 This Terraform and OpenTofu provider manages OPNsense® configuration through the OPNsense API: firewall rules and NAT, interfaces, DNS and DHCP, VPNs, certificates, system settings and several plugins.
 
-It is a fork of [browningluke/terraform-provider-opnsense](https://github.com/browningluke/terraform-provider-opnsense), published as [`inkstom/opnsense`](https://registry.terraform.io/providers/inkstom/opnsense/latest) on the Terraform Registry and the [OpenTofu Registry](https://search.opentofu.org/provider/inkstom/opnsense/latest). New development happens here. Releases continue upstream's version numbers.
+It is a fork of [browningluke/terraform-provider-opnsense](https://github.com/browningluke/terraform-provider-opnsense), published as [`inkstom/opnsense`](https://registry.terraform.io/providers/inkstom/opnsense/latest) on the Terraform Registry and the [OpenTofu Registry](https://search.opentofu.org/provider/inkstom/opnsense/latest). It is developed independently and no longer merges upstream. Releases continue upstream's version numbers.
 
-The API client is the matching fork [inkstom/opnsense-go](https://github.com/inkstom/opnsense-go). Go module paths stay `github.com/browningluke/...`, and `go.mod` points the client at the fork with a `replace` directive, so changes can still move between the fork and upstream.
+The API client is [inkstom/opnsense-go](https://github.com/inkstom/opnsense-go). Both Go modules use `github.com/inkstom/...` paths.
 
 > [!WARNING]
 > This provider is under active development and makes no guarantee of stability. Breaking changes to resource and data source schemas will occur as needed until v1.0. **It is not recommended to use this provider in production environments.**

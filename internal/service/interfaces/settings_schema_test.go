@@ -5,7 +5,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/browningluke/opnsense-go/pkg/interfaces"
+	"github.com/inkstom/opnsense-go/pkg/interfaces"
 )
 
 func TestConvertSettingsRoundTrip(t *testing.T) {

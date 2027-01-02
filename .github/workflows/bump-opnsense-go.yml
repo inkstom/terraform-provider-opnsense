@@ -21,14 +21,12 @@ jobs:
           go-version: '1.27.x'
           check-latest: true
 
-      # The client is developed in inkstom/opnsense-go but keeps upstream's module path,
-      # so a release is pinned with a replace directive instead of `go get`.
       - name: Bump opnsense-go
         env:
           VERSION: ${{ github.event.client_payload.version }}
         run: |
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version: $VERSION"; exit 1; }
-          go mod edit -replace "github.com/browningluke/opnsense-go=github.com/inkstom/opnsense-go@${VERSION}"
+          GOPROXY=direct go get "github.com/inkstom/opnsense-go@${VERSION}"
           go mod tidy
 
       - name: Open pull request
@@ -46,7 +44,7 @@ jobs:
           git push origin "bump/opnsense-go-${VERSION}"
 
           cat > /tmp/pr-body.md << EOF
-          Pins \`github.com/browningluke/opnsense-go\` to \`github.com/inkstom/opnsense-go ${VERSION}\`.
+          Bumps \`github.com/inkstom/opnsense-go\` to ${VERSION}.
 
           This PR was opened automatically in response to a new release of [opnsense-go](${RELEASE_URL}).
 

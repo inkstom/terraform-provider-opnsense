@@ -1,7 +1,7 @@
 package trafficshaper
 
 import (
-	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
+	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"

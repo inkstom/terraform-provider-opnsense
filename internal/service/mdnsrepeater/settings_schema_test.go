@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/mdnsrepeater"
+	"github.com/inkstom/opnsense-go/pkg/mdnsrepeater"
 )
 
 // An empty blocklist comes back as a single selected "" option, which must

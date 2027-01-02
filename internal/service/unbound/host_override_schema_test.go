@@ -3,7 +3,7 @@ package unbound
 import (
 	"testing"
 
-	"github.com/browningluke/opnsense-go/pkg/unbound"
+	"github.com/inkstom/opnsense-go/pkg/unbound"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 

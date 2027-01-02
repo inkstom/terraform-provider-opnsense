@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
+	"github.com/inkstom/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
