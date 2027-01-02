@@ -11,8 +11,10 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/bind"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/caddy"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/captiveportal"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/chrony"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/core"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/cron"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/crowdsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dhcrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/diagnostics"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnsmasq"
@@ -31,6 +33,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nodeexporter"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ntopng"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/nut"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/openvpn"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/quagga"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/radvd"
@@ -41,8 +44,10 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/udpbroadcastrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/unbound"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/wireguard"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/wol"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/zerotier"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -353,6 +358,11 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		tailscale.Resources(ctx),
 		zerotier.Resources(ctx),
 		netbird.Resources(ctx),
+		crowdsec.Resources(ctx),
+		chrony.Resources(ctx),
+		wol.Resources(ctx),
+		nut.Resources(ctx),
+		udpbroadcastrelay.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -402,6 +412,11 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		tailscale.DataSources(ctx),
 		zerotier.DataSources(ctx),
 		netbird.DataSources(ctx),
+		crowdsec.DataSources(ctx),
+		chrony.DataSources(ctx),
+		wol.DataSources(ctx),
+		nut.DataSources(ctx),
+		udpbroadcastrelay.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource

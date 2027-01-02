@@ -240,6 +240,8 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Caddy/Header`                 | ✅        | ✅           |
 | `Caddy/Layer4 Route`           | ✅        | ✅           |
 | `Caddy/OpenVPN Static Key`     | ✅        | ✅           |
+| `Chrony/General`               | ✅        | ✅           |
+| `Crowdsec/General`             | ✅        | ✅           |
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
@@ -266,6 +268,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Netbird/Authentication`       | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
+| `Nut/Settings`                 | ✅        | ✅           |
 | `Quagga/General`               | ✅        | ✅           |
 | `Quagga/Bfd`                   | ✅        | ✅           |
 | `Quagga/Bfd/Neighbor`          | ✅        | ✅           |
@@ -300,6 +303,8 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Tailscale/Settings`           | ✅        | ✅           |
 | `Tailscale/Settings/Subnet`    | ✅        | ✅           |
 | `Tailscale/Authentication`     | ✅        | ✅           |
+| `Udpbroadcastrelay/Settings/Relay` | ✅        | ✅           |
+| `Wol/Host`                     | ✅        | ✅           |
 | `Zerotier/Settings`            | ✅        | ✅           |
 | `Zerotier/Network`             | ❌        | ❌           |
 
