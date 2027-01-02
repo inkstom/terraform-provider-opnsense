@@ -43,6 +43,6 @@ resource "opnsense_wireguard_server" "example0" {
 
   // Defaults for the GUI's peer generator (allowed_ips needs OPNsense 26.7.3).
   endpoint    = "vpn.example.com:51820"
-  peer_dns    = "192.168.1.100"
-  allowed_ips = "0.0.0.0/0,::/0"
+  peer_dns    = ["192.168.1.100"]
+  allowed_ips = ["0.0.0.0/0", "::/0"]
 }

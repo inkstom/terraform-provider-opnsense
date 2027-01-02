@@ -2,6 +2,7 @@ package wireguard
 
 import (
 	"context"
+	"strings"
 
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/wireguard"
@@ -10,8 +11,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -33,8 +36,8 @@ type serverResourceModel struct {
 	CarpDependOn  types.String `tfsdk:"carp_depend_on"`
 	Debug         types.Bool   `tfsdk:"debug"`
 	Endpoint      types.String `tfsdk:"endpoint"`
-	PeerDNS       types.String `tfsdk:"peer_dns"`
-	AllowedIPs    types.String `tfsdk:"allowed_ips"`
+	PeerDNS       types.List   `tfsdk:"peer_dns"`
+	AllowedIPs    types.Set    `tfsdk:"allowed_ips"`
 
 	Id       types.String `tfsdk:"id"`
 	Instance types.String `tfsdk:"instance"`
@@ -123,9 +126,21 @@ func serverResourceSchema() schema.Schema {
 				Default:             booldefault.StaticBool(false),
 			},
 			// Peer generator defaults: unset keeps what is stored, as the GUI writes them too.
-			"endpoint":    peerGeneratorAttribute("The endpoint that the instance will be reachable at, only used by the Peer generator. (e.g. `vpn.example.com:51820`)"),
-			"peer_dns":    peerGeneratorAttribute("The DNS Servers to use when peers connect, only used by the Peer generator. Comma-separated."),
-			"allowed_ips": peerGeneratorAttribute("The Allowed IPs to use when peers connect, only used by the Peer generator. Comma-separated CIDR networks. OPNsense 26.7.3 and later."),
+			"endpoint": peerGeneratorAttribute("The endpoint that the instance will be reachable at, only used by the Peer generator. (e.g. `vpn.example.com:51820`)"),
+			"peer_dns": schema.ListAttribute{
+				MarkdownDescription: "The DNS Servers to use when peers connect, only used by the Peer generator, in the order the generated config lists them." + peerGeneratorKeep,
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
+			},
+			"allowed_ips": schema.SetAttribute{
+				MarkdownDescription: "The Allowed IPs to use when peers connect, only used by the Peer generator. CIDR networks. OPNsense 26.7.3 and later." + peerGeneratorKeep,
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				PlanModifiers:       []planmodifier.Set{setplanmodifier.UseStateForUnknown()},
+			},
 			"device": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Device name of the tunnel (`wgX`), derived from `instance`. Use as `device` in `opnsense_interfaces_assignment` to assign the instance as an interface.",
@@ -226,8 +241,8 @@ func serverDataSourceSchema() dschema.Schema {
 				Computed:            true,
 			},
 			"endpoint":    dschema.StringAttribute{MarkdownDescription: "The endpoint that the instance will be reachable at, only used by the Peer generator.", Computed: true},
-			"peer_dns":    dschema.StringAttribute{MarkdownDescription: "The DNS Servers to use when peers connect, only used by the Peer generator.", Computed: true},
-			"allowed_ips": dschema.StringAttribute{MarkdownDescription: "The Allowed IPs to use when peers connect, only used by the Peer generator. OPNsense 26.7.3 and later.", Computed: true},
+			"peer_dns":    dschema.ListAttribute{MarkdownDescription: "The DNS Servers to use when peers connect, only used by the Peer generator.", ElementType: types.StringType, Computed: true},
+			"allowed_ips": dschema.SetAttribute{MarkdownDescription: "The Allowed IPs to use when peers connect, only used by the Peer generator. OPNsense 26.7.3 and later.", ElementType: types.StringType, Computed: true},
 		},
 	}
 }
@@ -261,8 +276,8 @@ func convertServerSchemaToStruct(d *serverResourceModel) (*wireguard.Server, err
 		Debug:         tools.BoolToString(d.Debug.ValueBool()),
 		Instance:      "", // Instance must be set, but always to an empty string (plugin requirement)
 		Endpoint:      strPtr(d.Endpoint),
-		PeerDNS:       strPtr(d.PeerDNS),
-		AllowedIPs:    strPtr(d.AllowedIPs),
+		PeerDNS:       joinPtr(d.PeerDNS.IsNull() || d.PeerDNS.IsUnknown(), tools.ListToStringSlice(d.PeerDNS)),
+		AllowedIPs:    joinPtr(d.AllowedIPs.IsNull() || d.AllowedIPs.IsUnknown(), tools.SetToStringSlice(d.AllowedIPs)),
 	}, nil
 }
 
@@ -284,8 +299,8 @@ func convertServerStructToSchema(d *wireguard.Server) (*serverResourceModel, err
 		Instance:      types.StringValue(d.Instance),
 		Device:        types.StringNull(),
 		Endpoint:      types.StringValue(deref(d.Endpoint)),
-		PeerDNS:       types.StringValue(deref(d.PeerDNS)),
-		AllowedIPs:    types.StringValue(deref(d.AllowedIPs)),
+		PeerDNS:       tools.StringSliceToList(splitList(deref(d.PeerDNS))),
+		AllowedIPs:    tools.StringSliceToSet(splitList(deref(d.AllowedIPs))),
 	}
 	if d.Instance != "" {
 		model.Device = types.StringValue("wg" + d.Instance)
@@ -302,6 +317,8 @@ func convertServerStructToSchema(d *wireguard.Server) (*serverResourceModel, err
 
 	return model, nil
 }
+
+const peerGeneratorKeep = " Leave unset to keep the value stored in OPNsense; set `[]` to clear it."
 
 func peerGeneratorAttribute(description string) schema.StringAttribute {
 	return schema.StringAttribute{
@@ -320,6 +337,20 @@ func strPtr(v types.String) *string {
 		return nil
 	}
 	return v.ValueStringPointer()
+}
+
+// joinPtr stores a list as OPNsense's comma-separated text, or nil (keep) when unset.
+func joinPtr(unset bool, v []string) *string {
+	if unset {
+		return nil
+	}
+	s := strings.Join(v, ",")
+	return &s
+}
+
+// splitList reads comma-separated text, tolerating spaces typed in the GUI.
+func splitList(s string) []string {
+	return strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ' ' })
 }
 
 func deref(p *string) string {

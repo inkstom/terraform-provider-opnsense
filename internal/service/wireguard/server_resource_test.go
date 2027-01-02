@@ -30,7 +30,7 @@ func TestAccWireguardServerResource(t *testing.T) {
 					resource.TestCheckResourceAttrSet("opnsense_wireguard_server.test", "id"),
 					resource.TestCheckResourceAttrSet("opnsense_wireguard_server.test", "instance"),
 					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "endpoint", ""),
-					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns", ""),
+					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns.#", "0"),
 				),
 			},
 			{
@@ -45,13 +45,15 @@ func TestAccWireguardServerResource(t *testing.T) {
 					"2JUWD6TiFXO8lfecWgBC5jBOO2saNUWkkUxtRi41dUo=",
 					"Ls+7gpPwsSkNUc7kJbPUbAVHOE079+ACZBzQLIe7s0k=",
 					`endpoint = "vpn.example.com:51820"
-  peer_dns = "192.0.2.53,2001:db8::53"`,
+  peer_dns = ["2001:db8::53", "192.0.2.53"]`,
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "name", "test-server-updated"),
 					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "public_key", "Ls+7gpPwsSkNUc7kJbPUbAVHOE079+ACZBzQLIe7s0k="),
 					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "endpoint", "vpn.example.com:51820"),
-					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns", "192.0.2.53,2001:db8::53"),
+					// Not sorted: the generated peer config lists DNS servers in this order.
+					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns.0", "2001:db8::53"),
+					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns.1", "192.0.2.53"),
 				),
 			},
 			{
@@ -60,11 +62,11 @@ func TestAccWireguardServerResource(t *testing.T) {
 					"2JUWD6TiFXO8lfecWgBC5jBOO2saNUWkkUxtRi41dUo=",
 					"Ls+7gpPwsSkNUc7kJbPUbAVHOE079+ACZBzQLIe7s0k=",
 					`endpoint = ""
-  peer_dns = ""`,
+  peer_dns = []`,
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "endpoint", ""),
-					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns", ""),
+					resource.TestCheckResourceAttr("opnsense_wireguard_server.test", "peer_dns.#", "0"),
 				),
 			},
 		},
@@ -91,13 +93,14 @@ data "opnsense_wireguard_server" "test" {
 		Steps: []resource.TestStep{
 			{
 				Config: config("tfacc-peergen", `endpoint    = "vpn.example.com:51820"
-  peer_dns    = "192.0.2.53"
-  allowed_ips = "0.0.0.0/0,::/0"`),
+  peer_dns    = ["192.0.2.53"]
+  allowed_ips = ["0.0.0.0/0", "::/0"]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(rs, "allowed_ips", "0.0.0.0/0,::/0"),
-					resource.TestCheckResourceAttrPair("data."+rs, "allowed_ips", rs, "allowed_ips"),
+					resource.TestCheckTypeSetElemAttr(rs, "allowed_ips.*", "::/0"),
+					resource.TestCheckTypeSetElemAttr("data."+rs, "allowed_ips.*", "0.0.0.0/0"),
+					resource.TestCheckResourceAttrPair("data."+rs, "allowed_ips.#", rs, "allowed_ips.#"),
 					resource.TestCheckResourceAttrPair("data."+rs, "endpoint", rs, "endpoint"),
-					resource.TestCheckResourceAttrPair("data."+rs, "peer_dns", rs, "peer_dns"),
+					resource.TestCheckResourceAttrPair("data."+rs, "peer_dns.0", rs, "peer_dns.0"),
 				),
 			},
 			{
@@ -110,19 +113,20 @@ data "opnsense_wireguard_server" "test" {
 				Config: config("tfacc-peergen-unset", ""),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectKnownValue(rs, tfjsonpath.New("allowed_ips"), knownvalue.StringExact("0.0.0.0/0,::/0")),
+						plancheck.ExpectKnownValue(rs, tfjsonpath.New("allowed_ips"), knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("0.0.0.0/0"), knownvalue.StringExact("::/0")})),
+						plancheck.ExpectKnownValue(rs, tfjsonpath.New("peer_dns"), knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("192.0.2.53")})),
 						plancheck.ExpectKnownValue(rs, tfjsonpath.New("endpoint"), knownvalue.StringExact("vpn.example.com:51820")),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(rs, "name", "tfacc-peergen-unset"),
-					resource.TestCheckResourceAttr("data."+rs, "allowed_ips", "0.0.0.0/0,::/0"),
-					resource.TestCheckResourceAttr("data."+rs, "peer_dns", "192.0.2.53"),
+					resource.TestCheckResourceAttr("data."+rs, "allowed_ips.#", "2"),
+					resource.TestCheckResourceAttr("data."+rs, "peer_dns.0", "192.0.2.53"),
 				),
 			},
 			{
-				Config: config("tfacc-peergen-unset", `allowed_ips = ""`),
-				Check:  resource.TestCheckResourceAttr("data."+rs, "allowed_ips", ""),
+				Config: config("tfacc-peergen-unset", `allowed_ips = []`),
+				Check:  resource.TestCheckResourceAttr("data."+rs, "allowed_ips.#", "0"),
 			},
 		},
 	})
