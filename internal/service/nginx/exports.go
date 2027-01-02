@@ -20,6 +20,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(limitZoneDefinition),
 		generic.NewResource(cachePathDefinition),
 		generic.NewResource(credentialDefinition),
+		generic.NewResource(userListDefinition),
 	}
 }
 
@@ -35,5 +36,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(limitZoneDefinition),
 		generic.NewDataSource(cachePathDefinition),
 		generic.NewDataSource(credentialDefinition),
+		generic.NewDataSource(userListDefinition),
 	}
 }

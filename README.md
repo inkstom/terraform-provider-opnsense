@@ -285,6 +285,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nginx/Limit Zone`             | ✅        | ✅           |
 | `Nginx/Cache Path`             | ✅        | ✅           |
 | `Nginx/Credential`             | ✅        | ✅           |
+| `Nginx/User List`              | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
