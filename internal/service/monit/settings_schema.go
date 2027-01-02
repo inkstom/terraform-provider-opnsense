@@ -169,20 +169,6 @@ func settingsDataSourceSchema() dschema.Schema {
 	}
 }
 
-func boolOrEmpty(v types.Bool) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.BoolToString(v.ValueBool())
-}
-
-func intOrEmpty(v types.Int64) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.Int64ToString(v.ValueInt64())
-}
-
 func stringOrEmpty(v types.String) string {
 	if v.IsNull() || v.IsUnknown() {
 		return ""
@@ -199,28 +185,28 @@ func setOrNil(v types.Set) []string {
 
 func convertSettingsSchemaToStruct(d *settingsResourceModel) (*monit.Settings, error) {
 	return &monit.Settings{
-		Enabled:                   boolOrEmpty(d.Enabled),
-		Interval:                  intOrEmpty(d.Interval),
-		Startdelay:                intOrEmpty(d.StartDelay),
+		Enabled:                   tools.BoolOrEmpty(d.Enabled),
+		Interval:                  tools.IntOrEmpty(d.Interval),
+		Startdelay:                tools.IntOrEmpty(d.StartDelay),
 		Mailserver:                api.SelectedMapList(setOrNil(d.MailServers)),
-		Port:                      intOrEmpty(d.MailPort),
+		Port:                      tools.IntOrEmpty(d.MailPort),
 		Username:                  stringOrEmpty(d.MailUsername),
 		Password:                  stringOrEmpty(d.MailPassword),
-		Ssl:                       boolOrEmpty(d.MailSsl),
+		Ssl:                       tools.BoolOrEmpty(d.MailSsl),
 		SslVersion:                api.SelectedMap(stringOrEmpty(d.MailSslVersion)),
-		SslVerify:                 boolOrEmpty(d.MailSslVerify),
+		SslVerify:                 tools.BoolOrEmpty(d.MailSslVerify),
 		Logfile:                   stringOrEmpty(d.LogFile),
 		Statefile:                 stringOrEmpty(d.StateFile),
 		EventqueuePath:            stringOrEmpty(d.EventQueuePath),
-		EventqueueSlots:           intOrEmpty(d.EventQueueSlots),
-		HttpdEnabled:              boolOrEmpty(d.HttpdEnabled),
+		EventqueueSlots:           tools.IntOrEmpty(d.EventQueueSlots),
+		HttpdEnabled:              tools.BoolOrEmpty(d.HttpdEnabled),
 		HttpdUsername:             stringOrEmpty(d.HttpdUsername),
 		HttpdPassword:             stringOrEmpty(d.HttpdPassword),
-		HttpdPort:                 intOrEmpty(d.HttpdPort),
+		HttpdPort:                 tools.IntOrEmpty(d.HttpdPort),
 		HttpdAllow:                api.SelectedMapList(setOrNil(d.HttpdAllow)),
 		MmonitUrl:                 stringOrEmpty(d.MmonitUrl),
-		MmonitTimeout:             intOrEmpty(d.MmonitTimeout),
-		MmonitRegisterCredentials: boolOrEmpty(d.MmonitRegisterCredentials),
+		MmonitTimeout:             tools.IntOrEmpty(d.MmonitTimeout),
+		MmonitRegisterCredentials: tools.BoolOrEmpty(d.MmonitRegisterCredentials),
 	}, nil
 }
 

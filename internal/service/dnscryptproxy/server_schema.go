@@ -21,7 +21,7 @@ func serverResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A DNSCrypt-Proxy server stamp (Services > DNSCrypt-Proxy > Configuration > Servers). Requires the `os-dnscrypt-proxy` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the server stamp.", true),
+			"enabled": tools.OptBool("This will enable or disable the server stamp.", true),
 			"name":    schema.StringAttribute{MarkdownDescription: "Set the name of the stamp.", Required: true},
 			"stamp":   schema.StringAttribute{MarkdownDescription: "Set the SDNS stamp without sdns:// prefix.", Required: true},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the server.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

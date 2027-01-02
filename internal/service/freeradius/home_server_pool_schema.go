@@ -30,7 +30,7 @@ func homeServerPoolResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A FreeRADIUS proxy home server pool (Services > FreeRADIUS > Proxy > Home Server Pools). Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":        optBool("This will enable or disable the home server pool.", true),
+			"enabled":        tools.OptBool("This will enable or disable the home server pool.", true),
 			"name":           schema.StringAttribute{MarkdownDescription: "Set the name of Home Server Pool.", Required: true},
 			"type":           optString("Set the type of pool. One of `fail-over`, `load-balance`, `client-balance`, `client-port-balance`, `keyed-balance`.", "fail-over", stringvalidator.OneOf("fail-over", "load-balance", "client-balance", "client-port-balance", "keyed-balance")),
 			"virtual_server": optString("A virtual_server may be specified here. os-freeradius renders an empty value as an invalid line and radiusd then fails to start, so set it while the pool is enabled (e.g. `default`).", ""),

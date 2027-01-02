@@ -28,7 +28,7 @@ func cachePathResourceSchema() schema.Schema {
 			"path":          schema.StringAttribute{MarkdownDescription: "Path.", Required: true},
 			"size":          schema.Int64Attribute{MarkdownDescription: "Size of the cache keys zone in megabytes. nginx rejects the rendered configuration without it.", Required: true, Validators: []validator.Int64{int64validator.AtLeast(10)}},
 			"inactive":      optInt("Inactive Time (Minutes).", int64validator.AtLeast(1)),
-			"use_temp_path": optBool("Use Temp Path.", false),
+			"use_temp_path": tools.OptBool("Use Temp Path.", false),
 			"max_size":      optInt("Maximum Size (GB).", int64validator.AtLeast(1)),
 			"id":            schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the cache path.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
@@ -39,9 +39,9 @@ func convertCachePathSchemaToStruct(d *cachePathResourceModel) (*nginx.CachePath
 	return &nginx.CachePath{
 		Path:        d.Path.ValueString(),
 		Size:        tools.Int64ToString(d.Size.ValueInt64()),
-		Inactive:    intOrEmpty(d.Inactive),
+		Inactive:    tools.IntOrEmpty(d.Inactive),
 		UseTempPath: tools.BoolToString(d.UseTempPath.ValueBool()),
-		MaxSize:     intOrEmpty(d.MaxSize),
+		MaxSize:     tools.IntOrEmpty(d.MaxSize),
 	}, nil
 }
 

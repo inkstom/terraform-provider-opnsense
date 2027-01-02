@@ -52,7 +52,7 @@ func userResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A FreeRADIUS user (Services > FreeRADIUS > Users). OPNsense returns the passwords in plain text. The vendor attributes (`exos_*`, `wispr_*`, `chillispot_*`, `mikrotik_*`, `max_daily_session`) only render while the matching switch in `opnsense_freeradius_settings` is on. Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":                optBool("This will enable or disable the user account.", true),
+			"enabled":                tools.OptBool("This will enable or disable the user account.", true),
 			"username":               schema.StringAttribute{MarkdownDescription: "Set the unique username for the user. Allowed characters are 0-9, a-z, A-Z, and ._-@/:.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z@._\-/:]{1,128}$`), "must be 1 to 128 characters of 0-9a-zA-Z@._-/:")}},
 			"password":               schema.StringAttribute{MarkdownDescription: "Set the password for the user. Allowed characters are 0-9, a-z, A-Z, and ,._-!$%/()+#=:& with up to 128 characters.", Required: true, Sensitive: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-!$%/()+#={}:&]{1,128}$`), "must be 1 to 128 characters of 0-9a-zA-Z._-!$%/()+#={}:&")}},
 			"password_encryption":    optString("Set encryption or hash for stored password. `Cleartext-Password` stores the password in plaintext and works with all RADIUS authentication protocols. `NT-Password` takes an NT hash of the password (pre-hashed) and works with MS-CHAP and MS-CHAPv2 (PEAP), but not with EAP-TTLS/PAP. One of `Cleartext-Password`, `NT-Password`.", "Cleartext-Password", stringvalidator.OneOf("Cleartext-Password", "NT-Password")),
@@ -78,7 +78,7 @@ func userResourceSchema() schema.Schema {
 			"max_daily_session":      optInt("Set the maximum session limit in seconds. This can be used by the Captive Portal. `-1` leaves it empty.", -1),
 			"service_types":          optSet("Set the Service-Type attributes for this user (RFC 2865 numbers).", setvalidator.ValueStringsAre(stringvalidator.OneOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"))),
 			"avpairs":                optSet("UUIDs of the `opnsense_freeradius_avpair` entries to send for this user."),
-			"tunnel_password":        sensitive(optString("Set the Tunnel-Password attribute for the user. Allowed characters are 0-9, a-z, A-Z, and ,._-!$%/()+#=: with up to 128 characters.", "", stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-!$%/()+#={}:]{0,128}$`), "must be up to 128 characters of 0-9a-zA-Z._-!$%/()+#={}:"))),
+			"tunnel_password":        tools.Sensitive(optString("Set the Tunnel-Password attribute for the user. Allowed characters are 0-9, a-z, A-Z, and ,._-!$%/()+#=: with up to 128 characters.", "", stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-!$%/()+#={}:]{0,128}$`), "must be up to 128 characters of 0-9a-zA-Z._-!$%/()+#={}:"))),
 			"id":                     schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the user.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}

@@ -25,7 +25,7 @@ func dhcpLeaseResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A static FreeRADIUS DHCP lease (Services > FreeRADIUS > DHCP Leases). Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable the static DHCP lease.", true),
+			"enabled":     tools.OptBool("This will enable or disable the static DHCP lease.", true),
 			"mac_address": schema.StringAttribute{MarkdownDescription: "Set the MAC address for this static lease.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-fA-F:]{17}$`), "must be a MAC address like 00:11:22:33:44:55")}},
 			"ip_address":  schema.StringAttribute{MarkdownDescription: "Set the IP address for this static lease.", Required: true},
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the DHCP lease.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

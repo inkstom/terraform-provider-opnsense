@@ -117,7 +117,7 @@ func convertDestinationSchemaToStruct(d *destinationResourceModel) (*syslog.Dest
 		Program:     api.SelectedMapList(tools.SetToStringSlice(d.Programs)),
 		Certificate: api.SelectedMap(d.Certificate.ValueString()),
 		Rfc5424:     tools.BoolToString(d.Rfc5424.ValueBool()),
-		Suppress:    boolOrEmpty(d.Suppress),
+		Suppress:    tools.BoolOrEmpty(d.Suppress),
 		Description: d.Description.ValueString(),
 	}, nil
 }
@@ -136,15 +136,6 @@ func convertDestinationStructToSchema(d *syslog.Destination) (*destinationResour
 		Suppress:    emptyOrBool(d.Suppress),
 		Description: types.StringValue(d.Description),
 	}, nil
-}
-
-// boolOrEmpty sends "" (omitted by the client) for an unset optional bool, so
-// OPNsense versions without the field are not sent it.
-func boolOrEmpty(v types.Bool) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.BoolToString(v.ValueBool())
 }
 
 // emptyOrBool maps a field the OPNsense version doesn't have ("") to null.

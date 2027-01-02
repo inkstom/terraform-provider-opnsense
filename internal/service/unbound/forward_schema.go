@@ -178,8 +178,8 @@ func convertForwardSchemaToStruct(d *forwardResourceModel) (*unbound.Forward, er
 		Port:     tools.Int64ToString(d.ServerPort.ValueInt64()),
 		VerifyCN: d.VerifyCN.ValueString(),
 
-		ForwardFirst:       boolOrEmpty(d.ForwardFirst),
-		ForwardTcpUpstream: boolOrEmpty(d.ForwardTCPUpstream),
+		ForwardFirst:       tools.BoolOrEmpty(d.ForwardFirst),
+		ForwardTcpUpstream: tools.BoolOrEmpty(d.ForwardTCPUpstream),
 		Description:        d.Description.ValueStringPointer(),
 	}, nil
 }

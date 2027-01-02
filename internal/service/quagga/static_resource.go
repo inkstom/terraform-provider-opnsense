@@ -28,7 +28,7 @@ func staticResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + staticID + "\"`); " +
 			"destroying it only removes it from state and leaves staticd as it is.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": keepBool("This will activate the staticd service. OPNsense defaults to `false`."),
+			"enabled": tools.KeepBool("This will activate the staticd service. OPNsense defaults to `false`."),
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + staticID + "`.",
 				Computed:            true,

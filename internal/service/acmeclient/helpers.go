@@ -9,8 +9,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapdefault"
@@ -32,11 +30,6 @@ func optString(desc, def string, v ...validator.String) schema.StringAttribute {
 		Default: stringdefault.StaticString(def), Validators: v}
 }
 
-func optBool(desc string, def bool) schema.BoolAttribute {
-	return schema.BoolAttribute{MarkdownDescription: desc + " Defaults to `" + strconv.FormatBool(def) + "`.", Optional: true, Computed: true,
-		Default: booldefault.StaticBool(def)}
-}
-
 func optInt(desc string, def int64) schema.Int64Attribute {
 	return schema.Int64Attribute{MarkdownDescription: desc + " Defaults to `" + strconv.FormatInt(def, 10) + "`.", Optional: true, Computed: true,
 		Default: int64default.StaticInt64(def)}
@@ -45,11 +38,6 @@ func optInt(desc string, def int64) schema.Int64Attribute {
 func optSet(desc string) schema.SetAttribute {
 	return schema.SetAttribute{MarkdownDescription: desc + " Defaults to `[]`.", ElementType: types.StringType, Optional: true, Computed: true,
 		Default: setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{}))}
-}
-
-func sensitive(a schema.StringAttribute) schema.StringAttribute {
-	a.Sensitive = true
-	return a
 }
 
 func computedString(desc string) schema.StringAttribute {
@@ -62,19 +50,9 @@ func computedInt(desc string) schema.Int64Attribute {
 
 // Settings attributes: unset keeps the firewall's current value.
 
-func keepBool(desc string) schema.BoolAttribute {
-	return schema.BoolAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-		PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}}
-}
-
 func keepInt(desc string) schema.Int64Attribute {
 	return schema.Int64Attribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
 		PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}}
-}
-
-func keepString(desc string, v ...validator.String) schema.StringAttribute {
-	return schema.StringAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}, Validators: v}
 }
 
 // parametersAttribute holds the fields specific to one DNS API or automation

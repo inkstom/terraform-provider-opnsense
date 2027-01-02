@@ -29,7 +29,7 @@ func pacRuleResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A PAC rule (Services > Web Proxy > Administration > Proxy Auto Config > Rules): if its matches hold, the client uses the listed proxies. Requires the `os-squid` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("Please select if this rule should be added to the PAC file.", true),
+			"enabled":     tools.OptBool("Please select if this rule should be added to the PAC file.", true),
 			"description": optString("Enter a description for this rule. The description should help you to identify this rule."),
 			"matches":     schema.SetAttribute{MarkdownDescription: "Select some matches you want to use in this rule, by UUID. These matches are joined using `join_type`.", ElementType: types.StringType, Required: true, Validators: []validator.Set{setvalidator.SizeAtLeast(1)}},
 			"join_type":   schema.StringAttribute{MarkdownDescription: "Please select a separator to join the matches. Or means any match can be true, which can be used to configure the same proxy for multiple networks, while And means all matches must be true, which can be used to assign the proxy in a more detailed way. One of `and`, `or`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("and", "or")}},

@@ -29,12 +29,12 @@ func remoteBlacklistResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A remote access control list (Services > Web Proxy > Administration > Forward Proxy > Remote Access Control Lists). Creating it only stores the list; OPNsense downloads it when the lists are fetched (GUI **Download ACLs**, or the update cron job). Requires the `os-squid` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("Enable this blacklist.", true),
+			"enabled":     tools.OptBool("Enable this blacklist.", true),
 			"filename":    schema.StringAttribute{MarkdownDescription: "Enter a filename for storing the blacklist.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[a-zA-Z0-9]{1,245}\.?[a-zA-z0-9]{1,10}$`), "may only contain letters, digits and one dot")}},
 			"url":         schema.StringAttribute{MarkdownDescription: "Enter an url to fetch the blacklist from.", Required: true},
 			"username":    optString("User name for the download, if the server needs one."),
-			"password":    sensitive(optString("Password for the download, if the server needs one. OPNsense stores it in plain text and returns it from the API.")),
-			"verify_ssl":  optBool("Validate the SSL certificate of the download server. Disable it for self-signed certificates.", true),
+			"password":    tools.Sensitive(optString("Password for the download, if the server needs one. OPNsense stores it in plain text and returns it from the API.")),
+			"verify_ssl":  tools.OptBool("Validate the SSL certificate of the download server. Disable it for self-signed certificates.", true),
 			"description": schema.StringAttribute{MarkdownDescription: "Enter a description to explain what this blacklist is intended for.", Required: true},
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the remote blacklist.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},

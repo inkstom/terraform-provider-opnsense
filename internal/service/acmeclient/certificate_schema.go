@@ -38,7 +38,7 @@ func certificateResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "An ACME certificate request (Services > ACME Client > Certificates). Requires the `os-acme-client` plugin. Terraform manages the request only: creating it does not issue a certificate. OPNsense issues and renews it (cron job or the GUI's issue button) and stores the result in the trust store, referenced by `cert_ref_id`. The certificate and key rotate on every renewal, so they are not exposed here and `cert_ref_id`, `last_update` and `status_code` are read-only.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("Enable this certificate. When disabled, no attempts to issue or renew the certificate will be made.", true),
+			"enabled":     tools.OptBool("Enable this certificate. When disabled, no attempts to issue or renew the certificate will be made.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Common Name (CN) and first Alt Name (subjectAltName) for this certificate.", Required: true},
 			"description": optString("Description for this certificate.", ""),
 			"alt_names":   optSet("Additional names that should be part of the certificate, i.e. www.example.com or mail.example.com. The certificate must be re-issued if these change after it was signed."),
@@ -46,7 +46,7 @@ func certificateResourceSchema() schema.Schema {
 			"validation":  schema.StringAttribute{MarkdownDescription: "UUID of the challenge type (`opnsense_acmeclient_validation`) to use for this certificate.", Required: true},
 			"key_length": optString("Specify the domain key length. One of `key_2048`, `key_3072`, `key_4096`, `key_ec256`, `key_ec384`.", "key_4096",
 				stringvalidator.OneOf("key_2048", "key_3072", "key_4096", "key_ec256", "key_ec384")),
-			"ocsp":    optBool("Generate and add OCSP Must Staple extension to the certificate. OCSP is not supported by all CAs.", false),
+			"ocsp":    tools.OptBool("Generate and add OCSP Must Staple extension to the certificate. OCSP is not supported by all CAs.", false),
 			"profile": optString("Optional. Specify the ACME Certificate Profile to use (e.g. \"shortlived\"). See CA documentation for available profiles.", ""),
 			"actions": schema.ListAttribute{
 				MarkdownDescription: "UUIDs of the automations (`opnsense_acmeclient_action`) that should be run after certificate creation and renewal, in order. Basically every application requires a quick restart to reload the updated certificate. Defaults to `[]`.",
@@ -55,7 +55,7 @@ func certificateResourceSchema() schema.Schema {
 				Computed:            true,
 				Default:             listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
 			},
-			"auto_renewal":   optBool("Enable automatic renewal for this certificate to prevent expiration. When disabled, the cron job will ignore this certificate.", true),
+			"auto_renewal":   tools.OptBool("Enable automatic renewal for this certificate to prevent expiration. When disabled, the cron job will ignore this certificate.", true),
 			"renew_interval": optInt("Specifies the days to renew the cert. The max value is 5000 days.", 60),
 			"alias_mode": optString("Configure DNS alias mode to validate the certificate. One of `none`, `automatic`, `domain`, `challenge`.", "none",
 				stringvalidator.OneOf("none", "automatic", "domain", "challenge")),

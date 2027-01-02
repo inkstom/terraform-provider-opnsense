@@ -21,7 +21,7 @@ func domainResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix relay domain and its next hop (Services > Postfix > Domains). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable domain routing for this entry.", true),
+			"enabled":     tools.OptBool("This will enable or disable domain routing for this entry.", true),
 			"domain":      schema.StringAttribute{MarkdownDescription: "Set the unique domain name to relay for.", Required: true},
 			"destination": optString("Set the IP or FQDN to where to send the mails to. Empty means MX will be used. You can also add custom ports via :225 or disable MX lookup via squared brackets."),
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the domain.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

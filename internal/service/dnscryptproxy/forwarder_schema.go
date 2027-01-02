@@ -21,7 +21,7 @@ func forwarderResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A DNSCrypt-Proxy forwarding rule (Services > DNSCrypt-Proxy > Configuration > Forwarders). Requires the `os-dnscrypt-proxy` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":    optBool("This will enable or disable this forward.", true),
+			"enabled":    tools.OptBool("This will enable or disable this forward.", true),
 			"domain":     schema.StringAttribute{MarkdownDescription: "Set the domain, e.g. example.com.", Required: true},
 			"dns_server": schema.StringAttribute{MarkdownDescription: "Set the IP address or hostname to forward the domain to.", Required: true},
 			"id":         schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the forwarder.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

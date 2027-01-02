@@ -24,8 +24,8 @@ func antispamResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "Postfix antispam settings (Services > Postfix > General > Antispam). Rspamd itself comes from the `os-rspamd` plugin. Requires the `os-postfix` plugin. This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"postfix_antispam\"`); destroying it only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"rspamd_enabled":        keepBool("This will allow Postfix to connect to rspamd via milter protocol."),
-			"milter_default_action": keepString("What Postfix will do when Rspamd becomes temporarily unavailable. One of `accept`, `tempfail`.", stringvalidator.OneOf("accept", "tempfail")),
+			"rspamd_enabled":        tools.KeepBool("This will allow Postfix to connect to rspamd via milter protocol."),
+			"milter_default_action": tools.KeepString("What Postfix will do when Rspamd becomes temporarily unavailable. One of `accept`, `tempfail`.", stringvalidator.OneOf("accept", "tempfail")),
 			"id":                    schema.StringAttribute{Computed: true, MarkdownDescription: "Always `postfix_antispam`.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}

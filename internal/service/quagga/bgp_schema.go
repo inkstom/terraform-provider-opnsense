@@ -7,7 +7,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
@@ -35,18 +34,6 @@ type bgpResourceModel struct {
 	Id types.String `tfsdk:"id"`
 }
 
-// keepBool, keepString, keepInt and keepSet build settings singleton
-// attributes: unset keeps the firewall's value.
-func keepBool(desc string) schema.BoolAttribute {
-	return schema.BoolAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-		PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}}
-}
-
-func keepString(desc string) schema.StringAttribute {
-	return schema.StringAttribute{MarkdownDescription: desc + " Unset keeps the current value.", Optional: true, Computed: true,
-		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}
-}
-
 func keepInt(desc string) schema.Int64Attribute {
 	return schema.Int64Attribute{MarkdownDescription: desc + " `-1` leaves it empty. Unset keeps the current value.", Optional: true, Computed: true,
 		PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}}
@@ -68,14 +55,14 @@ func bgpResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + bgpID + "\"`); " +
 			"destroying it only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":              keepBool("Enable the BGP daemon."),
-			"as_number":            keepString("The local AS number, e.g. `\"65000\"`."),
+			"enabled":              tools.KeepBool("Enable the BGP daemon."),
+			"as_number":            tools.KeepString("The local AS number, e.g. `\"65000\"`."),
 			"distance":             keepInt("Administrative distance for BGP routes (1 to 255)."),
-			"router_id":            keepString("The router ID in dotted-decimal notation. Empty uses the highest interface address."),
-			"graceful":             keepBool("Preserve routes during a planned BGP restart (graceful restart)."),
-			"network_import_check": keepBool("Only advertise `networks` that are present in the routing table."),
-			"enforce_first_as":     keepBool("Require the first AS in a received AS_PATH to be the peer's AS."),
-			"log_neighbor_changes": keepBool("Log neighbor state changes."),
+			"router_id":            tools.KeepString("The router ID in dotted-decimal notation. Empty uses the highest interface address."),
+			"graceful":             tools.KeepBool("Preserve routes during a planned BGP restart (graceful restart)."),
+			"network_import_check": tools.KeepBool("Only advertise `networks` that are present in the routing table."),
+			"enforce_first_as":     tools.KeepBool("Require the first AS in a received AS_PATH to be the peer's AS."),
+			"log_neighbor_changes": tools.KeepBool("Log neighbor state changes."),
 			"networks":             keepSet("Networks to originate and advertise, in CIDR notation."),
 			"best_path":            bestPath,
 			"maximum_paths":        keepInt("Maximum number of equal-cost eBGP paths to install (multipath)."),

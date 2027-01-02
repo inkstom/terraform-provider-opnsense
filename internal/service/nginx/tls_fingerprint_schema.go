@@ -25,7 +25,7 @@ func tlsFingerprintResourceSchema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"description": schema.StringAttribute{MarkdownDescription: "Enter a useful description for your entry.", Required: true},
 			"user_agent":  schema.StringAttribute{MarkdownDescription: "User Agent.", Required: true},
-			"trusted":     optBool("If you check this box, this entry will be added to the configuration of trusted fingerprints.", false),
+			"trusted":     tools.OptBool("If you check this box, this entry will be added to the configuration of trusted fingerprints.", false),
 			"curves":      optString("Enter a list of elliptic curves supported by the client in a standard configuration in OpenSSL syntax (curve1:curve2:0x0001).", ""),
 			"ciphers":     schema.StringAttribute{MarkdownDescription: "Enter a list of elliptic curves supported by the client in a standard configuration in OpenSSL syntax (cipher1:cipher2:0x0001).", Required: true},
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the tls fingerprint.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

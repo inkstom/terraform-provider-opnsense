@@ -22,7 +22,7 @@ func ldapGroupResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A VLAN assignment for members of an LDAP group (Services > FreeRADIUS > LDAP Group). Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":  optBool("This will enable or disable the LDAP group.", true),
+			"enabled":  tools.OptBool("This will enable or disable the LDAP group.", true),
 			"group_dn": schema.StringAttribute{MarkdownDescription: "The complete LDAP DN.", Required: true},
 			"vlan":     optInt("VLAN ID for the specific LDAP group. `-1` leaves it empty.", -1, int64validator.Any(int64validator.OneOf(-1), int64validator.Between(1, 4096))),
 			"id":       schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the LDAP group.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

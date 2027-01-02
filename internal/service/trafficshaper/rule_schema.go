@@ -38,7 +38,7 @@ func ruleResourceSchema() schema.Schema {
 		MarkdownDescription: "Traffic shaper rules (Firewall > Shaper > Rules): match traffic and send it to a pipe or queue.",
 
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("Enable this rule.", true),
+			"enabled": tools.OptBool("Enable this rule.", true),
 			"sequence": schema.Int64Attribute{
 				MarkdownDescription: "Order in which the rule will be evaluated (lowest first). The first matching rule wins. Accepted range is 1-1000000. Defaults to `1`.",
 				Optional:            true,
@@ -54,10 +54,10 @@ func ruleResourceSchema() schema.Schema {
 				stringvalidator.OneOf("ip", "ip4", "ip6", "udp", "tcp", "tcp_ack", "tcp_ack_not", "icmp", "ipv6-icmp", "igmp", "esp", "ah", "gre")),
 			"max_packet_length":  optInt("Specifies the maximum size of packets to match in bytes. Accepted range is 2-65535; unset matches any length."),
 			"source":             optSet("Source IP or network, examples `10.0.0.0/24`, `10.0.0.1`. Use `any` to match everything. Defaults to `[\"any\"]`.", "any"),
-			"source_invert":      optBool("Invert source (not).", false),
+			"source_invert":      tools.OptBool("Invert source (not).", false),
 			"source_port":        optString("Source port number or well known name (`imap`, `imaps`, `http`, `https`, ...), for ranges use a dash. Use `any` to match every port.", "any"),
 			"destination":        optSet("Destination IP or network, examples `10.0.0.0/24`, `10.0.0.1`. Use `any` to match everything. Defaults to `[\"any\"]`.", "any"),
-			"destination_invert": optBool("Invert destination (not).", false),
+			"destination_invert": tools.OptBool("Invert destination (not).", false),
 			"destination_port":   optString("Destination port number or well known name (`imap`, `imaps`, `http`, `https`, ...), for ranges use a dash. Use `any` to match every port.", "any"),
 			"dscp": schema.SetAttribute{
 				MarkdownDescription: "Match against one or multiple DSCP values. Accepted values are `be`, `ef`, `af11`, `af12`, `af13`, `af21`, `af22`, `af23`, `af31`, `af32`, `af33`, `af41`, `af42`, `af43`, `cs1`, `cs2`, `cs3`, `cs4`, `cs5`, `cs6` or `cs7`; empty matches any. Defaults to `[]`.",
@@ -85,7 +85,7 @@ func convertRuleSchemaToStruct(d *ruleResourceModel) (*trafficshaper.Rule, error
 		Interface:       api.SelectedMap(d.Interface.ValueString()),
 		Interface2:      api.SelectedMap(d.Interface2.ValueString()),
 		Protocol:        api.SelectedMap(d.Protocol.ValueString()),
-		IpLength:        intOrEmpty(d.MaxPacketLength),
+		IpLength:        tools.IntOrEmpty(d.MaxPacketLength),
 		Source:          api.SelectedMapList(tools.SetToStringSlice(d.Source)),
 		SourceNot:       tools.BoolToString(d.SourceInvert.ValueBool()),
 		SourcePort:      d.SourcePort.ValueString(),

@@ -25,7 +25,7 @@ func tagResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A global Telegraf tag added to every metric (Services > Telegraf > General > Tags). Requires the `os-telegraf` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the key mapping.", true),
+			"enabled": tools.OptBool("This will enable or disable the key mapping.", true),
 			"name":    schema.StringAttribute{MarkdownDescription: "Set the name of this mapping.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-]{1,128}$`), "must be 1 to 128 characters of 0-9a-zA-Z._-")}},
 			"value":   schema.StringAttribute{MarkdownDescription: "Set the value of the defined key.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-]{1,128}$`), "must be 1 to 128 characters of 0-9a-zA-Z._-")}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the tag.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

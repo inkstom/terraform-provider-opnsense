@@ -48,8 +48,8 @@ func gifResourceSchema() schema.Schema {
 			"tunnel_remote_address": reqStr("Remote gif tunnel endpoint."),
 			"tunnel_remote_net":     tunnelRemoteNet(),
 			"description":           optStr(descrHelp, ""),
-			"ecn_friendly":          optBool("ECN friendly behavior (the `link1` flag). Note that the ECN friendly behavior violates RFC2893. This should be used in mutual agreement with the peer.", false),
-			"ingress_filtering":     optBool("Ingress filtering on outer tunnel source (cleared by the `link2` flag). Ingress filtering on outer tunnel source can break tunnel operation in asymmetrically routed networks, in which case this can be disabled by setting this to `false`.", true),
+			"ecn_friendly":          tools.OptBool("ECN friendly behavior (the `link1` flag). Note that the ECN friendly behavior violates RFC2893. This should be used in mutual agreement with the peer.", false),
+			"ingress_filtering":     tools.OptBool("Ingress filtering on outer tunnel source (cleared by the `link2` flag). Ingress filtering on outer tunnel source can break tunnel operation in asymmetrically routed networks, in which case this can be disabled by setting this to `false`.", true),
 			"ipv6_mtu_clamp": schema.BoolAttribute{
 				MarkdownDescription: "Clamp the effective MTU to 1280 bytes when the outer tunnel protocol is IPv6. Setting `false` is the UI's \"Disable IPv6 MTU clamping\" and requires OPNsense 26.7 or later; leave unset on older versions. Defaults to `true`.",
 				Optional:            true,

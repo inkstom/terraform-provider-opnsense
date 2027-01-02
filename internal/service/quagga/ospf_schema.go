@@ -38,13 +38,13 @@ func ospfResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + ospfID + "\"`); " +
 			"destroying it only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":               keepBool("This will activate the OSPF service."),
-			"carp_demote":           keepBool("Register CARP status monitor. When no neighbors are found, consider this node less attractive. Requires syslog enabled with \"Debugging\" logging. Incompatible with \"Enable CARP Failover\"."),
-			"router_id":             keepString("If you have a CARP setup, you may want to configure a router id in case of a conflict."),
+			"enabled":               tools.KeepBool("This will activate the OSPF service."),
+			"carp_demote":           tools.KeepBool("Register CARP status monitor. When no neighbors are found, consider this node less attractive. Requires syslog enabled with \"Debugging\" logging. Incompatible with \"Enable CARP Failover\"."),
+			"router_id":             tools.KeepString("If you have a CARP setup, you may want to configure a router id in case of a conflict."),
 			"cost_reference":        costReference,
-			"log_adjacency_changes": keepBool("If it should be logged when the topology of the area changes."),
-			"originate":             keepBool("Advertise Default Gateway: this will send the information that we have a default gateway."),
-			"originate_always":      keepBool("Always Advertise Default Gateway: always sends default gateway information, regardless of availability."),
+			"log_adjacency_changes": tools.KeepBool("If it should be logged when the topology of the area changes."),
+			"originate":             tools.KeepBool("Advertise Default Gateway: this will send the information that we have a default gateway."),
+			"originate_always":      tools.KeepBool("Always Advertise Default Gateway: always sends default gateway information, regardless of availability."),
 			"originate_metric":      originateMetric,
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + ospfID + "`.",

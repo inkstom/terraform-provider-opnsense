@@ -34,7 +34,7 @@ func syslogTargetResourceSchema() schema.Schema {
 			"facility":    optString("Facility. One of `kern`, `user`, `mail`, `daemon`, `auth`, `intern`, `lpr`, `news`, `uucp`, `clock`, `authpriv`, `ftp`, `ntp`, `audit`, `alert`, `cron`, `local0`, `local1`, `local2`, `local3`, `local4`, `local5`, `local6`, `local7`.", "local7", stringvalidator.OneOf("kern", "user", "mail", "daemon", "auth", "intern", "lpr", "news", "uucp", "clock", "authpriv", "ftp", "ntp", "audit", "alert", "cron", "local0", "local1", "local2", "local3", "local4", "local5", "local6", "local7")),
 			"severity":    optString("Severity. One of `debug`, `info`, `notice`, `warn`, `error`, `crit`, `alert`, `emerg`.", "error", stringvalidator.OneOf("debug", "info", "notice", "warn", "error", "crit", "alert", "emerg")),
 			"tag":         optString("Tag.", ""),
-			"hostname":    optBool("Add the hostname to syslog messages.", true),
+			"hostname":    tools.OptBool("Add the hostname to syslog messages.", true),
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the syslog target.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}
@@ -44,7 +44,7 @@ func convertSyslogTargetSchemaToStruct(d *syslogTargetResourceModel) (*nginx.Sys
 	return &nginx.SyslogTarget{
 		Description: d.Description.ValueString(),
 		Host:        d.Host.ValueString(),
-		Port:        intOrEmpty(d.Port),
+		Port:        tools.IntOrEmpty(d.Port),
 		Facility:    api.SelectedMap(d.Facility.ValueString()),
 		Severity:    api.SelectedMap(d.Severity.ValueString()),
 		Tag:         d.Tag.ValueString(),

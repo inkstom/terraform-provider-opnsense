@@ -31,17 +31,17 @@ func settingsResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + settingsID + "\"`); " +
 			"destroying it only removes it from state. Advertised routes are `opnsense_tailscale_subnet` resources.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":             keepBool("This will activate the Tailscale service. Once enabled, Tailscale contacts the login server set in `opnsense_tailscale_authentication`."),
-			"login_timeout":       keepInt("Maximum time to wait for successful login, in seconds. Set to 0 to wait indefinitely, however this may prevent OPNsense booting completely if the Tailscale control plane is unavailable. The plugin default is `10`.", int64validator.AtLeast(0)),
-			"listen_port":         keepInt("UDP port to listen on for WireGuard and peer-to-peer traffic. The plugin default is `41641`.", int64validator.Between(1, 65535)),
-			"accept_dns":          keepBool("Accept DNS configuration from the control server."),
-			"advertise_exit_node": keepBool("Offer to be an exit node for outbound internet traffic from the Tailscale network."),
-			"use_exit_node": keepString("Route traffic to the specified exit node. Note that this only affects traffic routed into your Tailscale interface, which you will have to configure separately using firewall rules and hybrid outbound NAT rules. " +
+			"enabled":             tools.KeepBool("This will activate the Tailscale service. Once enabled, Tailscale contacts the login server set in `opnsense_tailscale_authentication`."),
+			"login_timeout":       tools.KeepInt("Maximum time to wait for successful login, in seconds. Set to 0 to wait indefinitely, however this may prevent OPNsense booting completely if the Tailscale control plane is unavailable. The plugin default is `10`.", int64validator.AtLeast(0)),
+			"listen_port":         tools.KeepInt("UDP port to listen on for WireGuard and peer-to-peer traffic. The plugin default is `41641`.", int64validator.Between(1, 65535)),
+			"accept_dns":          tools.KeepBool("Accept DNS configuration from the control server."),
+			"advertise_exit_node": tools.KeepBool("Offer to be an exit node for outbound internet traffic from the Tailscale network."),
+			"use_exit_node": tools.KeepString("Route traffic to the specified exit node. Note that this only affects traffic routed into your Tailscale interface, which you will have to configure separately using firewall rules and hybrid outbound NAT rules. " +
 				"The Tailscale IP address of an exit node the tailnet offers (OPNsense only accepts nodes the running Tailscale reports), or `\"\"` for none."),
-			"accept_subnet_routes": keepBool("Accept subnet routes that other nodes advertise."),
-			"ssh_enabled":          keepBool("Allow Tailscale to manage SSH connections in your tailnet."),
-			"snat_subnet_routes":   keepBool("Source NAT traffic to advertised subnet routes. `false` is the plugin's Disable SNAT option: disable source NAT to disable subnet routing (experimental)."),
-			"id":                   singletonID(settingsID),
+			"accept_subnet_routes": tools.KeepBool("Accept subnet routes that other nodes advertise."),
+			"ssh_enabled":          tools.KeepBool("Allow Tailscale to manage SSH connections in your tailnet."),
+			"snat_subnet_routes":   tools.KeepBool("Source NAT traffic to advertised subnet routes. `false` is the plugin's Disable SNAT option: disable source NAT to disable subnet routing (experimental)."),
+			"id":                   tools.SingletonID(settingsID),
 		},
 	}
 }

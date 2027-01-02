@@ -23,7 +23,7 @@ type authenticationResourceModel struct {
 }
 
 func authenticationResourceSchema() schema.Schema {
-	preAuthKey := keepString("Use a non-reusable auth key and disable expiration (optional). If not specified use AuthURL from Status page. " +
+	preAuthKey := tools.KeepString("Use a non-reusable auth key and disable expiration (optional). If not specified use AuthURL from Status page. " +
 		"`\"\"` removes it. OPNsense stores the key in plain text and returns it from the API, so it is kept in state (marked sensitive).")
 	preAuthKey.Sensitive = true
 
@@ -32,9 +32,9 @@ func authenticationResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + authenticationID + "\"`); " +
 			"destroying it only removes it from state. Tailscale uses the key at its next start while `opnsense_tailscale_settings` has it enabled.",
 		Attributes: map[string]schema.Attribute{
-			"login_server": keepString("Base URL of login (control) server. The plugin default is `https://controlplane.tailscale.com`.", stringvalidator.LengthAtLeast(1)),
+			"login_server": tools.KeepString("Base URL of login (control) server. The plugin default is `https://controlplane.tailscale.com`.", stringvalidator.LengthAtLeast(1)),
 			"pre_auth_key": preAuthKey,
-			"id":           singletonID(authenticationID),
+			"id":           tools.SingletonID(authenticationID),
 		},
 	}
 }

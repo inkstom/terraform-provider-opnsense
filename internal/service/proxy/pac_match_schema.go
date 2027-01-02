@@ -39,7 +39,7 @@ func pacMatchResourceSchema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"name":              schema.StringAttribute{MarkdownDescription: "Select a name for this match.", Required: true},
 			"description":       optString("Enter a description for this match."),
-			"negate":            optBool("Negate this match. For example you can match if a host is not inside a network.", false),
+			"negate":            tools.OptBool("Negate this match. For example you can match if a host is not inside a network.", false),
 			"match_type":        schema.StringAttribute{MarkdownDescription: "Select the type of the match. Depending on the match, you will need different arguments. One of `url_matches`, `hostname_matches`, `dns_domain_is`, `destination_in_net`, `my_ip_in_net`, `plain_hostname`, `is_resolvable`, `dns_domain_levels`, `weekday_range`, `date_range`, `time_range`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("url_matches", "hostname_matches", "dns_domain_is", "destination_in_net", "my_ip_in_net", "plain_hostname", "is_resolvable", "dns_domain_levels", "weekday_range", "date_range", "time_range")}},
 			"hostname":          optString("Enter a hostname pattern like `*.opnsense.org` (`hostname_matches`) or a domain (`dns_domain_is`, `is_resolvable`)."),
 			"url":               optString("Enter a URL pattern like forum.opnsense.org/index*."),

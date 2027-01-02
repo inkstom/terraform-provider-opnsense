@@ -202,7 +202,7 @@ func convertHostOverrideSchemaToStruct(d *hostOverrideResourceModel) (*unbound.H
 		MXPriority:  tools.Int64ToStringNegative(d.MXPriority.ValueInt64()),
 		TTL:         tools.Int64ToStringNegative(d.TTL.ValueInt64()),
 		TxtData:     new(d.TXTData.ValueString()),
-		AddPtr:      boolOrEmpty(d.AddPTR),
+		AddPtr:      tools.BoolOrEmpty(d.AddPTR),
 		Description: d.Description.ValueString(),
 	}, nil
 }
