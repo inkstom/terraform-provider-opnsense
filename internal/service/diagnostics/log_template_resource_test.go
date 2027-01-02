@@ -1,11 +1,8 @@
 package diagnostics_test
 
 import (
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"regexp"
 	"testing"
 
@@ -19,23 +16,10 @@ const logTemplateRes = "opnsense_firewall_log_template.test"
 // logTemplateRow returns the template as the live view page lists it
 // (diagnostics/lvtemplate/search_item), or nil when it is gone.
 func logTemplateRow(id string) (map[string]any, error) {
-	req, err := http.NewRequest("GET", os.Getenv("OPNSENSE_URI")+"/api/diagnostics/lvtemplate/search_item", nil)
-	if err != nil {
-		return nil, err
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
 	var out struct {
 		Rows []map[string]any `json:"rows"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := acctest.API(http.MethodGet, "diagnostics/lvtemplate/search_item", nil, &out); err != nil {
 		return nil, err
 	}
 	for _, r := range out.Rows {

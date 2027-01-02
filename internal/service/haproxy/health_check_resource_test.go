@@ -23,7 +23,7 @@ func testAccCheckHAProxyHealthCheckRendered(want ...string) resource.TestCheckFu
 				Result string `json:"result"`
 			}
 			body := map[string]any{"backend": map[string]string{"healthCheck": id}}
-			if err := haproxyRawCall(http.MethodPost, "haproxy/settings/setBackend/"+backend, body, &out); err != nil {
+			if err := acctest.API(http.MethodPost, "haproxy/settings/setBackend/"+backend, body, &out); err != nil {
 				return err
 			}
 			if out.Result != "saved" {

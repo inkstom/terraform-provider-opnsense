@@ -1,11 +1,7 @@
 package zerotier_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -23,40 +19,11 @@ func zerotierPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-zerotier", "/api/zerotier/settings/get")
 }
 
-// zerotierAPI calls the OPNsense API directly, for checks the provider can't make.
-func zerotierAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 // testAccCheckZerotierDisabled proves the set left ZeroTier off: the test never
 // enables it, since a running ZeroTier contacts the ZeroTier root servers.
 func testAccCheckZerotierDisabled(*terraform.State) error {
-	res, err := zerotierAPI(http.MethodGet, "zerotier/settings/status", nil)
+	var res map[string]any
+	err := acctest.API(http.MethodGet, "zerotier/settings/status", nil, &res)
 	if err != nil {
 		return err
 	}
@@ -69,7 +36,7 @@ func testAccCheckZerotierDisabled(*terraform.State) error {
 // testAccDisableZerotier switches ZeroTier off in case a failed step left it
 // on: destroying a singleton only drops it from state. The set also stops it.
 func testAccDisableZerotier(*terraform.State) error {
-	_, err := zerotierAPI(http.MethodPost, "zerotier/settings/set", map[string]any{"zerotier": map[string]string{"enabled": "0"}})
+	err := acctest.API(http.MethodPost, "zerotier/settings/set", map[string]any{"zerotier": map[string]string{"enabled": "0"}}, nil)
 	return err
 }
 

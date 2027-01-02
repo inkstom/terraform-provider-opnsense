@@ -1,11 +1,8 @@
 package monit_test
 
 import (
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"regexp"
 	"testing"
 
@@ -89,23 +86,10 @@ data "opnsense_monit_settings" "test" {
 
 func testAccCheckMonitStatus(want string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		req, err := http.NewRequest(http.MethodGet, os.Getenv("OPNSENSE_URI")+"/api/monit/service/status", nil)
-		if err != nil {
-			return err
-		}
-		req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-		client := &http.Client{Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-		}}
-		resp, err := client.Do(req)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
 		var status struct {
 			Status string `json:"status"`
 		}
-		if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {
+		if err := acctest.API(http.MethodGet, "monit/service/status", nil, &status); err != nil {
 			return err
 		}
 		if status.Status != want {

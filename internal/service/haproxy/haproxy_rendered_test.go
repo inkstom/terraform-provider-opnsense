@@ -3,51 +3,17 @@ package haproxy_test
 import (
 	"archive/zip"
 	"bytes"
-	"crypto/tls"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"strings"
 
+	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
-
-// haproxyRawCall calls the OPNsense API and decodes the JSON reply into out.
-func haproxyRawCall(method, path string, body, out any) error {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s %s: HTTP %d", method, path, resp.StatusCode)
-	}
-	return json.NewDecoder(resp.Body).Decode(out)
-}
 
 // testAccCheckHAProxyRendered renders the HAProxy configuration through the
 // plugin's configtest (template reload, export of Lua scripts, error files
@@ -61,7 +27,7 @@ func testAccCheckHAProxyRendered(check func(conf string, files map[string]string
 		var test struct {
 			Result string `json:"result"`
 		}
-		if err := haproxyRawCall(http.MethodGet, "haproxy/service/configtest", nil, &test); err != nil {
+		if err := acctest.API(http.MethodGet, "haproxy/service/configtest", nil, &test); err != nil {
 			return err
 		}
 		if strings.Contains(test.Result, "[ALERT]") {
@@ -71,7 +37,7 @@ func testAccCheckHAProxyRendered(check func(conf string, files map[string]string
 		var export struct {
 			Content string `json:"content"`
 		}
-		if err := haproxyRawCall(http.MethodGet, "haproxy/export/download/all", nil, &export); err != nil {
+		if err := acctest.API(http.MethodGet, "haproxy/export/download/all", nil, &export); err != nil {
 			return err
 		}
 		raw, err := base64.StdEncoding.DecodeString(export.Content)

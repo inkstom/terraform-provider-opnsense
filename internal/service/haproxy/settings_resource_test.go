@@ -17,7 +17,7 @@ import (
 func haproxySettingsSnapshot(t *testing.T) map[string]any {
 	t.Helper()
 	var res map[string]any
-	if err := haproxyRawCall(http.MethodGet, "haproxy/settings/get", nil, &res); err != nil {
+	if err := acctest.API(http.MethodGet, "haproxy/settings/get", nil, &res); err != nil {
 		t.Fatalf("snapshot: %s", err)
 	}
 	var flatten func(v any) any
@@ -77,10 +77,10 @@ data "opnsense_haproxy_settings" "test" {
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy: func(*terraform.State) error {
 			var res map[string]any
-			if err := haproxyRawCall(http.MethodPost, "haproxy/settings/set", snapshot, &res); err != nil || res["result"] != "saved" {
+			if err := acctest.API(http.MethodPost, "haproxy/settings/set", snapshot, &res); err != nil || res["result"] != "saved" {
 				return fmt.Errorf("restoring HAProxy settings: %v %v", res, err)
 			}
-			return haproxyRawCall(http.MethodPost, "haproxy/service/reconfigure", map[string]any{}, &res)
+			return acctest.API(http.MethodPost, "haproxy/service/reconfigure", map[string]any{}, &res)
 		},
 		Steps: []resource.TestStep{
 			{

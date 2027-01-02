@@ -1,11 +1,7 @@
 package tailscale_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -23,40 +19,11 @@ func tailscalePreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-tailscale", "/api/tailscale/settings/get")
 }
 
-// tailscaleAPI calls the OPNsense API directly, for checks the provider can't make.
-func tailscaleAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 // testAccCheckTailscaleDisabled proves the reconfigure left Tailscale off: the
 // tests never enable it, so it never contacts a control server.
 func testAccCheckTailscaleDisabled(*terraform.State) error {
-	res, err := tailscaleAPI(http.MethodGet, "tailscale/service/status", nil)
+	var res map[string]any
+	err := acctest.API(http.MethodGet, "tailscale/service/status", nil, &res)
 	if err != nil {
 		return err
 	}
@@ -70,10 +37,10 @@ func testAccCheckTailscaleDisabled(*terraform.State) error {
 // on: destroying a singleton only drops it from state.
 func testAccDisableTailscale(*terraform.State) error {
 	body := map[string]any{"settings": map[string]string{"enabled": "0"}}
-	if _, err := tailscaleAPI(http.MethodPost, "tailscale/settings/set", body); err != nil {
+	if err := acctest.API(http.MethodPost, "tailscale/settings/set", body, nil); err != nil {
 		return err
 	}
-	_, err := tailscaleAPI(http.MethodPost, "tailscale/service/reconfigure", map[string]any{})
+	err := acctest.API(http.MethodPost, "tailscale/service/reconfigure", map[string]any{}, nil)
 	return err
 }
 

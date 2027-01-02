@@ -1,57 +1,21 @@
 package quagga_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
+	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
-
-// frrAPI calls the OPNsense API directly and decodes the JSON reply into out.
-func frrAPI(method, path string, body, out any) error {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s %s: HTTP %d", method, path, resp.StatusCode)
-	}
-	return json.NewDecoder(resp.Body).Decode(out)
-}
 
 func frrStatus() (string, error) {
 	var out struct {
 		Status string `json:"status"`
 	}
-	err := frrAPI(http.MethodGet, "quagga/service/status", nil, &out)
+	err := acctest.API(http.MethodGet, "quagga/service/status", nil, &out)
 	return out.Status, err
 }
 
@@ -76,7 +40,7 @@ func testAccCheckFRRRunningConfig(want ...string) resource.TestCheckFunc {
 			var out struct {
 				Response string `json:"response"`
 			}
-			if err := frrAPI(http.MethodGet, "quagga/diagnostics/generalrunningconfig", nil, &out); err != nil {
+			if err := acctest.API(http.MethodGet, "quagga/diagnostics/generalrunningconfig", nil, &out); err != nil {
 				return err
 			}
 			lastErr = nil
@@ -139,10 +103,10 @@ func testAccDisableFRR(sections ...string) resource.TestCheckFunc {
 		for _, s := range append([]string{"general"}, sections...) {
 			var res map[string]any
 			body := map[string]any{frrSections[s]: map[string]string{"enabled": "0"}}
-			if err := frrAPI(http.MethodPost, "quagga/"+s+"/set", body, &res); err != nil {
+			if err := acctest.API(http.MethodPost, "quagga/"+s+"/set", body, &res); err != nil {
 				return err
 			}
-			if err := frrAPI(http.MethodPost, "quagga/service/reconfigure", map[string]any{}, &res); err != nil {
+			if err := acctest.API(http.MethodPost, "quagga/service/reconfigure", map[string]any{}, &res); err != nil {
 				return err
 			}
 		}

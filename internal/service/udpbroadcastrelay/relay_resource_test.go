@@ -1,8 +1,6 @@
 package udpbroadcastrelay_test
 
 import (
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -23,25 +21,6 @@ func relayPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-udpbroadcastrelay", "/api/udpbroadcastrelay/settings/get")
 }
 
-// relayAPIGet calls the OPNsense API directly, for checks the provider can't make.
-func relayAPIGet(path string) (map[string]any, error) {
-	req, err := http.NewRequest(http.MethodGet, os.Getenv("OPNSENSE_URI")+"/api/"+path, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 // testAccCheckRelayProcess checks the relay's process through the plugin's
 // status endpoint, which answers "OK" while the instance runs.
 func testAccCheckRelayProcess(running bool) resource.TestCheckFunc {
@@ -50,7 +29,8 @@ func testAccCheckRelayProcess(running bool) resource.TestCheckFunc {
 		if !ok {
 			return fmt.Errorf("%s not found in state", relayRes)
 		}
-		res, err := relayAPIGet("udpbroadcastrelay/service/status/" + rs.Primary.ID)
+		var res map[string]any
+		err := acctest.API(http.MethodGet, "udpbroadcastrelay/service/status/"+rs.Primary.ID, nil, &res)
 		if err != nil {
 			return err
 		}
@@ -63,7 +43,8 @@ func testAccCheckRelayProcess(running bool) resource.TestCheckFunc {
 
 // testAccCheckRelayDestroy checks that no test relay is left behind.
 func testAccCheckRelayDestroy(*terraform.State) error {
-	res, err := relayAPIGet("udpbroadcastrelay/settings/search_relay")
+	var res map[string]any
+	err := acctest.API(http.MethodGet, "udpbroadcastrelay/settings/search_relay", nil, &res)
 	if err != nil {
 		return err
 	}

@@ -1,11 +1,7 @@
 package proxy_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -25,36 +21,6 @@ func proxyPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-squid", "/api/proxy/settings/get")
 }
 
-// proxyAPI calls the OPNsense API directly, for checks the provider can't make.
-func proxyAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 // testAccCheckSquid waits for the proxy service status and checks whether a
 // socket listens on addr (e.g. "127.0.0.1:13128"), read from the netstat
 // diagnostics endpoint.
@@ -63,12 +29,14 @@ func testAccCheckSquid(status, addr string, listening bool) resource.TestCheckFu
 		var got string
 		var found bool
 		for i := 0; i < 15; i++ {
-			res, err := proxyAPI(http.MethodGet, "proxy/service/status", nil)
+			var res map[string]any
+			err := acctest.API(http.MethodGet, "proxy/service/status", nil, &res)
 			if err != nil {
 				return err
 			}
 			got, _ = res["status"].(string)
-			stats, err := proxyAPI(http.MethodGet, "diagnostics/interface/get_socket_statistics", nil)
+			var stats map[string]any
+			err = acctest.API(http.MethodGet, "diagnostics/interface/get_socket_statistics", nil, &stats)
 			if err != nil {
 				return err
 			}
@@ -105,17 +73,18 @@ func hasListener(stats map[string]any, addr string) bool {
 // singleton from state: it switches the proxy off and back to its defaults
 // listener, so a failed step never leaves Squid running on the shared VM.
 func testAccDisableSquid(*terraform.State) error {
-	res, err := proxyAPI(http.MethodPost, "proxy/settings/set", map[string]any{"proxy": map[string]any{
+	var res map[string]any
+	err := acctest.API(http.MethodPost, "proxy/settings/set", map[string]any{"proxy": map[string]any{
 		"general": map[string]any{"enabled": "0"},
 		"forward": map[string]any{"interfaces": "", "port": "3128"},
-	}})
+	}}, &res)
 	if err != nil {
 		return err
 	}
 	if res["result"] != "saved" {
 		return fmt.Errorf("disable proxy: %v", res)
 	}
-	if res, err = proxyAPI(http.MethodPost, "proxy/service/reconfigure", map[string]any{}); err != nil {
+	if err = acctest.API(http.MethodPost, "proxy/service/reconfigure", map[string]any{}, &res); err != nil {
 		return err
 	}
 	if res["status"] != "ok" {

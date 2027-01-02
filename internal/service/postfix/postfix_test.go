@@ -1,11 +1,7 @@
 package postfix_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -26,39 +22,10 @@ func postfixPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-postfix", "/api/postfix/general/get")
 }
 
-// postfixAPI calls the OPNsense API directly, for checks the provider can't make.
-func postfixAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 func testAccCheckPostfixStatus(want string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		res, err := postfixAPI(http.MethodGet, "postfix/service/status", nil)
+		var res map[string]any
+		err := acctest.API(http.MethodGet, "postfix/service/status", nil, &res)
 		if err != nil {
 			return err
 		}
@@ -75,7 +42,8 @@ func testAccCheckPostfixStatus(want string) resource.TestCheckFunc {
 // state, so this is what puts the shared VM back.
 func snapshotSettings(t *testing.T, section string) resource.TestCheckFunc {
 	t.Helper()
-	res, err := postfixAPI(http.MethodGet, "postfix/"+section+"/get", nil)
+	var res map[string]any
+	err := acctest.API(http.MethodGet, "postfix/"+section+"/get", nil, &res)
 	if err != nil {
 		t.Fatalf("snapshot %s: %v", section, err)
 	}
@@ -88,14 +56,15 @@ func snapshotSettings(t *testing.T, section string) resource.TestCheckFunc {
 		flat[k] = flatten(v)
 	}
 	return func(*terraform.State) error {
-		res, err := postfixAPI(http.MethodPost, "postfix/"+section+"/set", map[string]any{section: flat})
+		var res map[string]any
+		err := acctest.API(http.MethodPost, "postfix/"+section+"/set", map[string]any{section: flat}, &res)
 		if err != nil {
 			return err
 		}
 		if res["result"] != "saved" {
 			return fmt.Errorf("restore %s: %v", section, res)
 		}
-		if _, err := postfixAPI(http.MethodPost, "postfix/service/reconfigure", map[string]any{}); err != nil {
+		if err := acctest.API(http.MethodPost, "postfix/service/reconfigure", map[string]any{}, nil); err != nil {
 			return err
 		}
 		return testAccCheckPostfixStatus("disabled")(nil)

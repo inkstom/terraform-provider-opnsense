@@ -1,15 +1,12 @@
 package interfaces_test
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"regexp"
 	"slices"
 	"sort"
-	"strings"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
@@ -140,26 +137,6 @@ func TestAccInterfacesLagg_minimal(t *testing.T) {
 	})
 }
 
-// laggAPIGet GETs /api/<path> from the test firewall. The client has no call
-// for the blank member form or the laggport map, so the checks read raw JSON.
-func laggAPIGet(path string, out any) error {
-	req, err := http.NewRequest(http.MethodGet, strings.TrimRight(os.Getenv("OPNSENSE_URI"), "/")+"/api/"+path, nil)
-	if err != nil {
-		return err
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	hc := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}} //nolint:gosec // disposable test VM
-	resp, err := hc.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("GET %s: %s", path, resp.Status)
-	}
-	return json.NewDecoder(resp.Body).Decode(out)
-}
-
 // testAccLaggPreCheck skips when the firewall has no spare vtnet1/vtnet2 to
 // aggregate (CI's test VM has them; a single-NIC box does not).
 func testAccLaggPreCheck(t *testing.T) {
@@ -169,7 +146,7 @@ func testAccLaggPreCheck(t *testing.T) {
 			Members map[string]json.RawMessage `json:"members"`
 		} `json:"lagg"`
 	}
-	if err := laggAPIGet("interfaces/lagg_settings/get_item", &form); err != nil {
+	if err := acctest.API(http.MethodGet, "interfaces/lagg_settings/get_item", nil, &form); err != nil {
 		t.Fatalf("reading LAGG member options: %v", err)
 	}
 	for _, nic := range []string{"vtnet1", "vtnet2"} {
@@ -194,7 +171,7 @@ func laggOverview(device string) (*laggInfo, error) {
 	var info struct {
 		Rows []laggInfo `json:"rows"`
 	}
-	if err := laggAPIGet("interfaces/overview/interfaces_info", &info); err != nil {
+	if err := acctest.API(http.MethodGet, "interfaces/overview/interfaces_info", nil, &info); err != nil {
 		return nil, err
 	}
 	for _, r := range info.Rows {

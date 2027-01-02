@@ -17,7 +17,8 @@ import (
 // never returns it, only a masked copy that keeps the first five characters.
 func testAccCheckNetbirdSetupKeyPrefix(key string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		res, err := netbirdAPI(http.MethodGet, "netbird/authentication/get", nil)
+		var res map[string]any
+		err := acctest.API(http.MethodGet, "netbird/authentication/get", nil, &res)
 		if err != nil {
 			return err
 		}

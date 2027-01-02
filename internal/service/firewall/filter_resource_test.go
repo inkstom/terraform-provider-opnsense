@@ -1,11 +1,9 @@
 package firewall_test
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 
@@ -685,23 +683,10 @@ func testAccCheckPfRules(section, match string, want, absent []string) error {
 // testAccLoadedPfRules lists the loaded pf rules of a section ("filter rules"
 // or "nat rules") from diagnostics/firewall/pf_statistics.
 func testAccLoadedPfRules(section string) ([]string, error) {
-	req, err := http.NewRequest(http.MethodGet, os.Getenv("OPNSENSE_URI")+"/api/diagnostics/firewall/pf_statistics/rules", nil)
-	if err != nil {
-		return nil, err
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
 	var stats struct {
 		Rules map[string]map[string]json.RawMessage `json:"rules"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&stats); err != nil {
+	if err := acctest.API(http.MethodGet, "diagnostics/firewall/pf_statistics/rules", nil, &stats); err != nil {
 		return nil, err
 	}
 	var rules []string
