@@ -6,15 +6,17 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// frontendDefinition is opnsense_haproxy_frontend. There is no data source.
+// frontendDefinition is opnsense_haproxy_frontend, resource and data source.
 var frontendDefinition = generic.Definition[haproxy.Frontend, frontendResourceModel]{
 	ServiceName: "haproxy",
 	TypeName:    "frontend",
 
-	ResourceSchema: frontendResourceSchema(),
+	ResourceSchema:   frontendResourceSchema(),
+	DataSourceSchema: tools.DataSourceSchemaFromResource(frontendResourceSchema(), "id"),
 
 	FromModel: convertFrontendSchemaToStruct,
 	ToModel:   convertFrontendStructToSchema,

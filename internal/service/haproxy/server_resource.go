@@ -6,15 +6,17 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// serverDefinition is opnsense_haproxy_server. There is no data source.
+// serverDefinition is opnsense_haproxy_server, resource and data source.
 var serverDefinition = generic.Definition[haproxy.Server, serverResourceModel]{
 	ServiceName: "haproxy",
 	TypeName:    "server",
 
-	ResourceSchema: serverResourceSchema(),
+	ResourceSchema:   serverResourceSchema(),
+	DataSourceSchema: tools.DataSourceSchemaFromResource(serverResourceSchema(), "id"),
 
 	FromModel: convertServerSchemaToStruct,
 	ToModel:   convertServerStructToSchema,

@@ -6,18 +6,20 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/browningluke/terraform-provider-opnsense/internal/validators"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// ruleDefinition is opnsense_haproxy_rule. There is no data source.
+// ruleDefinition is opnsense_haproxy_rule, resource and data source.
 var ruleDefinition = generic.Definition[haproxy.Action, ruleResourceModel]{
 	ServiceName: "haproxy",
 	TypeName:    "rule",
 
-	ResourceSchema: ruleResourceSchema(),
+	ResourceSchema:   ruleResourceSchema(),
+	DataSourceSchema: tools.DataSourceSchemaFromResource(ruleResourceSchema(), "id"),
 
 	FromModel: convertRuleSchemaToStruct,
 	ToModel:   convertRuleStructToSchema,

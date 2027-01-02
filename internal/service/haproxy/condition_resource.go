@@ -6,15 +6,17 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// conditionDefinition is opnsense_haproxy_condition. There is no data source.
+// conditionDefinition is opnsense_haproxy_condition, resource and data source.
 var conditionDefinition = generic.Definition[haproxy.Acl, conditionResourceModel]{
 	ServiceName: "haproxy",
 	TypeName:    "condition",
 
-	ResourceSchema: conditionResourceSchema(),
+	ResourceSchema:   conditionResourceSchema(),
+	DataSourceSchema: tools.DataSourceSchemaFromResource(conditionResourceSchema(), "id"),
 
 	FromModel: convertConditionSchemaToStruct,
 	ToModel:   convertConditionStructToSchema,

@@ -6,15 +6,17 @@ import (
 	"github.com/browningluke/opnsense-go/pkg/haproxy"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
 	"github.com/browningluke/terraform-provider-opnsense/internal/provider/generic"
+	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// backendDefinition is opnsense_haproxy_backend. There is no data source.
+// backendDefinition is opnsense_haproxy_backend, resource and data source.
 var backendDefinition = generic.Definition[haproxy.Backend, backendResourceModel]{
 	ServiceName: "haproxy",
 	TypeName:    "backend",
 
-	ResourceSchema: backendResourceSchema(),
+	ResourceSchema:   backendResourceSchema(),
+	DataSourceSchema: tools.DataSourceSchemaFromResource(backendResourceSchema(), "id"),
 
 	FromModel: convertBackendSchemaToStruct,
 	ToModel:   convertBackendStructToSchema,
