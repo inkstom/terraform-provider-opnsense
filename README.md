@@ -294,6 +294,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nut/Settings`                 | ✅        | ✅           |
 | `Proxy/Settings`               | ✅        | ✅           |
 | `Proxy/Settings/Remote Blacklist` | ✅        | ✅           |
+| `Proxy/Settings/PAC Proxy`     | ✅        | ✅           |
 | `Quagga/General`               | ✅        | ✅           |
 | `Quagga/Bfd`                   | ✅        | ✅           |
 | `Quagga/Bfd/Neighbor`          | ✅        | ✅           |
