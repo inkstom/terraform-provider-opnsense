@@ -19,6 +19,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(tlsFingerprintDefinition),
 		generic.NewResource(limitZoneDefinition),
 		generic.NewResource(cachePathDefinition),
+		generic.NewResource(credentialDefinition),
 	}
 }
 
@@ -33,5 +34,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(tlsFingerprintDefinition),
 		generic.NewDataSource(limitZoneDefinition),
 		generic.NewDataSource(cachePathDefinition),
+		generic.NewDataSource(credentialDefinition),
 	}
 }
