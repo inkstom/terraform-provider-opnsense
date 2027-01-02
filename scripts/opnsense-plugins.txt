@@ -20,6 +20,7 @@ os-node_exporter
 os-ntopng
 os-nut
 os-redis
+os-squid
 os-tailscale
 os-telegraf
 os-udpbroadcastrelay

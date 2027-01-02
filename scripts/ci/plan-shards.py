@@ -24,9 +24,9 @@ SHARDS = {
               "dnscryptproxy", "firewallmap", "haproxy", "hostdiscovery",
               "hwprobe", "ids", "lldpd", "mdnsrepeater", "monit", "netbird",
               "netsnmp", "nginx", "nodeexporter", "ntopng", "nut", "openvpn",
-              "quagga", "radvd", "redis", "syslog", "tailscale", "telegraf",
-              "trafficshaper", "trust", "udpbroadcastrelay", "wireguard",
-              "wol", "zerotier"],
+              "proxy", "quagga", "radvd", "redis", "syslog", "tailscale",
+              "telegraf", "trafficshaper", "trust", "udpbroadcastrelay",
+              "wireguard", "wol", "zerotier"],
 }
 # Non-service packages, tested with "other" on full-suite runs.
 EXTRA_OTHER = ["./internal/provider/...", "./internal/tools/...",
