@@ -166,7 +166,7 @@ func TestAccFreeradiusDataSources_NotFound(t *testing.T) {
 
 func TestAccFreeradiusSingletons_CreateBlocked(t *testing.T) {
 	freeradiusPreCheck(t)
-	for _, typ := range []string{"settings"} {
+	for _, typ := range []string{"settings", "eap"} {
 		t.Run(typ, func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
