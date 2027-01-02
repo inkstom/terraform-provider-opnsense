@@ -25,7 +25,7 @@ func senderCanonicalResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix sender canonical rewriting rule (Services > Postfix > Sender Canonical Rewriting). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the sender canonical rewriting setting.", true),
+			"enabled": tools.OptBool("This will enable or disable the sender canonical rewriting setting.", true),
 			"from":    schema.StringAttribute{MarkdownDescription: "Set a pattern to match like user@example.com or @example.com.", Required: true},
 			"to":      schema.StringAttribute{MarkdownDescription: "Set here how to rewrite the Rewrite From pattern. Postfix takes one address per rule.", Required: true, Validators: []validator.String{oneAddress}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the sender canonical.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

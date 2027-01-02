@@ -46,13 +46,6 @@ func optSetDefault(desc string) schema.SetAttribute {
 	}
 }
 
-func intOrEmpty(v types.Int64) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.Int64ToString(v.ValueInt64())
-}
-
 func bridgeResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "Bridge interfaces (Interfaces > Devices > Bridge). Members and the per-port STP sets take assigned interface identifiers (e.g. `opt1`), " +
@@ -66,8 +59,8 @@ func bridgeResourceSchema() schema.Schema {
 				Validators:          []validator.Set{setvalidator.SizeAtLeast(1)},
 			},
 			"description":     optStr(descrHelp, ""),
-			"link_local":      optBool("By default, link-local addresses for bridges are disabled. You can enable them manually using this option. However, when a bridge interface has IPv6 addresses, IPv6 addresses on a member interface will be automatically removed before the interface is added.", false),
-			"stp_enabled":     optBool("Enable spanning tree options for this bridge.", false),
+			"link_local":      tools.OptBool("By default, link-local addresses for bridges are disabled. You can enable them manually using this option. However, when a bridge interface has IPv6 addresses, IPv6 addresses on a member interface will be automatically removed before the interface is added.", false),
+			"stp_enabled":     tools.OptBool("Enable spanning tree options for this bridge.", false),
 			"stp_protocol":    optStrValidated("Protocol used for spanning tree. One of `rstp` or `stp`.", "rstp", stringvalidator.OneOf("rstp", "stp")),
 			"stp_interfaces":  optSetDefault("Enable Spanning Tree Protocol on interface. The if_bridge(4) driver has support for the IEEE 802.1D Spanning Tree Protocol (STP). STP is used to detect and remove loops in a network topology."),
 			"span_interface":  optStr("Add the interface named by interface as a span port on the bridge. Span ports transmit a copy of every frame received by the bridge. This is most useful for snooping a bridged network passively on another host connected to one of the span ports of the bridge.", ""),
@@ -103,11 +96,11 @@ func convertBridgeSchemaToStruct(d *bridgeResourceModel) (*interfaces.Bridge, er
 		AutoPtpPorts:   api.SelectedMapList(tools.SetToStringSlice(d.AutoPtpPorts)),
 		StaticPorts:    api.SelectedMapList(tools.SetToStringSlice(d.StaticPorts)),
 		PrivatePorts:   api.SelectedMapList(tools.SetToStringSlice(d.PrivatePorts)),
-		MaxAge:         intOrEmpty(d.MaxAge),
-		ForwardDelay:   intOrEmpty(d.ForwardDelay),
-		HoldCount:      intOrEmpty(d.HoldCount),
-		MaxAddresses:   intOrEmpty(d.MaxAddresses),
-		AddressTimeout: intOrEmpty(d.AddressTimeout),
+		MaxAge:         tools.IntOrEmpty(d.MaxAge),
+		ForwardDelay:   tools.IntOrEmpty(d.ForwardDelay),
+		HoldCount:      tools.IntOrEmpty(d.HoldCount),
+		MaxAddresses:   tools.IntOrEmpty(d.MaxAddresses),
+		AddressTimeout: tools.IntOrEmpty(d.AddressTimeout),
 	}, nil
 }
 

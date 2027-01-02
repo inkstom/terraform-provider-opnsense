@@ -30,7 +30,7 @@ func accountResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "An ACME CA account (Services > ACME Client > Accounts). Requires the `os-acme-client` plugin. OPNsense registers the account with the CA the first time a certificate that uses it is issued, then stores the account key in `key`. The CA settings must not be changed after registration.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("Enable this account.", true),
+			"enabled":     tools.OptBool("Enable this account.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Name to identify this account.", Required: true},
 			"description": optString("Description for this account.", ""),
 			"email":       optString("Optional e-mail address for this account.", ""),
@@ -38,7 +38,7 @@ func accountResourceSchema() schema.Schema {
 				stringvalidator.OneOf("letsencrypt", "letsencrypt_test", "buypass", "buypass_test", "google", "google_test", "sslcom", "zerossl", "custom")),
 			"custom_ca": optString("The HTTPS URL of the custom ACME CA that should be used for this account and all associated certificates, when `ca` is `custom`. If using your own CA, make sure the Root CA is added to OPNsense's trust store.", ""),
 			"eab_kid":   optString("Key Identifier. An optional value provided by the CA when using ACME External Account Binding (EAB).", ""),
-			"eab_hmac":  sensitive(optString("HMAC Key. An optional value provided by the CA when using ACME External Account Binding (EAB).", "")),
+			"eab_hmac":  tools.Sensitive(optString("HMAC Key. An optional value provided by the CA when using ACME External Account Binding (EAB).", "")),
 			"key": schema.StringAttribute{
 				MarkdownDescription: "The account's private key in PEM format. OPNsense generates it when it registers the account; set it only to move an existing registration. Unset keeps the current key.",
 				Optional:            true,

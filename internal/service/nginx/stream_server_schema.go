@@ -40,9 +40,9 @@ func streamServerResourceSchema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"listen_addresses":      optSet("Enter a list of IP addresses and ports which can be used in nginx listen directives. To listen on a port on all IPs, use for example \"22,[::]:22\"."),
 			"syslog_targets":        optSet("SYSLOG targets. IDs of `opnsense_nginx_syslog_target` resources."),
-			"udp":                   optBool("Listen for UDP instead of TCP.", false),
+			"udp":                   tools.OptBool("Listen for UDP instead of TCP.", false),
 			"trusted_proxies":       optSet("Enter a list of IP addresses or CIDR networks which are allowed to override the source IP address using the specified header."),
-			"proxy_protocol":        optBool("If you enable the proxy protocol, a downstream proxy can send the client IP and port before the real traffic is set.", false),
+			"proxy_protocol":        tools.OptBool("If you enable the proxy protocol, a downstream proxy can send the client IP and port before the real traffic is set.", false),
 			"certificate":           optString("TLS Certificate. The `ref_id` of an `opnsense_trust_cert`.", ""),
 			"client_ca_certificate": optString("CA Certificate. The `ref_id` of an `opnsense_trust_ca`.", ""),
 			"verify_client":         optString("On: the certificate is requested and validated. Use this option to protect a service with TLS authentication. Off: The certificate is not requested. Choose this option for a normal website. Optional: The certificate is requested and validated if existing. Choose this option for websites, with TLS login support or mixed TLS protected API and web content. Optional, don't verify: Do accept the certificate and let the application choose what to do. Choose this option, for the same reasons as optional but in this case, the request is passed to the backend without rejecting untrusted certificates. One of `off`, `on`, `optional`, `optional_no_ca`.", "off", stringvalidator.OneOf("off", "on", "optional", "optional_no_ca")),
@@ -76,9 +76,9 @@ func convertStreamServerSchemaToStruct(d *streamServerResourceModel) (*nginx.Str
 		Upstream:            api.SelectedMap(d.Upstream.ValueString()),
 		SniUpstreamMap:      api.SelectedMap(d.SNIHostnameMap.ValueString()),
 		IpAcl:               api.SelectedMap(d.IPACL.ValueString()),
-		ProxyResponses:      intOrEmpty(d.ProxyResponses),
-		ProxyConnectTimeout: intOrEmpty(d.ProxyConnectTimeout),
-		ProxyTimeout:        intOrEmpty(d.ProxyTimeout),
+		ProxyResponses:      tools.IntOrEmpty(d.ProxyResponses),
+		ProxyConnectTimeout: tools.IntOrEmpty(d.ProxyConnectTimeout),
+		ProxyTimeout:        tools.IntOrEmpty(d.ProxyTimeout),
 	}, nil
 }
 

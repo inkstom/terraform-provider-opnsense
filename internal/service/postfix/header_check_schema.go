@@ -24,7 +24,7 @@ func headerCheckResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix header check (Services > Postfix > Header Checks). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":    optBool("This will enable or disable the header_check rule.", true),
+			"enabled":    tools.OptBool("This will enable or disable the header_check rule.", true),
 			"expression": schema.StringAttribute{MarkdownDescription: "Set a regexp (POSIX regular expression) and an action to process, like `/^\\s*User-Agent/ IGNORE`. Note: the regexp is not validated by OPNsense. Please test it carefully.", Required: true},
 			"filter":     schema.StringAttribute{MarkdownDescription: "Set when the header_check should be processed (see the [Postfix manual about header_checks(5)](http://www.postfix.org/header_checks.5.html)). One of `WHILE_DELIVERING`, `WHILE_RECEIVING`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("WHILE_DELIVERING", "WHILE_RECEIVING")}},
 			"id":         schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the header check.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

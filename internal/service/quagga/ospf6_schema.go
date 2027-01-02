@@ -34,11 +34,11 @@ func ospf6ResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + ospf6ID + "\"`); " +
 			"destroying it only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":          keepBool("This will activate the OSPF service."),
-			"carp_demote":      keepBool("Register CARP status monitor. When no neighbors are found, consider this node less attractive. Requires syslog enabled with \"Debugging\" logging. Incompatible with \"Enable CARP Failover\"."),
-			"router_id":        keepString("Router ID as an IPv4 Address to uniquely identify the router. Empty lets FRR pick one."),
-			"originate":        keepBool("This will send the information that we have a default gateway (Advertise Default Gateway)."),
-			"originate_always": keepBool("Always sends default gateway information, regardless of availability."),
+			"enabled":          tools.KeepBool("This will activate the OSPF service."),
+			"carp_demote":      tools.KeepBool("Register CARP status monitor. When no neighbors are found, consider this node less attractive. Requires syslog enabled with \"Debugging\" logging. Incompatible with \"Enable CARP Failover\"."),
+			"router_id":        tools.KeepString("Router ID as an IPv4 Address to uniquely identify the router. Empty lets FRR pick one."),
+			"originate":        tools.KeepBool("This will send the information that we have a default gateway (Advertise Default Gateway)."),
+			"originate_always": tools.KeepBool("Always sends default gateway information, regardless of availability."),
 			"originate_metric": originateMetric,
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + ospf6ID + "`.",

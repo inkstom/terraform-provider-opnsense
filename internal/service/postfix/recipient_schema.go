@@ -24,7 +24,7 @@ func recipientResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix recipient access rule (Services > Postfix > Recipients). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the recipient rule in this entry.", true),
+			"enabled": tools.OptBool("This will enable or disable the recipient rule in this entry.", true),
 			"address": schema.StringAttribute{MarkdownDescription: "Set the recipient address to match.", Required: true},
 			"action":  schema.StringAttribute{MarkdownDescription: "Set the action for this address. One of `OK`, `REJECT`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("OK", "REJECT")}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the recipient.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

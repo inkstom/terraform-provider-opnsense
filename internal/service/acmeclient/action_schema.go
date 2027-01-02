@@ -33,7 +33,7 @@ func actionResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "An ACME client automation (Services > ACME Client > Automations), run after a certificate is issued or renewed. Requires the `os-acme-client` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("Enable this automation.", true),
+			"enabled":     tools.OptBool("Enable this automation.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Name to identify this automation.", Required: true},
 			"description": optString("Description for this automation.", ""),
 			"type": schema.StringAttribute{

@@ -23,11 +23,11 @@ func realmResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A FreeRADIUS proxy realm (Services > FreeRADIUS > Proxy > Realms). Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable the proxy config.", true),
+			"enabled":     tools.OptBool("This will enable or disable the proxy config.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Set the name of Realm.", Required: true},
 			"auth_pool":   optString("Name of the home server pool for authentication.", ""),
 			"acct_pool":   optString("Name of the home server pool for accounting, if used.", ""),
-			"strip_realm": optBool("Strip the realm name off an incoming User-Name that matches the realm, and use the stripped user name for matches.", true),
+			"strip_realm": tools.OptBool("Strip the realm name off an incoming User-Name that matches the realm, and use the stripped user name for matches.", true),
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the realm.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}

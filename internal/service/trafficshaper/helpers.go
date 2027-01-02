@@ -1,12 +1,9 @@
 package trafficshaper
 
 import (
-	"strconv"
-
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
@@ -23,15 +20,6 @@ func optString(desc, def string, v ...validator.String) schema.StringAttribute {
 		Computed:            true,
 		Default:             stringdefault.StaticString(def),
 		Validators:          v,
-	}
-}
-
-func optBool(desc string, def bool) schema.BoolAttribute {
-	return schema.BoolAttribute{
-		MarkdownDescription: desc + " Defaults to `" + strconv.FormatBool(def) + "`.",
-		Optional:            true,
-		Computed:            true,
-		Default:             booldefault.StaticBool(def),
 	}
 }
 
@@ -64,11 +52,4 @@ func computedString(desc string) schema.StringAttribute {
 		Computed:            true,
 		PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 	}
-}
-
-func intOrEmpty(v types.Int64) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.Int64ToString(v.ValueInt64())
 }

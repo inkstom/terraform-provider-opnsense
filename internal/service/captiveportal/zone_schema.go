@@ -8,7 +8,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -55,19 +54,6 @@ func optString(desc, def string, v ...validator.String) schema.StringAttribute {
 	}
 }
 
-func optBool(desc string, def bool) schema.BoolAttribute {
-	d := "false"
-	if def {
-		d = "true"
-	}
-	return schema.BoolAttribute{
-		MarkdownDescription: desc + " Defaults to `" + d + "`.",
-		Optional:            true,
-		Computed:            true,
-		Default:             booldefault.StaticBool(def),
-	}
-}
-
 func optSet(desc string) schema.SetAttribute {
 	return schema.SetAttribute{
 		MarkdownDescription: desc + " Defaults to `[]`.",
@@ -94,7 +80,7 @@ func zoneResourceSchema() schema.Schema {
 		MarkdownDescription: "Captive portal zones (Services > Captive Portal > Administration). Reference a login page template with `template`.",
 
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("Enable this zone.", true),
+			"enabled": tools.OptBool("Enable this zone.", true),
 			"zone_id": schema.StringAttribute{
 				MarkdownDescription: "Internal number used for this zone. Assigned by OPNsense, from `0` to `19`.",
 				Computed:            true,
@@ -109,7 +95,7 @@ func zoneResourceSchema() schema.Schema {
 			"disable_rules":          keepBool("If this option is set, no automatic firewall rules for portal redirection and traffic blocking will be generated. This option allows you to override the default portal behavior for advanced use cases, such as redirections for DNS. See the documentation to see which rules you should implement in this scenario. Requires OPNsense 26.1 or later."),
 			"auth_servers":           optSet("Select authentication methods to use, leave empty for no authentication needed. Use authentication server names, e.g. `Local Database` or an LDAP/RADIUS server."),
 			"roaming":                keepBool("Allow connecting IPv6 clients to use multiple IPs bound to the same MAC over the course of its session. This option is needed for maximum IPv6 compatibility. Requires OPNsense 26.7 or later; OPNsense defaults to `true`."),
-			"always_send_accounting": optBool("This will make the captive portal always send accounting requests, rather than just when there is a need for accounting (e.g. when there is a daily session limit).", false),
+			"always_send_accounting": tools.OptBool("This will make the captive portal always send accounting requests, rather than just when there is a need for accounting (e.g. when there is a daily session limit).", false),
 			"enforce_group":          optString("Restrict access to users in the selected (local) group.\n\n**NOTE:** please be aware that users (or vouchers) which aren't administered locally will be denied when using this option. Set the group by GID.", ""),
 			"idle_timeout": schema.Int64Attribute{
 				MarkdownDescription: "Clients will be disconnected after this amount of inactivity, in minutes. They may log in again immediately, though. Enter `0` to disable idle timeout. Must be between `0` and `10080` (a week). Defaults to `0`.",
@@ -123,7 +109,7 @@ func zoneResourceSchema() schema.Schema {
 				Computed:            true,
 				Default:             int64default.StaticInt64(0),
 			},
-			"concurrent_logins": optBool("If this option is set, users can login on multiple machines at once. If disabled subsequent logins will cause machines previously logged in with the same username to be disconnected.", true),
+			"concurrent_logins": tools.OptBool("If this option is set, users can login on multiple machines at once. If disabled subsequent logins will cause machines previously logged in with the same username to be disconnected.", true),
 			"certificate":       optString("If provided, all traffic will be transmitted over an HTTPS connection to protect against eavesdroppers. Set the certificate reference (`refid`); empty serves HTTP.", ""),
 			"server_name":       optString("Hostname (of this machine) to redirect login page to, leave blank to use this interface IP address, otherwise make sure the client can access DNS to resolve this location. When using a SSL certificate, make sure both this name and the cert name are equal.", ""),
 			"cors_policy": schema.StringAttribute{
@@ -142,7 +128,7 @@ func zoneResourceSchema() schema.Schema {
 			},
 			"allowed_addresses":      optSet("Avoid authentication for addresses and subnets in this list."),
 			"allowed_mac_addresses":  optSet("Avoid authentication for physical addresses in this list."),
-			"extended_pre_auth_data": optBool("Offer extended data to the login template before authentication (mac addresses for upstream use).", false),
+			"extended_pre_auth_data": tools.OptBool("Offer extended data to the login template before authentication (mac addresses for upstream use).", false),
 			"template":               optString("Use custom template package for user login. Set the template UUID (`opnsense_captiveportal_template.id`); empty uses the default page.", ""),
 			"description":            schema.StringAttribute{MarkdownDescription: "Description to identify this zone. Required by OPNsense.", Required: true},
 			"id": schema.StringAttribute{
@@ -156,13 +142,6 @@ func zoneResourceSchema() schema.Schema {
 
 func zoneDataSourceSchema() dschema.Schema {
 	return tools.DataSourceSchemaFromResource(zoneResourceSchema(), "id")
-}
-
-func boolOrEmpty(v types.Bool) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.BoolToString(v.ValueBool())
 }
 
 func stringOrEmpty(v types.String) string {
@@ -180,9 +159,9 @@ func convertZoneSchemaToStruct(d *zoneResourceModel) (*captiveportal.Zone, error
 	return &captiveportal.Zone{
 		Enabled:                  tools.BoolToString(d.Enabled.ValueBool()),
 		Interfaces:               api.SelectedMapList(tools.SetToStringSlice(d.Interfaces)),
-		DisableRules:             boolOrEmpty(d.DisableRules),
+		DisableRules:             tools.BoolOrEmpty(d.DisableRules),
 		AuthServers:              api.SelectedMapList(tools.SetToStringSlice(d.AuthServers)),
-		Roaming:                  boolOrEmpty(d.Roaming),
+		Roaming:                  tools.BoolOrEmpty(d.Roaming),
 		AlwaysSendAccountingReqs: tools.BoolToString(d.AlwaysSendAccounting.ValueBool()),
 		AuthEnforceGroup:         api.SelectedMap(d.EnforceGroup.ValueString()),
 		IdleTimeout:              tools.Int64ToString(d.IdleTimeout.ValueInt64()),

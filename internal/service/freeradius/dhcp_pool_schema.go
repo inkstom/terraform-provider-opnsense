@@ -23,7 +23,7 @@ func dhcpPoolResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A FreeRADIUS DHCP pool (Services > FreeRADIUS > DHCP). Used only while `dhcp_enabled` is set in `opnsense_freeradius_settings`. Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable the DHCP pool.", true),
+			"enabled":     tools.OptBool("This will enable or disable the DHCP pool.", true),
 			"dns_servers": schema.SetAttribute{MarkdownDescription: "Set a list of DNS servers for this pool.", ElementType: types.StringType, Required: true},
 			"netmask":     schema.StringAttribute{MarkdownDescription: "Set the subnet mask for this pool.", Required: true},
 			"gateway":     schema.StringAttribute{MarkdownDescription: "Set the gateway IP for this pool. It will be the gateway for the clients and also used as the identifier.", Required: true},

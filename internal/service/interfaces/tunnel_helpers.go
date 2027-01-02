@@ -2,7 +2,6 @@ package interfaces
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -27,19 +26,6 @@ func optStrValidated(desc, def string, v ...validator.String) schema.StringAttri
 	a := optStr(desc, def)
 	a.Validators = v
 	return a
-}
-
-func optBool(desc string, def bool) schema.BoolAttribute {
-	d := "false"
-	if def {
-		d = "true"
-	}
-	return schema.BoolAttribute{
-		MarkdownDescription: desc + " Defaults to `" + d + "`.",
-		Optional:            true,
-		Computed:            true,
-		Default:             booldefault.StaticBool(def),
-	}
 }
 
 func reqStr(desc string) schema.StringAttribute {

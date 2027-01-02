@@ -1361,7 +1361,7 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*unbound.Settings,
 		result.General.CacheFlush = tools.BoolToString(d.General.EnableReloadCacheFlush.ValueBool())
 		result.General.LocalZoneType = api.SelectedMap(d.General.LocalZoneType.ValueString())
 		result.General.EnableWPAD = tools.BoolToString(d.General.EnableWPAD.ValueBool())
-		result.General.Stats = boolOrEmpty(d.General.EnableStatistics)
+		result.General.Stats = tools.BoolOrEmpty(d.General.EnableStatistics)
 
 		// ListenInterfaces
 		if !d.General.ListenInterfaces.IsNull() && !d.General.ListenInterfaces.IsUnknown() {
@@ -1391,7 +1391,7 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*unbound.Settings,
 		result.Advanced.HideVersion = tools.BoolToString(d.Advanced.HideVersion.ValueBool())
 		result.Advanced.PrefetchKey = tools.BoolToString(d.Advanced.EnablePrefetchKey.ValueBool())
 		result.Advanced.DNSSECStripped = tools.BoolToString(d.Advanced.DNSSECStripped.ValueBool())
-		result.Advanced.BelowNxDomain = boolOrEmpty(d.Advanced.BelowNxDomain)
+		result.Advanced.BelowNxDomain = tools.BoolOrEmpty(d.Advanced.BelowNxDomain)
 		result.Advanced.AggressiveNSEC = tools.BoolToString(d.Advanced.AggressiveNSEC.ValueBool())
 		result.Advanced.QnameMinStrict = tools.BoolToString(d.Advanced.QnameMinStrict.ValueBool())
 		result.Advanced.OutgoingNumTCP = tools.Int64ToStringNegative(d.Advanced.OutgoingNumTCP.ValueInt64())
@@ -1628,13 +1628,4 @@ func convertSettingsStructToSchema(dRaw *unbound.SettingsMonad) (*settingsResour
 	}
 
 	return model, nil
-}
-
-// boolOrEmpty maps an unset bool to "", which the client omits, so OPNsense
-// keeps its value.
-func boolOrEmpty(v types.Bool) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.BoolToString(v.ValueBool())
 }

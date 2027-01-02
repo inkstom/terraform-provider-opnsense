@@ -24,7 +24,7 @@ func addressRewriteResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix address rewriting rule, rendered as a virtual alias map (Services > Postfix > Address Rewriting). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the address rewriting setting.", true),
+			"enabled": tools.OptBool("This will enable or disable the address rewriting setting.", true),
 			"from":    schema.StringAttribute{MarkdownDescription: "Set a pattern to match like user@example.com or @example.com.", Required: true},
 			"to":      schema.SetAttribute{MarkdownDescription: "Set here how to rewrite the Rewrite From pattern.", ElementType: types.StringType, Required: true, Validators: []validator.Set{setvalidator.SizeAtLeast(1)}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the address rewrite.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

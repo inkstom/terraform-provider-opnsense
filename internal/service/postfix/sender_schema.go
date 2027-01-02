@@ -24,7 +24,7 @@ func senderResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix sender access rule (Services > Postfix > Senders). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the sender address to match for.", true),
+			"enabled": tools.OptBool("This will enable or disable the sender address to match for.", true),
 			"address": schema.StringAttribute{MarkdownDescription: "Set the sender address to match.", Required: true},
 			"action":  schema.StringAttribute{MarkdownDescription: "Set the action for this address. One of `OK`, `REJECT`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("OK", "REJECT")}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the sender.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

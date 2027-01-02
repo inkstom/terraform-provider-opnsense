@@ -50,7 +50,7 @@ func ripResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + ripID + "\"`); " +
 			"destroying it only removes it from state and leaves RIP as it is.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":            keepBool("This will activate the RIP service. OPNsense defaults to `false`."),
+			"enabled":            tools.KeepBool("This will activate the RIP service. OPNsense defaults to `false`."),
 			"version":            version,
 			"networks":           keepSet("Enter your networks in CIDR notation like `127.0.0.0/8`."),
 			"passive_interfaces": keepSet("Select the interfaces, where no RIP packets should be sent to, (e.g., `wan`)."),

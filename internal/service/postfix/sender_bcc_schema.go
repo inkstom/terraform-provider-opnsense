@@ -25,7 +25,7 @@ func senderBccResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A Postfix sender BCC rule (Services > Postfix > Sender BCC). Requires the `os-postfix` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": optBool("This will enable or disable the BCC sender setting.", true),
+			"enabled": tools.OptBool("This will enable or disable the BCC sender setting.", true),
 			"address": schema.StringAttribute{MarkdownDescription: "Set a pattern to match like user@example.com.", Required: true},
 			"bcc":     schema.StringAttribute{MarkdownDescription: "Set here the recipient address to send the mail as BCC. Postfix takes one address per rule.", Required: true, Validators: []validator.String{oneAddress}},
 			"id":      schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the sender bcc.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

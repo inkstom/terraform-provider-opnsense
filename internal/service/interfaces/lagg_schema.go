@@ -46,7 +46,7 @@ func laggResourceSchema() schema.Schema {
 			"primary_member": optStr("This interface will be added first in the lagg making it the primary one. Used with the `failover` protocol; must be one of `members`.", ""),
 			"protocol": optStrValidated("The protocol to use, please refer to the documentation for a detailed explanation of the various types available. One of `none`, `lacp`, `failover`, `fec`, `loadbalance` or `roundrobin`.",
 				"lacp", stringvalidator.OneOf("none", "lacp", "failover", "fec", "loadbalance", "roundrobin")),
-			"lacp_fast_timeout": optBool("Enable lacp fast-timeout on the interface.", false),
+			"lacp_fast_timeout": tools.OptBool("Enable lacp fast-timeout on the interface.", false),
 			"use_flowid":        sysDefaultBool("Use the RSS hash from the network card if available, otherwise a hash is locally calculated. The default depends on the system tunable in net.link.lagg.default_use_flowid."),
 			"hash_layers": func() schema.SetAttribute {
 				a := optSetDefault("Set the packet layers to hash for aggregation protocols which load balance. Any of `l2`, `l3` or `l4`.")
@@ -65,13 +65,6 @@ func laggResourceSchema() schema.Schema {
 	}
 }
 
-func boolOrEmpty(v types.Bool) string {
-	if v.IsNull() || v.IsUnknown() {
-		return ""
-	}
-	return tools.BoolToString(v.ValueBool())
-}
-
 func boolOrNull(s string) types.Bool {
 	if s == "" {
 		return types.BoolNull()
@@ -85,10 +78,10 @@ func convertLaggSchemaToStruct(d *laggResourceModel) (*interfaces.Lagg, error) {
 		PrimaryMember:   api.SelectedMap(d.PrimaryMember.ValueString()),
 		Protocol:        api.SelectedMap(d.Protocol.ValueString()),
 		LACPFastTimeout: tools.BoolToString(d.LacpFastTimeout.ValueBool()),
-		UseFlowID:       api.SelectedMap(boolOrEmpty(d.UseFlowId)),
+		UseFlowID:       api.SelectedMap(tools.BoolOrEmpty(d.UseFlowId)),
 		HashLayers:      api.SelectedMapList(tools.SetToStringSlice(d.HashLayers)),
-		LACPStrict:      api.SelectedMap(boolOrEmpty(d.LacpStrict)),
-		MTU:             intOrEmpty(d.MTU),
+		LACPStrict:      api.SelectedMap(tools.BoolOrEmpty(d.LacpStrict)),
+		MTU:             tools.IntOrEmpty(d.MTU),
 		Description:     d.Description.ValueString(),
 	}, nil
 }

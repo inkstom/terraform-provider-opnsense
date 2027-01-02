@@ -28,9 +28,9 @@ type generalResourceModel struct {
 }
 
 func generalResourceSchema() schema.Schema {
-	profile := keepString("Control FRR's default profile: `traditional` reflects defaults adhering mostly to IETF standards or common practices in wide-area internet routing. `datacenter` reflects a single administrative domain with intradomain links using aggressive timers. OPNsense defaults to `traditional`.")
+	profile := tools.KeepString("Control FRR's default profile: `traditional` reflects defaults adhering mostly to IETF standards or common practices in wide-area internet routing. `datacenter` reflects a single administrative domain with intradomain links using aggressive timers. OPNsense defaults to `traditional`.")
 	profile.Validators = []validator.String{stringvalidator.OneOf("traditional", "datacenter")}
-	logLevel := keepString("This is the detail level of the log. A higher level means more data is logged. One of `critical`, `emergencies`, `errors`, `alerts`, `warnings`, `notifications`, `informational`, `debugging`. OPNsense defaults to `notifications`.")
+	logLevel := tools.KeepString("This is the detail level of the log. A higher level means more data is logged. One of `critical`, `emergencies`, `errors`, `alerts`, `warnings`, `notifications`, `informational`, `debugging`. OPNsense defaults to `notifications`.")
 	logLevel.Validators = []validator.String{stringvalidator.OneOf(
 		"critical", "emergencies", "errors", "alerts", "warnings", "notifications", "informational", "debugging",
 	)}
@@ -40,14 +40,14 @@ func generalResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + generalID + "\"`); " +
 			"destroying it only removes it from state and leaves the routing service as it is.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":        keepBool("This will activate the routing service. Without enabling it globally, none of the individual services will run. OPNsense defaults to `false`."),
+			"enabled":        tools.KeepBool("This will activate the routing service. Without enabling it globally, none of the individual services will run. OPNsense defaults to `false`."),
 			"profile":        profile,
-			"carp_failover":  keepBool("This will activate the routing service only on the master device. The backup device will stop the service completely. OPNsense defaults to `false`."),
-			"snmp_agentx":    keepBool("This will activate support for Net-SNMP AgentX. OPNsense defaults to `false`."),
-			"logging":        keepBool("Sends logs to the OPNsense integrated syslog-ng service. OPNsense defaults to `true`."),
+			"carp_failover":  tools.KeepBool("This will activate the routing service only on the master device. The backup device will stop the service completely. OPNsense defaults to `false`."),
+			"snmp_agentx":    tools.KeepBool("This will activate support for Net-SNMP AgentX. OPNsense defaults to `false`."),
+			"logging":        tools.KeepBool("Sends logs to the OPNsense integrated syslog-ng service. OPNsense defaults to `true`."),
 			"log_level":      logLevel,
-			"firewall_rules": keepBool("Enable automatically created firewall rules, when additional policies are needed, disable this and define your own custom policies in the Firewall section. OPNsense defaults to `true`."),
-			"manual_config":  keepBool("Disable configuration file generation and manage the file (`/usr/local/etc/frr/frr.conf`) manually. OPNsense 26.7 (os-frr 2.x) and later; older versions ignore it and read it back as `false`. OPNsense defaults to `false`."),
+			"firewall_rules": tools.KeepBool("Enable automatically created firewall rules, when additional policies are needed, disable this and define your own custom policies in the Firewall section. OPNsense defaults to `true`."),
+			"manual_config":  tools.KeepBool("Disable configuration file generation and manage the file (`/usr/local/etc/frr/frr.conf`) manually. OPNsense 26.7 (os-frr 2.x) and later; older versions ignore it and read it back as `false`. OPNsense defaults to `false`."),
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + generalID + "`.",
 				Computed:            true,

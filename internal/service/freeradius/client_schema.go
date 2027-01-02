@@ -23,11 +23,11 @@ func clientResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A RADIUS client (NAS) allowed to query the server (Services > FreeRADIUS > Clients). OPNsense returns the secret in plain text. Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":                       optBool("This will enable or disable the client config.", true),
+			"enabled":                       tools.OptBool("This will enable or disable the client config.", true),
 			"name":                          schema.StringAttribute{MarkdownDescription: "Set the \"shortname\" for the client.", Required: true},
 			"secret":                        schema.StringAttribute{MarkdownDescription: "Set the shared secret for the client. Must match on both sides.", Required: true, Sensitive: true},
 			"ip_address":                    optString("Set the IP address of the remote client or the complete network like 10.10.10.0/24.", ""),
-			"require_message_authenticator": optBool("RFC 5080 suggests that all clients should include it in an Access-Request. If the server requires it (option checked) and the client does not, then the packet will be silently discarded.", false),
+			"require_message_authenticator": tools.OptBool("RFC 5080 suggests that all clients should include it in an Access-Request. If the server requires it (option checked) and the client does not, then the packet will be silently discarded.", false),
 			"id":                            schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the client.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}

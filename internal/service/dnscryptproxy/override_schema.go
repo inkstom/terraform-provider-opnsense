@@ -21,7 +21,7 @@ func overrideResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A DNSCrypt-Proxy cloaking rule (Services > DNSCrypt-Proxy > Configuration > Overrides). Requires the `os-dnscrypt-proxy` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable this override.", true),
+			"enabled":     tools.OptBool("This will enable or disable this override.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Set the name to override, e.g. www.google.*.", Required: true},
 			"destination": schema.StringAttribute{MarkdownDescription: "Set target name to what to resolve.", Required: true},
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the override.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

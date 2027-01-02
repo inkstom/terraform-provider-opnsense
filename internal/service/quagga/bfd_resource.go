@@ -33,7 +33,7 @@ func bfdResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + bfdID + "\"`); " +
 			"destroying it only removes it from state and leaves BFD as it is.",
 		Attributes: map[string]schema.Attribute{
-			"enabled": keepBool("This will activate the BFD service. OPNsense defaults to `false`."),
+			"enabled": tools.KeepBool("This will activate the BFD service. OPNsense defaults to `false`."),
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + bfdID + "`.",
 				Computed:            true,

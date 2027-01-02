@@ -26,7 +26,7 @@ func avpairResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A RADIUS attribute-value pair that `opnsense_freeradius_user` can send (Services > FreeRADIUS > Users > AVPairs). Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":  optBool("This will enable or disable the AVPair.", true),
+			"enabled":  tools.OptBool("This will enable or disable the AVPair.", true),
 			"name":     schema.StringAttribute{MarkdownDescription: "Set the name for this AVPair.", Required: true},
 			"operator": schema.StringAttribute{MarkdownDescription: "Usual operators here are `=` or `+=`.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[-+~=]{1,2}$`), "must be 1 or 2 of the characters -+~=")}},
 			"value":    schema.StringAttribute{MarkdownDescription: "Set the value for this AVPair.", Required: true},

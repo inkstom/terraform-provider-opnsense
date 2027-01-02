@@ -49,9 +49,9 @@ func convertUpstreamServerSchemaToStruct(d *upstreamServerResourceModel) (*nginx
 		Server:      d.Server.ValueString(),
 		Port:        tools.Int64ToString(d.Port.ValueInt64()),
 		Priority:    tools.Int64ToString(d.Priority.ValueInt64()),
-		MaxConns:    intOrEmpty(d.MaxConns),
-		MaxFails:    intOrEmpty(d.MaxFails),
-		FailTimeout: intOrEmpty(d.FailTimeout),
+		MaxConns:    tools.IntOrEmpty(d.MaxConns),
+		MaxFails:    tools.IntOrEmpty(d.MaxFails),
+		FailTimeout: tools.IntOrEmpty(d.FailTimeout),
 		NoUse:       api.SelectedMap(d.Mode.ValueString()),
 	}, nil
 }

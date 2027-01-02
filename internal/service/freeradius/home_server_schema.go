@@ -45,7 +45,7 @@ func homeServerResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A FreeRADIUS proxy home server (Services > FreeRADIUS > Proxy > Home Servers). OPNsense returns the secret in plain text. Put every home server in an `opnsense_freeradius_home_server_pool`: once one exists, os-freeradius drops its built-in `localhost` home server, which its default pool still names, and radiusd fails to start. Requires the `os-freeradius` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":               optBool("This will enable or disable the homeserver setting.", true),
+			"enabled":               tools.OptBool("This will enable or disable the homeserver setting.", true),
 			"name":                  schema.StringAttribute{MarkdownDescription: "Set the name of Home Server.", Required: true},
 			"type":                  schema.StringAttribute{MarkdownDescription: "Set type of auth. `authacct` is auth+acct. One of `auth`, `acct`, `authacct`, `coa`.", Required: true, Validators: []validator.String{stringvalidator.OneOf("auth", "acct", "authacct", "coa")}},
 			"address_type":          optString("Set type of address. One of `ipv4`, `ipv6`, `virtual_server`.", "ipv4", stringvalidator.OneOf("ipv4", "ipv6", "virtual_server")),
@@ -54,10 +54,10 @@ func homeServerResourceSchema() schema.Schema {
 			"virtual_server":        optString("Set the virtual server address.", ""),
 			"port":                  optInt("Set the port.", 1812, int64validator.Between(1, 65535)),
 			"protocol":              optString("Set the protocol. One of `udp`, `tcp`.", "udp", stringvalidator.OneOf("udp", "tcp")),
-			"secret":                sensitive(optString("Set the secret.", "")),
+			"secret":                tools.Sensitive(optString("Set the secret.", "")),
 			"source_address":        optString("Source IP address. os-freeradius renders an empty value as an invalid `src_ipaddr` line and radiusd then fails to start, so set it while the home server is enabled (`0.0.0.0` lets the system choose).", ""),
 			"response_window":       optInt("Response Window from 5 to 60.", 20, int64validator.Between(5, 60)),
-			"no_response_fail":      optBool("No Response Fail.", false),
+			"no_response_fail":      tools.OptBool("No Response Fail.", false),
 			"zombie_period":         optInt("Zombie Period from 20 to 120.", 40, int64validator.Between(20, 120)),
 			"revive_interval":       optInt("Revive interval from 60 to 3600.", 120, int64validator.Between(60, 3600)),
 			"status_check":          optString("Status Check. One of `none`, `status-server`, `request`.", "status-server", stringvalidator.OneOf("none", "status-server", "request")),

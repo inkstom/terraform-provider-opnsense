@@ -33,7 +33,7 @@ func authenticationResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + authenticationID + "\"`); " +
 			"destroying it only removes it from state. It only stores the values: connecting (the GUI's Connect button, `authentication/up`) is an action the provider does not run.",
 		Attributes: map[string]schema.Attribute{
-			"management_url": keepString("Base URL of the management service. The plugin default is `https://api.netbird.io`.", stringvalidator.LengthAtLeast(1)),
+			"management_url": tools.KeepString("Base URL of the management service. The plugin default is `https://api.netbird.io`.", stringvalidator.LengthAtLeast(1)),
 			"setup_key_wo": schema.StringAttribute{
 				MarkdownDescription: "Set the authentication setup key (XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX), as a write-only value that Terraform never stores in the plan or state. " +
 					"OPNsense never returns it, and keeps the stored key when none is sent, so removing this attribute does not clear it (the API has no way to). " +
@@ -48,7 +48,7 @@ func authenticationResourceSchema() schema.Schema {
 				Optional:            true,
 				Validators:          []validator.Int64{int64validator.AlsoRequires(path.MatchRoot("setup_key_wo"))},
 			},
-			"id": singletonID(authenticationID),
+			"id": tools.SingletonID(authenticationID),
 		},
 	}
 }

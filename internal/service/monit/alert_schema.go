@@ -49,7 +49,7 @@ func convertAlertSchemaToStruct(d *alertResourceModel) (*monit.Alert, error) {
 		Noton:       tools.BoolToString(d.NotOn.ValueBool()),
 		Events:      api.SelectedMapList(tools.SetToStringSlice(d.Events)),
 		Format:      d.Format.ValueString(),
-		Reminder:    intOrEmpty(d.Reminder),
+		Reminder:    tools.IntOrEmpty(d.Reminder),
 		Description: d.Description.ValueString(),
 	}, nil
 }

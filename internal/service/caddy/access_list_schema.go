@@ -29,7 +29,7 @@ func accessListResourceSchema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"name":                  schema.StringAttribute{MarkdownDescription: "Enter a name for this access list.", Required: true},
 			"client_ips":            schema.SetAttribute{MarkdownDescription: "Enter the client IP addresses or networks for this access list. Accepts multiple IPv4/IPv6 addresses or networks.", ElementType: types.StringType, Required: true},
-			"invert":                optBool("If checked, the access list logic will be inverted (i.e., the listed IPs will be blocked instead of allowed).", false),
+			"invert":                tools.OptBool("If checked, the access list logic will be inverted (i.e., the listed IPs will be blocked instead of allowed).", false),
 			"http_response_code":    optInt("Set a custom HTTP response code that should be returned to the requesting client when the access list does not match. If empty, the connection is aborted with no response."),
 			"http_response_message": optString("Set a custom HTTP response message in addition to the HTTP response code. If empty, the default HTTP response message for the chosen HTTP response code will be used.", ""),
 			"request_matcher":       optString("Set the request matcher that will be applied to this access list. One of `client_ip`, `remote_ip`.", "client_ip", stringvalidator.OneOf("client_ip", "remote_ip")),
@@ -44,7 +44,7 @@ func convertAccessListSchemaToStruct(d *accessListResourceModel) (*caddy.AccessL
 		Name:                d.Name.ValueString(),
 		ClientIps:           api.SelectedMapList(tools.SetToStringSlice(d.ClientIPs)),
 		Invert:              tools.BoolToString(d.Invert.ValueBool()),
-		HttpResponseCode:    intOrEmpty(d.HTTPResponseCode),
+		HttpResponseCode:    tools.IntOrEmpty(d.HTTPResponseCode),
 		HttpResponseMessage: d.HTTPResponseMessage.ValueString(),
 		RequestMatcher:      api.SelectedMap(d.RequestMatcher.ValueString()),
 		Description:         d.Description.ValueString(),

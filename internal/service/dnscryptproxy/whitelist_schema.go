@@ -21,7 +21,7 @@ func whitelistResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "A DNSCrypt-Proxy whitelist entry (Services > DNSCrypt-Proxy > Configuration > Whitelists). Requires the `os-dnscrypt-proxy` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":     optBool("This will enable or disable the whitelist entry.", true),
+			"enabled":     tools.OptBool("This will enable or disable the whitelist entry.", true),
 			"name":        schema.StringAttribute{MarkdownDescription: "Set the domain, IP or expression to whitelist, e.g. ads.* or *.example.com.", Required: true},
 			"description": optString("Optional comment field."),
 			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the whitelist.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},

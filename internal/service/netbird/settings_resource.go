@@ -46,28 +46,28 @@ func settingsResourceSchema() schema.Schema {
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + settingsID + "\"`); " +
 			"destroying it only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":        keepBool("Enable NetBird. Once enabled, NetBird contacts the management service set in `opnsense_netbird_authentication`."),
-			"wireguard_port": keepInt("Wireguard interface listening port. The plugin default is `51820`.", int64validator.Between(1, 65535)),
-			"ip_mapping": keepString("Forces external IPs maps between local addresses and interfaces: a single IP (12.34.56.78), IP/IP (12.34.56.78/10.0.0.1) or IP/device (12.34.56.80/em1). " +
+			"enabled":        tools.KeepBool("Enable NetBird. Once enabled, NetBird contacts the management service set in `opnsense_netbird_authentication`."),
+			"wireguard_port": tools.KeepInt("Wireguard interface listening port. The plugin default is `51820`.", int64validator.Between(1, 65535)),
+			"ip_mapping": tools.KeepString("Forces external IPs maps between local addresses and interfaces: a single IP (12.34.56.78), IP/IP (12.34.56.78/10.0.0.1) or IP/device (12.34.56.80/em1). " +
 				"Leave empty for automatic mapping. The plugin's help mentions a comma-separated list, but its model accepts only one entry."),
-			"firewall_enabled": keepBool("Allow the client to filter traffic with its built-in firewall. If disabled, you must assign the NetBird interface and manage firewall rules via OPNsense firewall management. " +
+			"firewall_enabled": tools.KeepBool("Allow the client to filter traffic with its built-in firewall. If disabled, you must assign the NetBird interface and manage firewall rules via OPNsense firewall management. " +
 				"Additionally, NetBird routing and DNS may not function as intended."),
-			"firewall_block_inbound":       keepBool("Block all inbound connections to the local machine from the WireGuard interface and any routed networks."),
-			"ssh_enabled":                  keepBool("Allows incoming SSH connections."),
-			"ssh_root_login":               keepBool("Allow root user login."),
-			"ssh_sftp":                     keepBool("Enable SFTP subsystem for file transfers."),
-			"ssh_local_port_forwarding":    keepBool("Allow clients to forward local ports through the server."),
-			"ssh_remote_port_forwarding":   keepBool("Allow clients to request remote port forwarding."),
-			"ssh_auth":                     keepBool("Enable JWT authentication for SSH connections. When disabled, allows any peer with network access."),
-			"dns_enabled":                  keepBool("Allows the client to resolve and configure DNS on the host."),
-			"routing_access_lan":           keepBool("Allow access to local networks (LAN) when using this peer as a routing peer or exit-node."),
-			"routing_accept_client_routes": keepBool("Accept and process client routes received from the management."),
-			"routing_accept_server_routes": keepBool("Enable this peer to act as a router for server routes received from the management."),
-			"rosenpass_enabled":            keepBool("Enable the Rosenpass to provide post-quantum secure connections (Experimental)."),
-			"rosenpass_permissive":         keepBool("Enable Rosenpass permissive mode."),
-			"log_level": keepString("Set the syslog logging level. Setting a certain log level will cause all messages of the specified and more severe log levels to be logged. One of `fatal`, `error`, `warn`, `info`, `debug`, `trace`.",
+			"firewall_block_inbound":       tools.KeepBool("Block all inbound connections to the local machine from the WireGuard interface and any routed networks."),
+			"ssh_enabled":                  tools.KeepBool("Allows incoming SSH connections."),
+			"ssh_root_login":               tools.KeepBool("Allow root user login."),
+			"ssh_sftp":                     tools.KeepBool("Enable SFTP subsystem for file transfers."),
+			"ssh_local_port_forwarding":    tools.KeepBool("Allow clients to forward local ports through the server."),
+			"ssh_remote_port_forwarding":   tools.KeepBool("Allow clients to request remote port forwarding."),
+			"ssh_auth":                     tools.KeepBool("Enable JWT authentication for SSH connections. When disabled, allows any peer with network access."),
+			"dns_enabled":                  tools.KeepBool("Allows the client to resolve and configure DNS on the host."),
+			"routing_access_lan":           tools.KeepBool("Allow access to local networks (LAN) when using this peer as a routing peer or exit-node."),
+			"routing_accept_client_routes": tools.KeepBool("Accept and process client routes received from the management."),
+			"routing_accept_server_routes": tools.KeepBool("Enable this peer to act as a router for server routes received from the management."),
+			"rosenpass_enabled":            tools.KeepBool("Enable the Rosenpass to provide post-quantum secure connections (Experimental)."),
+			"rosenpass_permissive":         tools.KeepBool("Enable Rosenpass permissive mode."),
+			"log_level": tools.KeepString("Set the syslog logging level. Setting a certain log level will cause all messages of the specified and more severe log levels to be logged. One of `fatal`, `error`, `warn`, `info`, `debug`, `trace`.",
 				stringvalidator.OneOf("fatal", "error", "warn", "info", "debug", "trace")),
-			"id": singletonID(settingsID),
+			"id": tools.SingletonID(settingsID),
 		},
 	}
 }

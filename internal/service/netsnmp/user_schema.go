@@ -27,11 +27,11 @@ func userResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "An SNMPv3 user (Services > Net-SNMP > SNMPv3 Users). OPNsense stores the password and encryption key in plain text and returns them from the API. Requires the `os-net-snmp` plugin.",
 		Attributes: map[string]schema.Attribute{
-			"enabled":        optBool("This will enable or disable the user account.", true),
+			"enabled":        tools.OptBool("This will enable or disable the user account.", true),
 			"username":       schema.StringAttribute{MarkdownDescription: "Set the unique username for the user.", Required: true, Validators: []validator.String{stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-zA-Z._\-]{1,64}$`), "must be 1 to 64 characters of 0-9a-zA-Z._-")}},
 			"password":       schema.StringAttribute{MarkdownDescription: "Set the password for the user. Minimum is 8 characters.", Required: true, Sensitive: true, Validators: []validator.String{stringvalidator.LengthBetween(8, 64)}},
 			"encryption_key": schema.StringAttribute{MarkdownDescription: "Set the encryption key to secure the connection between client and this host. Minimum is 8 characters.", Required: true, Sensitive: true, Validators: []validator.String{stringvalidator.LengthBetween(8, 64)}},
-			"write_access":   optBool("This will enable write access in addition to read-only.", false),
+			"write_access":   tools.OptBool("This will enable write access in addition to read-only.", false),
 			"id":             schema.StringAttribute{Computed: true, MarkdownDescription: "UUID of the user.", PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 		},
 	}
