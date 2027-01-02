@@ -14,6 +14,7 @@ func TestAccFreeradiusEapResource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             testAccDisableFreeradius,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_eap" "test" {}`,

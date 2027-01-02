@@ -31,7 +31,7 @@ Postfix general settings (Services > Postfix > General). OPNsense stores the SMT
 - `hostname` (String) The 'System Hostname' parameter specifies the internet hostname of this mail system. The default is to use the fully-qualified domain name from gethostname(). It is used as a default value for many other configuration parameters. Unset keeps the current value.
 - `id` (String) Always `postfix_settings`.
 - `ip_version` (String) Choose which IP versions are allowed, defaults to all. One of `all`, `ipv4`, `ipv6`. Unset keeps the current value.
-- `listen_addresses` (String) The 'Listen IPs' parameter specifies a comma-separated list of IP addresses to listen to. Default is to listen on all interfaces (`all`). Unset keeps the current value.
+- `listen_addresses` (Set of String) The 'Listen IPs' parameter specifies the IP addresses to listen to. Default is to listen on all interfaces (`["all"]`). Unset keeps the current value.
 - `listen_port` (Number) Port to listen on. Unset keeps the current value.
 - `masquerade_domains` (Set of String) Masquerade internal domains to the outside. When you set example.com, the domain host.internal.example.com will be rewritten to example.com when mail leaves the system. Unset keeps the current value.
 - `message_size_limit` (Number) Set the max size for messages to accept, default is 51200000 Bytes which is 50MB. Values must be entered in Bytes. Unset keeps the current value.
