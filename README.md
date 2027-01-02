@@ -281,6 +281,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nginx/Location`               | ✅        | ✅           |
 | `Nginx/HTTP Server`            | ✅        | ✅           |
 | `Nginx/Syslog Target`          | ✅        | ✅           |
+| `Nginx/TLS Fingerprint`        | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |

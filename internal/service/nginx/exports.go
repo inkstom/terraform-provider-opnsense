@@ -16,6 +16,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(locationDefinition),
 		generic.NewResource(httpServerDefinition),
 		generic.NewResource(syslogTargetDefinition),
+		generic.NewResource(tlsFingerprintDefinition),
 	}
 }
 
@@ -27,5 +28,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(locationDefinition),
 		generic.NewDataSource(httpServerDefinition),
 		generic.NewDataSource(syslogTargetDefinition),
+		generic.NewDataSource(tlsFingerprintDefinition),
 	}
 }
