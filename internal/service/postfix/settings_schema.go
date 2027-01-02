@@ -1,10 +1,13 @@
 package postfix
 
 import (
+	"strings"
+
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/postfix"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -19,7 +22,7 @@ type settingsResourceModel struct {
 	Hostname                     types.String `tfsdk:"hostname"`
 	Domain                       types.String `tfsdk:"domain"`
 	Origin                       types.String `tfsdk:"origin"`
-	ListenAddresses              types.String `tfsdk:"listen_addresses"`
+	ListenAddresses              types.Set    `tfsdk:"listen_addresses"`
 	ListenPort                   types.Int64  `tfsdk:"listen_port"`
 	IpVersion                    types.String `tfsdk:"ip_version"`
 	BindAddress                  types.String `tfsdk:"bind_address"`
@@ -68,7 +71,7 @@ func settingsResourceSchema() schema.Schema {
 			"hostname":                        keepString("The 'System Hostname' parameter specifies the internet hostname of this mail system. The default is to use the fully-qualified domain name from gethostname(). It is used as a default value for many other configuration parameters."),
 			"domain":                          keepString("The 'System Domain' parameter specifies the local internet domain name. The default is to use 'System Hostname' minus the first component. It is used as a default value for many other configuration parameters."),
 			"origin":                          keepString("The 'System Origin' parameter specifies the domain that locally-posted mail appears to come from. The default is to append 'System Hostname', which is fine for small sites."),
-			"listen_addresses":                keepString("The 'Listen IPs' parameter specifies a comma-separated list of IP addresses to listen to. Default is to listen on all interfaces (`all`)."),
+			"listen_addresses":                keepSet("The 'Listen IPs' parameter specifies the IP addresses to listen to. Default is to listen on all interfaces (`[\"all\"]`).", setvalidator.SizeAtLeast(1)),
 			"listen_port":                     keepInt("Port to listen on.", int64validator.Between(1, 65535)),
 			"ip_version":                      keepString("Choose which IP versions are allowed, defaults to all. One of `all`, `ipv4`, `ipv6`.", stringvalidator.OneOf("all", "ipv4", "ipv6")),
 			"bind_address":                    keepString("Specify the IPv4 address the server should bind to for outgoing connections. In most cases empty is fine."),
@@ -116,7 +119,7 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*postfix.General, 
 		MyHostname:                   d.Hostname.ValueString(),
 		MyDomain:                     d.Domain.ValueString(),
 		MyOrigin:                     d.Origin.ValueString(),
-		InetInterfaces:               d.ListenAddresses.ValueString(),
+		InetInterfaces:               tools.SetToString(d.ListenAddresses, ","),
 		InetPort:                     tools.Int64ToStringNegative(d.ListenPort.ValueInt64()),
 		IPVersion:                    api.SelectedMap(d.IpVersion.ValueString()),
 		BindAddress:                  d.BindAddress.ValueString(),
@@ -158,11 +161,12 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*postfix.General, 
 
 func convertSettingsStructToSchema(d *postfix.General) (*settingsResourceModel, error) {
 	return &settingsResourceModel{
-		Enabled:                      types.BoolValue(tools.StringToBool(d.Enabled)),
-		Hostname:                     types.StringValue(d.MyHostname),
-		Domain:                       types.StringValue(d.MyDomain),
-		Origin:                       types.StringValue(d.MyOrigin),
-		ListenAddresses:              types.StringValue(d.InetInterfaces),
+		Enabled:  types.BoolValue(tools.StringToBool(d.Enabled)),
+		Hostname: types.StringValue(d.MyHostname),
+		Domain:   types.StringValue(d.MyDomain),
+		Origin:   types.StringValue(d.MyOrigin),
+		// Postfix also accepts spaces between the addresses.
+		ListenAddresses:              tools.StringSliceToSet(strings.FieldsFunc(d.InetInterfaces, func(r rune) bool { return r == ',' || r == ' ' })),
 		ListenPort:                   types.Int64Value(tools.StringToInt64(d.InetPort)),
 		IpVersion:                    types.StringValue(string(d.IPVersion)),
 		BindAddress:                  types.StringValue(d.BindAddress),

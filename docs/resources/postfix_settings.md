@@ -22,7 +22,7 @@ resource "opnsense_postfix_settings" "this" {
   enabled          = true
   hostname         = "mail.example.com"
   domain           = "example.com"
-  listen_addresses = "192.168.1.1"
+  listen_addresses = ["192.168.1.1"]
   listen_port      = 25
   trusted_networks = ["127.0.0.0/8", "192.168.1.0/24"]
   smart_host       = "[smtp.example.net]:587"
@@ -51,7 +51,7 @@ resource "opnsense_postfix_settings" "this" {
 - `enforce_recipient_check` (Boolean) If you enable this, every entry in Recipients will be checked against. When there is no match mail will be rejected. Be aware that it does not matter if the action is "OK" or "REJECT". This setup allows you to run postfix in front of an internal system and already reject unsolicited mail at the border. Unset keeps the current value.
 - `hostname` (String) The 'System Hostname' parameter specifies the internet hostname of this mail system. The default is to use the fully-qualified domain name from gethostname(). It is used as a default value for many other configuration parameters. Unset keeps the current value.
 - `ip_version` (String) Choose which IP versions are allowed, defaults to all. One of `all`, `ipv4`, `ipv6`. Unset keeps the current value.
-- `listen_addresses` (String) The 'Listen IPs' parameter specifies a comma-separated list of IP addresses to listen to. Default is to listen on all interfaces (`all`). Unset keeps the current value.
+- `listen_addresses` (Set of String) The 'Listen IPs' parameter specifies the IP addresses to listen to. Default is to listen on all interfaces (`["all"]`). Unset keeps the current value.
 - `listen_port` (Number) Port to listen on. Unset keeps the current value.
 - `masquerade_domains` (Set of String) Masquerade internal domains to the outside. When you set example.com, the domain host.internal.example.com will be rewritten to example.com when mail leaves the system. Unset keeps the current value.
 - `message_size_limit` (Number) Set the max size for messages to accept, default is 51200000 Bytes which is 50MB. Values must be entered in Bytes. Unset keeps the current value.

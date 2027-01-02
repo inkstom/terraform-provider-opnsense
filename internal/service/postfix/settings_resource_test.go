@@ -36,7 +36,7 @@ resource "opnsense_postfix_settings" "test" {
   hostname                        = "mail.tfacc.example.com"
   domain                          = "tfacc.example.com"
   origin                          = "tfacc.example.com"
-  listen_addresses                = "127.0.0.1"
+  listen_addresses                = ["127.0.0.1", "::1"]
   listen_port                     = 2525
   ip_version                      = "ipv4"
   bind_address                    = "192.0.2.25"
@@ -82,6 +82,8 @@ data "opnsense_postfix_settings" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(typ+".test", "hostname", "mail.tfacc.example.com"),
 					resource.TestCheckResourceAttr(typ+".test", "listen_port", "2525"),
+					resource.TestCheckResourceAttr(typ+".test", "listen_addresses.#", "2"),
+					resource.TestCheckTypeSetElemAttr(typ+".test", "listen_addresses.*", "::1"),
 					resource.TestCheckResourceAttr(typ+".test", "ip_version", "ipv4"),
 					resource.TestCheckResourceAttr(typ+".test", "bind_address6", "2001:db8::25"),
 					resource.TestCheckResourceAttr(typ+".test", "trusted_networks.#", "2"),
@@ -105,7 +107,7 @@ data "opnsense_postfix_settings" "test" {
 				Config: `
 resource "opnsense_postfix_settings" "test" {
   enabled                      = true
-  listen_addresses             = "127.0.0.1"
+  listen_addresses             = ["127.0.0.1"]
   listen_port                  = 2525
   bind_address                 = ""
   bind_address6                = ""
