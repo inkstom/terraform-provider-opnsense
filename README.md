@@ -242,6 +242,12 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Caddy/OpenVPN Static Key`     | ✅        | ✅           |
 | `Chrony/General`               | ✅        | ✅           |
 | `Crowdsec/General`             | ✅        | ✅           |
+| `Dnscryptproxy/General`        | ✅        | ✅           |
+| `Dnscryptproxy/Dnsbl`          | ✅        | ✅           |
+| `Dnscryptproxy/Server`         | ✅        | ✅           |
+| `Dnscryptproxy/Forward`        | ✅        | ✅           |
+| `Dnscryptproxy/Cloak`          | ✅        | ✅           |
+| `Dnscryptproxy/Whitelist`      | ✅        | ✅           |
 | `Dyndns/Accounts`              | ✅        | ✅           |
 | `Dyndns/Settings`              | ✅        | ✅           |
 | `Firewallmap/Settings`         | ✅        | ✅           |
@@ -263,9 +269,12 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Haproxy/Settings/Server`      | ✅        | ✅           |
 | `Haproxy/Settings/User`        | ✅        | ✅           |
 | `Hwprobe/General`              | ✅        | ✅           |
+| `Lldpd/General`                | ✅        | ✅           |
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
 | `Netbird/Settings`             | ✅        | ✅           |
 | `Netbird/Authentication`       | ✅        | ✅           |
+| `Netsnmp/General`              | ✅        | ✅           |
+| `Netsnmp/User`                 | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
@@ -303,6 +312,10 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Tailscale/Settings`           | ✅        | ✅           |
 | `Tailscale/Settings/Subnet`    | ✅        | ✅           |
 | `Tailscale/Authentication`     | ✅        | ✅           |
+| `Telegraf/General`             | ✅        | ✅           |
+| `Telegraf/Input`               | ✅        | ✅           |
+| `Telegraf/Output`              | ✅        | ✅           |
+| `Telegraf/Key`                 | ✅        | ✅           |
 | `Udpbroadcastrelay/Settings/Relay` | ✅        | ✅           |
 | `Wol/Host`                     | ✅        | ✅           |
 | `Zerotier/Settings`            | ✅        | ✅           |

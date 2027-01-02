@@ -17,6 +17,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/crowdsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dhcrelay"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/diagnostics"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnscryptproxy"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dnsmasq"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/dyndns"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/firewall"
@@ -28,9 +29,11 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/interfaces"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ipsec"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/kea"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/lldpd"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/mdnsrepeater"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/monit"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/netsnmp"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nodeexporter"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ntopng"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nut"
@@ -42,6 +45,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routing"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/syslog"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/telegraf"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/udpbroadcastrelay"
@@ -363,6 +367,10 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		wol.Resources(ctx),
 		nut.Resources(ctx),
 		udpbroadcastrelay.Resources(ctx),
+		netsnmp.Resources(ctx),
+		lldpd.Resources(ctx),
+		dnscryptproxy.Resources(ctx),
+		telegraf.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -417,6 +425,10 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		wol.DataSources(ctx),
 		nut.DataSources(ctx),
 		udpbroadcastrelay.DataSources(ctx),
+		netsnmp.DataSources(ctx),
+		lldpd.DataSources(ctx),
+		dnscryptproxy.DataSources(ctx),
+		telegraf.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
