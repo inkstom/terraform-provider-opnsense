@@ -3,6 +3,8 @@ package haproxy_test
 import (
 	"fmt"
 	"regexp"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
@@ -13,7 +15,7 @@ import (
 // testAccCheckHAProxyDataSource pairs every attribute in the state of
 // data.<addr> with the resource at addr. Set and list elements are covered
 // too, since they are flattened into the state's attributes.
-func testAccCheckHAProxyDataSource(addr string) resource.TestCheckFunc {
+func testAccCheckHAProxyDataSource(addr string, skipPrefixes ...string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		d := "data." + addr
 		ds, ok := s.RootModule().Resources[d]
@@ -26,7 +28,7 @@ func testAccCheckHAProxyDataSource(addr string) resource.TestCheckFunc {
 		}
 		var checks []resource.TestCheckFunc
 		for k := range ds.Primary.Attributes {
-			if k != "%" {
+			if k != "%" && !slices.ContainsFunc(skipPrefixes, func(p string) bool { return strings.HasPrefix(k, p) }) {
 				checks = append(checks, resource.TestCheckResourceAttrPair(d, k, addr, k))
 			}
 		}
