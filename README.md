@@ -280,6 +280,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nginx/Upstream`               | ✅        | ✅           |
 | `Nginx/Location`               | ✅        | ✅           |
 | `Nginx/HTTP Server`            | ✅        | ✅           |
+| `Nginx/Stream Server`          | ✅        | ✅           |
 | `Nginx/Syslog Target`          | ✅        | ✅           |
 | `Nginx/TLS Fingerprint`        | ✅        | ✅           |
 | `Nginx/Limit Zone`             | ✅        | ✅           |
