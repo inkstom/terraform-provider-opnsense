@@ -39,6 +39,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             testAccDisableNginx,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_nginx_settings" "test" {}`,
