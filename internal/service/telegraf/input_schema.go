@@ -57,7 +57,7 @@ func inputResourceSchema() schema.Schema {
 			"cpu_total":                  keepBool("Whether to report total system CPU stats or not."),
 			"collect_cpu_time":           keepBool("If true, collect raw CPU time metrics."),
 			"disk":                       keepBool("Read metrics about disk usage by mount point."),
-			"disk_mount_points":          keepString("By default, Telegraf gather stats for all mountpoints. Setting mountpoints will restrict the stats to the specified mountpoints. A comma-separated list."),
+			"disk_mount_points":          keepString("By default, Telegraf gather stats for all mountpoints. Setting mountpoints will restrict the stats to the specified mountpoints. The plugin renders the value as a single entry (`mount_points = [\"<value>\"]`), so set one mount point; a comma-separated list is not split."),
 			"disk_ignore_fs":             keepSet("Ignore some mountpoints by filesystem type. For example (dev)tmpfs (usually present on /run, /var/run, /dev/shm or /dev)."),
 			"disk_io":                    keepBool("Read metrics about disk IO by device."),
 			"internet_speed":             keepBool("Enable the collection of data about the internet speed on the system."),

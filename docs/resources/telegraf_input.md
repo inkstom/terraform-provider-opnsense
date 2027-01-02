@@ -40,7 +40,7 @@ resource "opnsense_telegraf_input" "this" {
 - `disk` (Boolean) Read metrics about disk usage by mount point. Unset keeps the current value.
 - `disk_ignore_fs` (Set of String) Ignore some mountpoints by filesystem type. For example (dev)tmpfs (usually present on /run, /var/run, /dev/shm or /dev). Unset keeps the current value.
 - `disk_io` (Boolean) Read metrics about disk IO by device. Unset keeps the current value.
-- `disk_mount_points` (String) By default, Telegraf gather stats for all mountpoints. Setting mountpoints will restrict the stats to the specified mountpoints. A comma-separated list. Unset keeps the current value.
+- `disk_mount_points` (String) By default, Telegraf gather stats for all mountpoints. Setting mountpoints will restrict the stats to the specified mountpoints. The plugin renders the value as a single entry (`mount_points = ["<value>"]`), so set one mount point; a comma-separated list is not split. Unset keeps the current value.
 - `haproxy` (Boolean) Enable the collection of HAProxy statistics. Unset keeps the current value.
 - `internet_speed` (Boolean) Enable the collection of data about the internet speed on the system. Unset keeps the current value.
 - `internet_speed_interval` (Number) Default internet speed test interval in seconds. `-1` leaves it empty. Unset keeps the current value.

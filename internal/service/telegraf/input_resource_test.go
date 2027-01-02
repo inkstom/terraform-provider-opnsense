@@ -32,7 +32,7 @@ resource "opnsense_telegraf_input" "test" {
   cpu_total                  = false
   collect_cpu_time           = true
   disk                       = false
-  disk_mount_points          = "/,/var"
+  disk_mount_points          = "/var"
   disk_ignore_fs             = ["devfs", "tmpfs"]
   disk_io                    = false
   internet_speed             = true
@@ -70,7 +70,7 @@ data "opnsense_telegraf_input" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "cpu_total", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "collect_cpu_time", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "disk", "false"),
-					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "disk_mount_points", "/,/var"),
+					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "disk_mount_points", "/var"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "disk_ignore_fs.#", "2"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "disk_io", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "internet_speed", "true"),
