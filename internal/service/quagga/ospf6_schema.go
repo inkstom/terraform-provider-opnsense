@@ -29,7 +29,7 @@ func ospf6ResourceSchema() schema.Schema {
 	originateMetric.Validators = []validator.Int64{int64validator.Any(int64validator.OneOf(-1), int64validator.Between(0, 16777214))}
 
 	return schema.Schema{
-		MarkdownDescription: "OSPFv3 general settings (Routing > OSPFv3 > General). Requires the `os-frr` plugin, and `opnsense_quagga_general` must be enabled for OSPFv3 to run. " +
+		MarkdownDescription: "OSPFv3 general settings (Routing > OSPFv3 > General). Requires the `os-frr` plugin, and `opnsense_quagga_settings` must be enabled for OSPFv3 to run. " +
 			frrDaemonRestartNote + " " +
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + ospf6ID + "\"`); " +
 			"destroying it only removes it from state.",

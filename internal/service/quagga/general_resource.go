@@ -11,10 +11,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// generalDefinition is opnsense_quagga_general, a singleton.
+// generalDefinition is opnsense_quagga_settings, a singleton.
 var generalDefinition = generic.Definition[quagga.QuaggaGeneral, generalResourceModel]{
 	ServiceName: "quagga",
-	TypeName:    "general",
+	TypeName:    "settings",
 
 	ResourceSchema:   generalResourceSchema(),
 	DataSourceSchema: tools.DataSourceSchemaFromResource(generalResourceSchema()),

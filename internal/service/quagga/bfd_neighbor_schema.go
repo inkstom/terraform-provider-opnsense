@@ -38,7 +38,7 @@ func bfdNeighborResourceSchema() schema.Schema {
 			Default: int64default.StaticInt64(300), Validators: []validator.Int64{int64validator.Between(10, 4294967)}}
 	}
 	return schema.Schema{
-		MarkdownDescription: "A BFD peer (Routing > BFD > Neighbors). Requires the `os-frr` plugin; BFD only runs while `opnsense_quagga_bfd` and `opnsense_quagga_general` are enabled.",
+		MarkdownDescription: "A BFD peer (Routing > BFD > Neighbors). Requires the `os-frr` plugin; BFD only runs while `opnsense_quagga_bfd` and `opnsense_quagga_settings` are enabled.",
 		Attributes: map[string]schema.Attribute{
 			"enabled": schema.BoolAttribute{
 				MarkdownDescription: "Enable this neighbor. Defaults to `true`.",

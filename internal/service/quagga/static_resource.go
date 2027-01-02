@@ -23,7 +23,7 @@ type staticResourceModel struct {
 
 func staticResourceSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "FRR staticd settings (Routing > Static). Requires the `os-frr` plugin, and `opnsense_quagga_general` must be enabled for staticd to run. " +
+		MarkdownDescription: "FRR staticd settings (Routing > Static). Requires the `os-frr` plugin, and `opnsense_quagga_settings` must be enabled for staticd to run. " +
 			frrDaemonRestartNote + " " +
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + staticID + "\"`); " +
 			"destroying it only removes it from state and leaves staticd as it is.",
