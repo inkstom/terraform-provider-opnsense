@@ -262,6 +262,8 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Haproxy/Settings/User`        | ✅        | ✅           |
 | `Hwprobe/General`              | ✅        | ✅           |
 | `Mdnsrepeater/Settings`        | ✅        | ✅           |
+| `Netbird/Settings`             | ✅        | ✅           |
+| `Netbird/Authentication`       | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Quagga/General`               | ✅        | ✅           |
@@ -295,6 +297,11 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Quagga/Static`                | ✅        | ✅           |
 | `Quagga/Static/Route`          | ✅        | ✅           |
 | `Redis/Settings`               | ✅        | ✅           |
+| `Tailscale/Settings`           | ✅        | ✅           |
+| `Tailscale/Settings/Subnet`    | ✅        | ✅           |
+| `Tailscale/Authentication`     | ✅        | ✅           |
+| `Zerotier/Settings`            | ✅        | ✅           |
+| `Zerotier/Network`             | ❌        | ❌           |
 
 The complete OPNsense API documentation can be found at: [docs.opnsense.org](https://docs.opnsense.org/development/api.html)
 

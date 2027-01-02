@@ -9,6 +9,9 @@ os-frr
 os-haproxy
 os-hw-probe
 os-mdns-repeater
+os-netbird
 os-node_exporter
 os-ntopng
 os-redis
+os-tailscale
+os-zerotier

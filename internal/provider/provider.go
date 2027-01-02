@@ -28,6 +28,7 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/kea"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/mdnsrepeater"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/monit"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/netbird"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/nodeexporter"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/ntopng"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/openvpn"
@@ -37,10 +38,12 @@ import (
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routes"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/routing"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/syslog"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/tailscale"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trafficshaper"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/trust"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/unbound"
 	"github.com/browningluke/terraform-provider-opnsense/internal/service/wireguard"
+	"github.com/browningluke/terraform-provider-opnsense/internal/service/zerotier"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
@@ -347,6 +350,9 @@ func (p *opnsenseProvider) Resources(ctx context.Context) []func() resource.Reso
 		firewallmap.Resources(ctx),
 		haproxy.Resources(ctx),
 		hwprobe.Resources(ctx),
+		tailscale.Resources(ctx),
+		zerotier.Resources(ctx),
+		netbird.Resources(ctx),
 	}
 
 	var resources []func() resource.Resource
@@ -393,6 +399,9 @@ func (p *opnsenseProvider) DataSources(ctx context.Context) []func() datasource.
 		firewallmap.DataSources(ctx),
 		haproxy.DataSources(ctx),
 		hwprobe.DataSources(ctx),
+		tailscale.DataSources(ctx),
+		zerotier.DataSources(ctx),
+		netbird.DataSources(ctx),
 	}
 
 	var dataSources []func() datasource.DataSource
