@@ -19,6 +19,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(senderBccDefinition),
 		generic.NewResource(senderCanonicalDefinition),
 		generic.NewResource(addressRewriteDefinition),
+		generic.NewResource(headerCheckDefinition),
 	}
 }
 
@@ -33,5 +34,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(senderBccDefinition),
 		generic.NewDataSource(senderCanonicalDefinition),
 		generic.NewDataSource(addressRewriteDefinition),
+		generic.NewDataSource(headerCheckDefinition),
 	}
 }

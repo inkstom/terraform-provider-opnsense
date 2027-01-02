@@ -308,6 +308,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Postfix/Address`              | ✅        | ✅           |
 | `Postfix/Antispam`             | ✅        | ✅           |
 | `Postfix/Domain`               | ✅        | ✅           |
+| `Postfix/Headerchecks`         | ✅        | ✅           |
 | `Postfix/Recipient`            | ✅        | ✅           |
 | `Postfix/Recipient BCC`        | ✅        | ✅           |
 | `Postfix/Sender`               | ✅        | ✅           |
