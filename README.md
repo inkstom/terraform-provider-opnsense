@@ -275,6 +275,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Netbird/Authentication`       | ✅        | ✅           |
 | `Netsnmp/General`              | ✅        | ✅           |
 | `Netsnmp/User`                 | ✅        | ✅           |
+| `Nginx/General`                | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
