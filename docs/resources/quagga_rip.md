@@ -3,12 +3,12 @@
 page_title: "opnsense_quagga_rip Resource - terraform-provider-opnsense"
 subcategory: ""
 description: |-
-  FRR RIP settings (Routing > RIP). Requires the os-frr plugin, and opnsense_quagga_general must be enabled for RIP to run. os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching opnsense_quagga_general off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch opnsense_quagga_general off first (depends_on on it). This is a singleton that always exists, so it must be imported before Terraform manages it (id = "quagga_rip"); destroying it only removes it from state and leaves RIP as it is.
+  FRR RIP settings (Routing > RIP). Requires the os-frr plugin, and opnsense_quagga_settings must be enabled for RIP to run. os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching opnsense_quagga_settings off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch opnsense_quagga_settings off first (depends_on on it). This is a singleton that always exists, so it must be imported before Terraform manages it (id = "quagga_rip"); destroying it only removes it from state and leaves RIP as it is.
 ---
 
 # opnsense_quagga_rip (Resource)
 
-FRR RIP settings (Routing > RIP). Requires the `os-frr` plugin, and `opnsense_quagga_general` must be enabled for RIP to run. os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching `opnsense_quagga_general` off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch `opnsense_quagga_general` off first (`depends_on` on it). This is a singleton that always exists, so it must be imported before Terraform manages it (`id = "quagga_rip"`); destroying it only removes it from state and leaves RIP as it is.
+FRR RIP settings (Routing > RIP). Requires the `os-frr` plugin, and `opnsense_quagga_settings` must be enabled for RIP to run. os-frr applies changes with a reload, which neither starts nor stops a daemon. Enabling it while FRR already runs takes effect at the next FRR restart (for example after switching `opnsense_quagga_settings` off and on). Disabling it while FRR runs leaves the daemon process running even after FRR stops, so switch `opnsense_quagga_settings` off first (`depends_on` on it). This is a singleton that always exists, so it must be imported before Terraform manages it (`id = "quagga_rip"`); destroying it only removes it from state and leaves RIP as it is.
 
 ## Example Usage
 

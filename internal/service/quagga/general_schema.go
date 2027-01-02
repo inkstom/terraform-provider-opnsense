@@ -12,7 +12,7 @@ import (
 	"github.com/inkstom/terraform-provider-opnsense/internal/tools"
 )
 
-const generalID = "quagga_general"
+const generalID = "quagga_settings"
 
 type generalResourceModel struct {
 	Enabled       types.Bool   `tfsdk:"enabled"`

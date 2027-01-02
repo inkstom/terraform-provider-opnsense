@@ -3,12 +3,12 @@
 page_title: "opnsense_quagga_bfd_neighbor Data Source - terraform-provider-opnsense"
 subcategory: ""
 description: |-
-  A BFD peer (Routing > BFD > Neighbors). Requires the os-frr plugin; BFD only runs while opnsense_quagga_bfd and opnsense_quagga_general are enabled.
+  A BFD peer (Routing > BFD > Neighbors). Requires the os-frr plugin; BFD only runs while opnsense_quagga_bfd and opnsense_quagga_settings are enabled.
 ---
 
 # opnsense_quagga_bfd_neighbor (Data Source)
 
-A BFD peer (Routing > BFD > Neighbors). Requires the `os-frr` plugin; BFD only runs while `opnsense_quagga_bfd` and `opnsense_quagga_general` are enabled.
+A BFD peer (Routing > BFD > Neighbors). Requires the `os-frr` plugin; BFD only runs while `opnsense_quagga_bfd` and `opnsense_quagga_settings` are enabled.
 
 
 

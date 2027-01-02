@@ -64,11 +64,11 @@ func testAccCheckFRRRunningConfig(want ...string) resource.TestCheckFunc {
 func testAccFRREnabledConfig(after string) string {
 	return fmt.Sprintf(`
 import {
-  to = opnsense_quagga_general.test
-  id = "quagga_general"
+  to = opnsense_quagga_settings.test
+  id = "quagga_settings"
 }
 
-resource "opnsense_quagga_general" "test" {
+resource "opnsense_quagga_settings" "test" {
   enabled    = true
   depends_on = [%s]
 }
@@ -80,16 +80,16 @@ resource "opnsense_quagga_general" "test" {
 // resource must carry testAccFRRDisabledDependsOn to be disabled afterwards.
 const testAccFRRDisabledConfig = `
 import {
-  to = opnsense_quagga_general.test
-  id = "quagga_general"
+  to = opnsense_quagga_settings.test
+  id = "quagga_settings"
 }
 
-resource "opnsense_quagga_general" "test" {
+resource "opnsense_quagga_settings" "test" {
   enabled = false
 }
 `
 
-const testAccFRRDisabledDependsOn = "depends_on = [opnsense_quagga_general.test]"
+const testAccFRRDisabledDependsOn = "depends_on = [opnsense_quagga_settings.test]"
 
 // frrSections maps each settings section to its API body key.
 var frrSections = map[string]string{"general": "general", "bfd": "bfd", "bgp": "bgp", "rip": "rip", "static": "staticd", "ospfsettings": "ospf", "ospf6settings": "ospf6"}
