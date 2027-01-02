@@ -58,7 +58,7 @@ func TestAccWebProxyPacRuleResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "match_type", "unless"),
 					resource.TestCheckResourceAttrPair(typ+".test", "proxies.0", "opnsense_web_proxy_pac_proxy.a", "id"),
 					resource.TestCheckResourceAttrPair(typ+".test", "proxies.1", "opnsense_web_proxy_pac_proxy.b", "id"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 			{
@@ -80,7 +80,7 @@ func TestAccWebProxyPacRuleResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "match_type", "if"),
 					resource.TestCheckResourceAttrPair(typ+".test", "proxies.0", "opnsense_web_proxy_pac_proxy.b", "id"),
 					resource.TestCheckResourceAttrPair(typ+".test", "proxies.1", "opnsense_web_proxy_pac_proxy.a", "id"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

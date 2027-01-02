@@ -11,7 +11,7 @@ func TestAccQuaggaOSPF6InterfaceResource(t *testing.T) {
 	quaggaFRR2PreCheck(t)
 
 	const res = "opnsense_quagga_ospf6_interface.test"
-	pairs := dsCovPairs("opnsense_quagga_ospf6_interface", "area", "bfd", "carp_depend_on", "cost", "cost_demoted", "dead_interval",
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6_interface", "area", "bfd", "carp_depend_on", "cost", "cost_demoted", "dead_interval",
 		"enabled", "hello_interval", "interface", "network_type", "passive", "priority", "retransmit_interval", "transmit_delay")
 	minimal := testAccQuaggaOSPF6InterfaceConfig(`interface = "lo0"
   area      = opnsense_quagga_ospf6_area.a.id`)

@@ -36,7 +36,7 @@ data "opnsense_telegraf_tag" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "name", "tfacc"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "value", "v1"),
-					dsPairs("opnsense_telegraf_tag"),
+					acctest.DataSourcePairs("opnsense_telegraf_tag"),
 				),
 			},
 			{
@@ -53,7 +53,7 @@ data "opnsense_telegraf_tag" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "name", "tfacc-2"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_tag.test", "value", "v2.x"),
-					dsPairs("opnsense_telegraf_tag"),
+					acctest.DataSourcePairs("opnsense_telegraf_tag"),
 				),
 			},
 		},

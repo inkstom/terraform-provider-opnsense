@@ -24,7 +24,7 @@ func TestAccDnscryptProxyForwarderResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "domain", "tfacc.example.com"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "dns_server", "192.0.2.53"),
-					dsPairs("opnsense_dnscrypt_proxy_forwarder"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_forwarder"),
 				),
 			},
 			{
@@ -40,7 +40,7 @@ func TestAccDnscryptProxyForwarderResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "domain", "tfacc-2.example.com"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_forwarder.test", "dns_server", "2001:db8::53"),
-					dsPairs("opnsense_dnscrypt_proxy_forwarder"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_forwarder"),
 				),
 			},
 		},

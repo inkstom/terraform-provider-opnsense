@@ -24,7 +24,7 @@ func TestAccDnscryptProxyOverrideResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "name", "www.tfacc.*"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "destination", "192.0.2.10"),
-					dsPairs("opnsense_dnscrypt_proxy_override"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_override"),
 				),
 			},
 			{
@@ -40,7 +40,7 @@ func TestAccDnscryptProxyOverrideResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "name", "tfacc.example.com"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_override.test", "destination", "target.example.com"),
-					dsPairs("opnsense_dnscrypt_proxy_override"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_override"),
 				),
 			},
 		},

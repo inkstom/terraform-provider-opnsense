@@ -12,10 +12,11 @@ import (
 // plugin defaults the test VM has back.
 func TestAccFreeradiusLdapResource(t *testing.T) {
 	freeradiusPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/ldap/get", "freeradius/ldap/set", "freeradius/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_ldap" "test" {}`,
@@ -50,7 +51,7 @@ data "opnsense_freeradius_ldap" "test" {
 					resource.TestCheckResourceAttr("opnsense_freeradius_ldap.test", "bind_password", "tfacc-bind"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_ldap.test", "user_filter", "(sAMAccountName=%{User-Name})"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_ldap.test", "group_membership_mode", "filter"),
-					dsPairs("opnsense_freeradius_ldap"),
+					acctest.DataSourcePairs("opnsense_freeradius_ldap"),
 				),
 			},
 			{
@@ -77,7 +78,7 @@ data "opnsense_freeradius_ldap" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_freeradius_ldap.test", "server_port", "-1"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_ldap.test", "user_filter", "(uid=%{%{Stripped-User-Name}:-%{User-Name}})"),
-					dsPairs("opnsense_freeradius_ldap"),
+					acctest.DataSourcePairs("opnsense_freeradius_ldap"),
 				),
 			},
 		},

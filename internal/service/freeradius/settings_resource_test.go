@@ -16,6 +16,7 @@ import (
 // empty values as invalid lines.
 func TestAccFreeradiusSettingsResource(t *testing.T) {
 	freeradiusPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "freeradius/general/get", "freeradius/general/set", "freeradius/service/reconfigure")
 
 	const objects = `
 resource "opnsense_freeradius_client" "test" {
@@ -66,7 +67,7 @@ resource "opnsense_freeradius_realm" "test" {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFreeradius,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFreeradius),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_freeradius_settings" "test" {}`,
@@ -114,7 +115,7 @@ data "opnsense_freeradius_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "mysql_port", "3307"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "mysql_password", "tfacc-mysql"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "sqlite_enabled", "false"),
-					dsPairs("opnsense_freeradius_settings"),
+					acctest.DataSourcePairs("opnsense_freeradius_settings"),
 					testAccCheckRadiusdStatus("running"),
 				),
 			},
@@ -157,7 +158,7 @@ data "opnsense_freeradius_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "fallback_vlan_id", "-1"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_settings.test", "log_destination", "files"),
-					dsPairs("opnsense_freeradius_settings"),
+					acctest.DataSourcePairs("opnsense_freeradius_settings"),
 					testAccCheckRadiusdStatus("disabled"),
 				),
 			},

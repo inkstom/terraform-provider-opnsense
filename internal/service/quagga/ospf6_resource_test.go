@@ -12,6 +12,7 @@ import (
 // puts those back. TestAccQuaggaOSPF6RunningConfig switches the daemon on.
 func TestAccQuaggaOSPF6SettingsResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/ospf6settings/get", "quagga/ospf6settings/set", "quagga/service/reconfigure")
 
 	config := func(body string) string {
 		return `
@@ -24,9 +25,10 @@ data "opnsense_quagga_ospf6" "test" {
 }
 `
 	}
-	pairs := dsCovPairs("opnsense_quagga_ospf6", "carp_demote", "enabled", "originate", "originate_always", "originate_metric", "router_id")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6", "carp_demote", "enabled", "originate", "originate_always", "originate_metric", "router_id")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_ospf6" "test" {}`,

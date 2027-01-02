@@ -26,7 +26,7 @@ func TestAccWebProxyPacProxyResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "proxy_type", "PROXY"),
 					resource.TestCheckResourceAttr(typ+".test", "url", "192.0.2.10:3128"),
 					resource.TestCheckResourceAttr(typ+".test", "description", "tfacc proxy"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 			{
@@ -43,7 +43,7 @@ func TestAccWebProxyPacProxyResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "proxy_type", "DIRECT"),
 					resource.TestCheckResourceAttr(typ+".test", "url", ""),
 					resource.TestCheckResourceAttr(typ+".test", "description", ""),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

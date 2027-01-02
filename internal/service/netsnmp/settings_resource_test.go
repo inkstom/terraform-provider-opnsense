@@ -13,10 +13,11 @@ import (
 // SNMPv3 user, to prove the settings render into a configuration it accepts.
 func TestAccSnmpSettingsResource(t *testing.T) {
 	snmpPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "netsnmp/general/get", "netsnmp/general/set", "netsnmp/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableSnmp,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableSnmp),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_snmp_settings" "test" {}`,
@@ -60,7 +61,7 @@ data "opnsense_snmp_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_snmp_settings.test", "observium", "true"),
 					resource.TestCheckResourceAttr("opnsense_snmp_settings.test", "listen_addresses.#", "1"),
 					resource.TestCheckTypeSetElemAttr("opnsense_snmp_settings.test", "listen_addresses.*", "127.0.0.1"),
-					dsPairs("opnsense_snmp_settings"),
+					acctest.DataSourcePairs("opnsense_snmp_settings"),
 					testAccCheckSnmpStatus("running"),
 				),
 			},
@@ -86,7 +87,7 @@ data "opnsense_snmp_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_snmp_settings.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_snmp_settings.test", "community", ""),
 					resource.TestCheckResourceAttr("opnsense_snmp_settings.test", "listen_addresses.#", "0"),
-					dsPairs("opnsense_snmp_settings"),
+					acctest.DataSourcePairs("opnsense_snmp_settings"),
 					testAccCheckSnmpStatus("disabled"),
 				),
 			},

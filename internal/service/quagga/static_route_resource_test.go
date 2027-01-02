@@ -14,7 +14,7 @@ func TestAccQuaggaStaticRouteResource(t *testing.T) {
 	quaggaPreCheck(t)
 
 	rt := "opnsense_quagga_static_route.test"
-	pairs := dsCovPairs("opnsense_quagga_static_route", "bfd", "enabled", "gateway", "interface", "network")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_static_route", "bfd", "enabled", "gateway", "interface", "network")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy:             testAccDisableFRR("static"),

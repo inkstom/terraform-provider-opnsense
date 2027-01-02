@@ -12,6 +12,7 @@ import (
 // is a successful reconfigure that leaves the service disabled.
 func TestAccNetbirdSettingsResource(t *testing.T) {
 	netbirdPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "netbird/settings/get", "netbird/settings/set", "netbird/service/reconfigure")
 
 	const r = "opnsense_netbird_settings.test"
 	config := func(body string) string {
@@ -27,7 +28,7 @@ data "opnsense_netbird_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNetbird,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNetbird),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_netbird_settings" "test" {}`,
@@ -76,7 +77,7 @@ data "opnsense_netbird_settings" "test" {
 					resource.TestCheckResourceAttr(r, "rosenpass_enabled", "true"),
 					resource.TestCheckResourceAttr(r, "rosenpass_permissive", "true"),
 					resource.TestCheckResourceAttr(r, "log_level", "debug"),
-					dsPairs("opnsense_netbird_settings"),
+					acctest.DataSourcePairs("opnsense_netbird_settings"),
 					testAccCheckNetbirdDisabled,
 				),
 			},
@@ -105,7 +106,7 @@ data "opnsense_netbird_settings" "test" {
 					resource.TestCheckResourceAttr(r, "wireguard_port", "51820"),
 					resource.TestCheckResourceAttr(r, "ip_mapping", ""),
 					resource.TestCheckResourceAttr(r, "log_level", "info"),
-					dsPairs("opnsense_netbird_settings"),
+					acctest.DataSourcePairs("opnsense_netbird_settings"),
 					testAccCheckNetbirdDisabled,
 				),
 			},

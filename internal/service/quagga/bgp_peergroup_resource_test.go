@@ -14,7 +14,7 @@ func TestAccQuaggaBGPPeerGroupResource(t *testing.T) {
 	quaggaPreCheck(t)
 
 	pg := "opnsense_quagga_bgp_peergroup.test"
-	pairs := dsCovPairs("opnsense_quagga_bgp_peergroup", "default_route", "enabled", "family.#", "listen_ranges.#", "name", "next_hop_self",
+	pairs := acctest.DataSourcePairs("opnsense_quagga_bgp_peergroup", "default_route", "enabled", "family.#", "listen_ranges.#", "name", "next_hop_self",
 		"prefix_list_in", "prefix_list_out", "remote_as", "remote_as_mode", "route_map_in", "route_map_out", "update_source")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,

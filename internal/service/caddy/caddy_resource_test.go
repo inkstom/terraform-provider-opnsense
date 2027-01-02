@@ -1,11 +1,7 @@
 package caddy_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -26,42 +22,14 @@ func caddyPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-caddy", "/api/caddy/general/get")
 }
 
-func caddyAPI(method, path string, body any) (*http.Response, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	return client.Do(req)
-}
-
 // testAccCheckCaddyfile checks the Caddyfile OPNsense rendered from the
 // resources, which only happens while Caddy is enabled.
 func testAccCheckCaddyfile(want ...string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		resp, err := caddyAPI(http.MethodGet, "caddy/diagnostics/caddyfile", nil)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
 		var out struct {
 			Content string `json:"content"`
 		}
-		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		if err := acctest.API(http.MethodGet, "caddy/diagnostics/caddyfile", nil, &out); err != nil {
 			return err
 		}
 		// Template versions differ in indentation and spacing, so compare with
@@ -86,11 +54,9 @@ func testAccDisableCaddy(*terraform.State) error {
 		{"caddy/general/set", map[string]any{"caddy": map[string]any{"general": map[string]string{"enabled": "0"}}}},
 		{"caddy/service/reconfigure", map[string]any{}},
 	} {
-		resp, err := caddyAPI(http.MethodPost, c.path, c.body)
-		if err != nil {
+		if err := acctest.API(http.MethodPost, c.path, c.body, nil); err != nil {
 			return err
 		}
-		resp.Body.Close()
 	}
 	return nil
 }

@@ -12,6 +12,7 @@ import (
 // is a successful reconfigure that leaves the service disabled.
 func TestAccTailscaleSettingsResource(t *testing.T) {
 	tailscalePreCheck(t)
+	restore := acctest.SnapshotSettings(t, "tailscale/settings/get", "tailscale/settings/set", "tailscale/service/reconfigure")
 
 	const r = "opnsense_tailscale_settings.test"
 	config := func(body string) string {
@@ -27,7 +28,7 @@ data "opnsense_tailscale_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTailscale,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTailscale),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_tailscale_settings" "test" {}`,
@@ -58,7 +59,7 @@ data "opnsense_tailscale_settings" "test" {
 					resource.TestCheckResourceAttr(r, "accept_subnet_routes", "true"),
 					resource.TestCheckResourceAttr(r, "ssh_enabled", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "false"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 					testAccCheckTailscaleDisabled,
 				),
 			},
@@ -73,7 +74,7 @@ data "opnsense_tailscale_settings" "test" {
 					resource.TestCheckResourceAttr(r, "login_timeout", "10"),
 					resource.TestCheckResourceAttr(r, "ssh_enabled", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "false"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 				),
 			},
 			{
@@ -91,7 +92,7 @@ data "opnsense_tailscale_settings" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(r, "accept_dns", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "true"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 					testAccCheckTailscaleDisabled,
 				),
 			},

@@ -12,12 +12,12 @@ import (
 // reconfigure. CheckDestroy restores the settings saved before the test.
 func TestAccPostfixAntispamResource(t *testing.T) {
 	postfixPreCheck(t)
-	restore := snapshotSettings(t, "antispam")
+	restore := acctest.SnapshotSettings(t, "postfix/antispam/get", "postfix/antispam/set", "postfix/service/reconfigure")
 
 	const typ = "opnsense_postfix_antispam"
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             restore,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccCheckPostfixStatus("disabled")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_postfix_antispam" "test" {}`,
@@ -40,7 +40,7 @@ data "opnsense_postfix_antispam" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(typ+".test", "rspamd_enabled", "true"),
 					resource.TestCheckResourceAttr(typ+".test", "milter_default_action", "tempfail"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 					testAccCheckPostfixStatus("disabled"),
 				),
 			},
@@ -58,7 +58,7 @@ data "opnsense_postfix_antispam" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(typ+".test", "rspamd_enabled", "false"),
 					resource.TestCheckResourceAttr(typ+".test", "milter_default_action", "accept"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

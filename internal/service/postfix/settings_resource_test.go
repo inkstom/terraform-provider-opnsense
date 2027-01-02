@@ -15,12 +15,12 @@ import (
 // test, which switches postfix off again.
 func TestAccPostfixSettingsResource(t *testing.T) {
 	postfixPreCheck(t)
-	restore := snapshotSettings(t, "general")
+	restore := acctest.SnapshotSettings(t, "postfix/general/get", "postfix/general/set", "postfix/service/reconfigure")
 
 	const typ = "opnsense_postfix_settings"
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             restore,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccCheckPostfixStatus("disabled")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_postfix_settings" "test" {}`,
@@ -99,7 +99,7 @@ data "opnsense_postfix_settings" "test" {
 					resource.TestCheckResourceAttr(typ+".test", "reject_unauth_pipelining", "false"),
 					resource.TestCheckResourceAttr(typ+".test", "permit_trusted_networks", "false"),
 					resource.TestCheckResourceAttr(typ+".test", "delay_warning_time", "4"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 					testAccCheckPostfixStatus("disabled"),
 				),
 			},
@@ -138,7 +138,7 @@ data "opnsense_postfix_settings" "test" {
 					resource.TestCheckResourceAttr(typ+".test", "hostname", "mail.tfacc.example.com"),
 					resource.TestCheckResourceAttr(typ+".test", "tls_server_compatibility", "modern"),
 					resource.TestCheckResourceAttr(typ+".test", "reject_unverified_recipient", "true"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 					testAccCheckPostfixStatus("running"),
 				),
 			},

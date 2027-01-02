@@ -1,11 +1,9 @@
 package trafficshaper_test
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -108,27 +106,13 @@ func testAccCheckPipeLive(name, wantBandwidth string) resource.TestCheckFunc {
 		}
 		number := rs.Primary.Attributes["number"]
 
-		req, err := http.NewRequest(http.MethodGet, os.Getenv("OPNSENSE_URI")+"/api/trafficshaper/service/statistics", nil)
-		if err != nil {
-			return err
-		}
-		req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-		client := &http.Client{Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-		}}
-		resp, err := client.Do(req)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
-
 		var stats struct {
 			Items []struct {
 				Pipe json.RawMessage `json:"pipe"` // a string for pipes, a number for queues
 				Bw   string          `json:"bw"`
 			} `json:"items"`
 		}
-		if err := json.NewDecoder(resp.Body).Decode(&stats); err != nil {
+		if err := acctest.API(http.MethodGet, "trafficshaper/service/statistics", nil, &stats); err != nil {
 			return fmt.Errorf("decode statistics: %w", err)
 		}
 		for _, p := range stats.Items {

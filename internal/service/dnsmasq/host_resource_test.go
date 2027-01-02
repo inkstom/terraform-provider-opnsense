@@ -87,7 +87,7 @@ func TestAccDnsmasqHostResource_WithOptionalFields(t *testing.T) {
 					"Test comment",
 				) + hostDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
+					acctest.DataSourcePairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "hostname", "optfieldhost"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "domain", "test.local"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_local_domain", "true"),
@@ -128,7 +128,7 @@ func TestAccDnsmasqHostResource_WithOptionalFields(t *testing.T) {
 					"Updated comment",
 				) + hostDataSourceConfig,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
+					acctest.DataSourcePairs("opnsense_dnsmasq_host", "hostname", "domain", "is_local_domain", "is_ignored", "ip_addresses.#", "alias_records.#", "cname_records.#", "hardware_addresses.#", "client_id", "lease_time", "tag", "description", "comment"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_local_domain", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "is_ignored", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnsmasq_host.test", "cname_records.#", "2"),

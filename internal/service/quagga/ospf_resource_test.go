@@ -13,10 +13,12 @@ import (
 // reference cost or metric); the last step puts those back.
 func TestAccQuaggaOSPFSettingsResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/ospfsettings/get", "quagga/ospfsettings/set", "quagga/service/reconfigure")
 
-	pairs := dsCovPairs("opnsense_quagga_ospf", "carp_demote", "cost_reference", "enabled", "log_adjacency_changes", "originate", "originate_always", "originate_metric", "router_id")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf", "carp_demote", "cost_reference", "enabled", "log_adjacency_changes", "originate", "originate_always", "originate_metric", "router_id")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_ospf" "test" {}`,

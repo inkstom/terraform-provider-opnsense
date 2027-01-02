@@ -13,9 +13,11 @@ import (
 // test VM's defaults (disabled, no lists) back.
 func TestAccDnscryptProxyDnsblResource(t *testing.T) {
 	dnscryptPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "dnscryptproxy/dnsbl/get", "dnscryptproxy/dnsbl/set", "dnscryptproxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_dnscrypt_proxy_dnsbl" "test" {}`,
@@ -40,7 +42,7 @@ data "opnsense_dnscrypt_proxy_dnsbl" "test" {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_dnsbl.test", "lists.#", "2"),
 					resource.TestCheckTypeSetElemAttr("opnsense_dnscrypt_proxy_dnsbl.test", "lists.*", "aa"),
 					resource.TestCheckTypeSetElemAttr("opnsense_dnscrypt_proxy_dnsbl.test", "lists.*", "yy"),
-					dsPairs("opnsense_dnscrypt_proxy_dnsbl"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_dnsbl"),
 				),
 			},
 			{
@@ -57,7 +59,7 @@ data "opnsense_dnscrypt_proxy_dnsbl" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_dnsbl.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_dnsbl.test", "lists.#", "0"),
-					dsPairs("opnsense_dnscrypt_proxy_dnsbl"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_dnsbl"),
 				),
 			},
 		},

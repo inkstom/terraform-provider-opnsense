@@ -32,6 +32,7 @@ data "opnsense_nginx_settings" "test" {
 // then puts back the plugin defaults, which are the test VM's values.
 func TestAccNginxSettingsResource(t *testing.T) {
 	nginxPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "nginx/settings/get", "nginx/settings/set", "nginx/service/reconfigure")
 
 	bots, err := json.Marshal(defaultBots)
 	if err != nil {
@@ -39,7 +40,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNginx,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNginx),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_nginx_settings" "test" {}`,
@@ -67,7 +68,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
   bot_user_agents               = ["Nmap", "sqlmap"]
   headers_more                  = true`),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_nginx_settings"),
+					acctest.DataSourcePairs("opnsense_nginx_settings"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "worker_connections", "2048"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "autoblock_response", "444"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "bot_user_agents.#", "2"),
@@ -102,7 +103,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
   bot_user_agents               = %s
   headers_more                  = false`, bots)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_nginx_settings"),
+					acctest.DataSourcePairs("opnsense_nginx_settings"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "keepalive_timeout", "-1"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "bot_user_agents.#", fmt.Sprint(len(defaultBots))),
 					testAccCheckNginxConfig("worker_connections 1024;"),

@@ -1,37 +1,12 @@
 package firewall_test
 
 import (
-	"fmt"
 	"regexp"
 	"testing"
 
 	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
-
-// dsCovPairs pairs id, attrs and every attribute in the data source's state
-// (which covers set elements) with the resource.
-func dsCovPairs(typ string, attrs ...string) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		d := "data." + typ + ".test"
-		ds, ok := s.RootModule().Resources[d]
-		if !ok {
-			return fmt.Errorf("%s not found in state", d)
-		}
-		keys := append([]string{"id"}, attrs...)
-		for k := range ds.Primary.Attributes {
-			if k != "%" {
-				keys = append(keys, k)
-			}
-		}
-		var checks []resource.TestCheckFunc
-		for _, k := range keys {
-			checks = append(checks, resource.TestCheckResourceAttrPair(d, k, typ+".test", k))
-		}
-		return resource.ComposeAggregateTestCheckFunc(checks...)(s)
-	}
-}
 
 func TestAccFirewallGroupDataSource(t *testing.T) {
 	resource.Test(t, resource.TestCase{
@@ -51,7 +26,7 @@ data "opnsense_firewall_group" "test" {
   id = opnsense_firewall_group.test.id
 }
 `,
-			Check: dsCovPairs("opnsense_firewall_group", "name", "members.#", "no_group", "sequence", "description"),
+			Check: acctest.DataSourcePairs("opnsense_firewall_group", "name", "members.#", "no_group", "sequence", "description"),
 		}},
 	})
 }
@@ -81,7 +56,7 @@ data "opnsense_firewall_nat_npt" "test" {
   id = opnsense_firewall_nat_npt.test.id
 }
 `,
-			Check: dsCovPairs("opnsense_firewall_nat_npt", "enabled", "log", "sequence", "interface", "internal_prefix",
+			Check: acctest.DataSourcePairs("opnsense_firewall_nat_npt", "enabled", "log", "sequence", "interface", "internal_prefix",
 				"external_prefix", "track_interface", "categories.#", "description"),
 		}},
 	})
@@ -114,7 +89,7 @@ data "opnsense_firewall_alias" "test" {
   id = opnsense_firewall_alias.test.id
 }
 `,
-			Check: dsCovPairs("opnsense_firewall_alias", "enabled", "name", "type", "ip_protocol.#", "interface", "content.#",
+			Check: acctest.DataSourcePairs("opnsense_firewall_alias", "enabled", "name", "type", "ip_protocol.#", "interface", "content.#",
 				"categories.#", "update_freq", "path_expression", "auth_type", "username", "password", "expire", "stats", "description"),
 		}},
 	})
@@ -165,7 +140,7 @@ data "opnsense_firewall_filter" "test" {
   id = opnsense_firewall_filter.test.id
 }
 `,
-			Check: dsCovPairs("opnsense_firewall_filter", "enabled", "sequence", "description", "categories.#", "note",
+			Check: acctest.DataSourcePairs("opnsense_firewall_filter", "enabled", "sequence", "description", "categories.#", "note",
 				"interface.interface.#", "filter.icmp6_type.#", "filter.destination.invert", "stateful_firewall.udp_first_timeout",
 				"rate_limiting.packets", "internal_tagging.set_local"),
 		}},
@@ -204,7 +179,7 @@ data "opnsense_firewall_nat_one_to_one" "test" {
   id = opnsense_firewall_nat_one_to_one.test.id
 }
 `,
-			Check: dsCovPairs("opnsense_firewall_nat_one_to_one", "enabled", "log", "sequence", "interface", "type",
+			Check: acctest.DataSourcePairs("opnsense_firewall_nat_one_to_one", "enabled", "log", "sequence", "interface", "type",
 				"source.net", "source.invert", "destination.net", "destination.invert", "external_net", "nat_reflection",
 				"categories.#", "description", "note"),
 		}},

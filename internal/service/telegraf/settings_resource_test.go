@@ -12,10 +12,11 @@ import (
 // the last step puts the test VM's plugin defaults back.
 func TestAccTelegrafSettingsResource(t *testing.T) {
 	telegrafPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "telegraf/general/get", "telegraf/general/set", "telegraf/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTelegraf,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTelegraf),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_telegraf_settings" "test" {}`,
@@ -60,7 +61,7 @@ data "opnsense_telegraf_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "omit_hostname", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "quiet", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "debug", "true"),
-					dsPairs("opnsense_telegraf_settings"),
+					acctest.DataSourcePairs("opnsense_telegraf_settings"),
 					testAccCheckTelegrafStatus("disabled"),
 				),
 			},
@@ -91,7 +92,7 @@ data "opnsense_telegraf_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "interval", "10"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "round_interval", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_settings.test", "metric_batch_size", "1000"),
-					dsPairs("opnsense_telegraf_settings"),
+					acctest.DataSourcePairs("opnsense_telegraf_settings"),
 				),
 			},
 		},

@@ -210,10 +210,11 @@ const settingsDefaults = `
 // even when a step fails, and the last step puts the plugin defaults back.
 func TestAccWebProxySettingsResource(t *testing.T) {
 	proxyPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "proxy/settings/get", "proxy/settings/set", "proxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableSquid,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableSquid),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_web_proxy_settings" "test" {}`,
@@ -239,7 +240,7 @@ func TestAccWebProxySettingsResource(t *testing.T) {
 					resource.TestCheckResourceAttr(settingsType+".test", "forward_transparent_mode", "false"),
 					resource.TestCheckResourceAttr(settingsType+".test", "access_log_enabled", "true"),
 					resource.TestCheckResourceAttr(settingsType+".test", "acl_ssl_ports.#", "1"),
-					dsPairs(settingsType),
+					acctest.DataSourcePairs(settingsType),
 					testAccCheckSquid("running", "127.0.0.1:13128", true),
 				),
 			},
@@ -262,7 +263,7 @@ func TestAccWebProxySettingsResource(t *testing.T) {
 					resource.TestCheckTypeSetElemAttr(settingsType+".test", "auth_methods.*", "Local Database"),
 					resource.TestCheckTypeSetElemAttr(settingsType+".test", "auth_enforce_groups.*", "1999"),
 					resource.TestCheckResourceAttr(settingsType+".test", "auth_processes", "6"),
-					dsPairs(settingsType),
+					acctest.DataSourcePairs(settingsType),
 					testAccCheckSquid("disabled", "127.0.0.1:13128", false),
 				),
 			},
@@ -273,7 +274,7 @@ func TestAccWebProxySettingsResource(t *testing.T) {
 					resource.TestCheckResourceAttr(settingsType+".test", "acl_safe_ports.#", "10"),
 					resource.TestCheckResourceAttr(settingsType+".test", "forward_interfaces.#", "0"),
 					resource.TestCheckResourceAttr(settingsType+".test", "parent_proxy_username", "username"),
-					dsPairs(settingsType),
+					acctest.DataSourcePairs(settingsType),
 					testAccCheckSquid("disabled", "127.0.0.1:13128", false),
 				),
 			},

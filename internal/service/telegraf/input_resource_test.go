@@ -12,10 +12,11 @@ import (
 // reconfigure; the last step puts the test VM's plugin defaults back.
 func TestAccTelegrafInputResource(t *testing.T) {
 	telegrafPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "telegraf/input/get", "telegraf/input/set", "telegraf/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableTelegraf,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableTelegraf),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_telegraf_input" "test" {}`,
@@ -96,7 +97,7 @@ data "opnsense_telegraf_input" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "unbound", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "apcupsd", "true"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "apcupsd_server", "192.0.2.5"),
-					dsPairs("opnsense_telegraf_input"),
+					acctest.DataSourcePairs("opnsense_telegraf_input"),
 					testAccCheckTelegrafStatus("disabled"),
 				),
 			},
@@ -172,7 +173,7 @@ data "opnsense_telegraf_input" "test" {
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "unbound", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "apcupsd", "false"),
 					resource.TestCheckResourceAttr("opnsense_telegraf_input.test", "apcupsd_server", ""),
-					dsPairs("opnsense_telegraf_input"),
+					acctest.DataSourcePairs("opnsense_telegraf_input"),
 				),
 			},
 		},

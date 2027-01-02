@@ -13,9 +13,11 @@ import (
 // reconfigure; the last step puts the test VM's plugin defaults back.
 func TestAccDnscryptProxySettingsResource(t *testing.T) {
 	dnscryptPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "dnscryptproxy/general/get", "dnscryptproxy/general/set", "dnscryptproxy/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		CheckDestroy:             restore,
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_dnscrypt_proxy_settings" "test" {}`,
@@ -79,7 +81,7 @@ data "opnsense_dnscrypt_proxy_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_settings.test", "server_list.#", "2"),
 					resource.TestCheckTypeSetElemAttr("opnsense_dnscrypt_proxy_settings.test", "disabled_server_list.*", "tfacc-c"),
 					resource.TestCheckTypeSetElemAttr("opnsense_dnscrypt_proxy_settings.test", "relay_list.*", "tfacc-relay"),
-					dsPairs("opnsense_dnscrypt_proxy_settings"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_settings"),
 					testAccCheckDnscryptStatus("disabled"),
 				),
 			},
@@ -128,7 +130,7 @@ data "opnsense_dnscrypt_proxy_settings" "test" {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_settings.test", "tls_session_tickets", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_settings.test", "server_list.#", "0"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_settings.test", "proxy", ""),
-					dsPairs("opnsense_dnscrypt_proxy_settings"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_settings"),
 					testAccCheckDnscryptStatus("disabled"),
 				),
 			},

@@ -13,10 +13,11 @@ import (
 // again and CheckDestroy does so even when a step fails.
 func TestAccQuaggaBFDResource(t *testing.T) {
 	quaggaPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "quagga/bfd/get", "quagga/bfd/set", "quagga/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableFRR("bfd"),
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableFRR("bfd")),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_quagga_bfd" "test" {}`,
@@ -29,7 +30,7 @@ func TestAccQuaggaBFDResource(t *testing.T) {
 				Config: testAccQuaggaBFDConfig(true),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_quagga_bfd.test", "enabled", "true"),
-					dsCovPairs("opnsense_quagga_bfd", "enabled"),
+					acctest.DataSourcePairs("opnsense_quagga_bfd", "enabled"),
 					testAccCheckFRRRunningConfig(),
 				),
 			},
@@ -37,7 +38,7 @@ func TestAccQuaggaBFDResource(t *testing.T) {
 				Config: testAccQuaggaBFDConfig(false),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_quagga_bfd.test", "enabled", "false"),
-					dsCovPairs("opnsense_quagga_bfd", "enabled"),
+					acctest.DataSourcePairs("opnsense_quagga_bfd", "enabled"),
 				),
 			},
 		},

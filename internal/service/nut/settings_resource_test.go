@@ -1,11 +1,7 @@
 package nut_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -23,38 +19,9 @@ func nutPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-nut", "/api/nut/settings/get")
 }
 
-// nutAPI calls the OPNsense API directly, for checks the provider can't make.
-func nutAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 func testAccCheckNutDisabled(*terraform.State) error {
-	res, err := nutAPI(http.MethodGet, "nut/service/status", nil)
+	var res map[string]any
+	err := acctest.API(http.MethodGet, "nut/service/status", nil, &res)
 	if err != nil {
 		return err
 	}
@@ -68,10 +35,10 @@ func testAccCheckNutDisabled(*terraform.State) error {
 // from state, and a running NUT shuts the box down on a low battery warning.
 func testAccDisableNut(*terraform.State) error {
 	body := map[string]any{"nut": map[string]any{"general": map[string]string{"enable": "0"}}}
-	if _, err := nutAPI(http.MethodPost, "nut/settings/set", body); err != nil {
+	if err := acctest.API(http.MethodPost, "nut/settings/set", body, nil); err != nil {
 		return err
 	}
-	_, err := nutAPI(http.MethodPost, "nut/service/reconfigure", map[string]any{})
+	err := acctest.API(http.MethodPost, "nut/service/reconfigure", map[string]any{}, nil)
 	return err
 }
 
@@ -112,10 +79,11 @@ data "opnsense_nut_settings" "test" {
 // OPNsense still reporting the service disabled, and puts the VM's values back.
 func TestAccNutSettingsResource(t *testing.T) {
 	nutPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "nut/settings/get", "nut/settings/set", "nut/service/reconfigure")
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableNut,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableNut),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_nut_settings" "test" {}`,

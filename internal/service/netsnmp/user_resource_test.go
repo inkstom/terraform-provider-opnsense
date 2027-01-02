@@ -38,7 +38,7 @@ data "opnsense_snmp_user" "test" {
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "password", "tfaccpass1"),
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "encryption_key", "tfaccenc1"),
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "write_access", "true"),
-					dsPairs("opnsense_snmp_user"),
+					acctest.DataSourcePairs("opnsense_snmp_user"),
 				),
 			},
 			{
@@ -57,7 +57,7 @@ data "opnsense_snmp_user" "test" {
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "username", "tfacc-2"),
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "password", "tfaccpass2"),
 					resource.TestCheckResourceAttr("opnsense_snmp_user.test", "write_access", "false"),
-					dsPairs("opnsense_snmp_user"),
+					acctest.DataSourcePairs("opnsense_snmp_user"),
 				),
 			},
 		},

@@ -1,11 +1,7 @@
 package chrony_test
 
 import (
-	"bytes"
-	"crypto/tls"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -24,39 +20,10 @@ func chronyPreCheck(t *testing.T) {
 	acctest.PluginPreCheck(t, "os-chrony", "/api/chrony/general/get")
 }
 
-// chronyAPI calls the OPNsense API directly, for checks the provider can't make.
-func chronyAPI(method, path string, body any) (map[string]any, error) {
-	var r io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		r = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, os.Getenv("OPNSENSE_URI")+"/api/"+path, r)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-	client := &http.Client{Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-	}}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	out := map[string]any{}
-	return out, json.NewDecoder(resp.Body).Decode(&out)
-}
-
 func testAccCheckChronyStatus(want string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		res, err := chronyAPI(http.MethodGet, "chrony/service/status", nil)
+		var res map[string]any
+		err := acctest.API(http.MethodGet, "chrony/service/status", nil, &res)
 		if err != nil {
 			return err
 		}
@@ -71,7 +38,8 @@ func testAccCheckChronyStatus(want string) resource.TestCheckFunc {
 // chronyc sources as the API reports it.
 func testAccCheckChronySource(peer string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		res, err := chronyAPI(http.MethodGet, "chrony/service/chronysources", nil)
+		var res map[string]any
+		err := acctest.API(http.MethodGet, "chrony/service/chronysources", nil, &res)
 		if err != nil {
 			return err
 		}
@@ -86,10 +54,10 @@ func testAccCheckChronySource(peer string) resource.TestCheckFunc {
 // drops it from state, so a failed step would otherwise leave chronyd running.
 func testAccDisableChrony(*terraform.State) error {
 	body := map[string]any{"general": map[string]string{"enabled": "0"}}
-	if _, err := chronyAPI(http.MethodPost, "chrony/general/set", body); err != nil {
+	if err := acctest.API(http.MethodPost, "chrony/general/set", body, nil); err != nil {
 		return err
 	}
-	_, err := chronyAPI(http.MethodPost, "chrony/service/reconfigure", map[string]any{})
+	err := acctest.API(http.MethodPost, "chrony/service/reconfigure", map[string]any{}, nil)
 	return err
 }
 
@@ -99,6 +67,7 @@ func testAccDisableChrony(*terraform.State) error {
 // from chronyc sources.
 func TestAccChronySettingsResource(t *testing.T) {
 	chronyPreCheck(t)
+	restore := acctest.SnapshotSettings(t, "chrony/general/get", "chrony/general/set", "chrony/service/reconfigure")
 
 	config := func(body string) string {
 		return `
@@ -113,7 +82,7 @@ data "opnsense_chrony_settings" "test" {
 	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
-		CheckDestroy:             testAccDisableChrony,
+		CheckDestroy:             resource.ComposeAggregateTestCheckFunc(restore, testAccDisableChrony),
 		Steps: []resource.TestStep{
 			{
 				Config:             `resource "opnsense_chrony_settings" "test" {}`,

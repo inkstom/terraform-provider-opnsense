@@ -1,14 +1,12 @@
 package unbound_test
 
 import (
-	"bytes"
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 
+	"github.com/browningluke/terraform-provider-opnsense/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -18,25 +16,11 @@ import (
 // address as name is a PTR lookup.
 func testAccCheckDNSAnswer(name, qtype, want string, present bool) resource.TestCheckFunc {
 	return func(*terraform.State) error {
-		body, _ := json.Marshal(map[string]any{"dns": map[string]any{"settings": map[string]string{"server": "127.0.0.1", "hostname": name}}})
-		req, err := http.NewRequest(http.MethodPost, os.Getenv("OPNSENSE_URI")+"/api/diagnostics/dns_diagnostics/set", bytes.NewReader(body))
-		if err != nil {
-			return err
-		}
-		req.Header.Set("Content-Type", "application/json")
-		req.SetBasicAuth(os.Getenv("OPNSENSE_API_KEY"), os.Getenv("OPNSENSE_API_SECRET"))
-		client := &http.Client{Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: os.Getenv("OPNSENSE_ALLOW_INSECURE") == "true"},
-		}}
-		resp, err := client.Do(req)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
+		body := map[string]any{"dns": map[string]any{"settings": map[string]string{"server": "127.0.0.1", "hostname": name}}}
 		var out struct {
 			Response map[string]json.RawMessage `json:"response"`
 		}
-		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		if err := acctest.API(http.MethodPost, "diagnostics/dns_diagnostics/set", body, &out); err != nil {
 			return err
 		}
 		var answers struct {

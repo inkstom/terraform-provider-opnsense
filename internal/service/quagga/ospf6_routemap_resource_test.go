@@ -11,7 +11,7 @@ func TestAccQuaggaOSPF6RouteMapResource(t *testing.T) {
 	quaggaPreCheck(t)
 
 	const res = "opnsense_quagga_ospf6_routemap.test"
-	pairs := dsCovPairs("opnsense_quagga_ospf6_routemap", "action", "enabled", "name", "prefix_lists.#", "route_map_id", "set")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6_routemap", "action", "enabled", "name", "prefix_lists.#", "route_map_id", "set")
 	minimal := testAccQuaggaOSPF6RouteMapConfig(`name         = "tfacc-ospf6-rm"
   route_map_id = 10`)
 	resource.Test(t, resource.TestCase{

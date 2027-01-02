@@ -13,7 +13,7 @@ import (
 func TestAccQuaggaBFDNeighborResource(t *testing.T) {
 	quaggaPreCheck(t)
 
-	pairs := dsCovPairs("opnsense_quagga_bfd_neighbor", "description", "detect_multiplier", "enabled", "interface", "local_ip", "multi_hop", "peer_ip", "receive_interval", "transmit_interval")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_bfd_neighbor", "description", "detect_multiplier", "enabled", "interface", "local_ip", "multi_hop", "peer_ip", "receive_interval", "transmit_interval")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy:             testAccDisableFRR("bfd"),
