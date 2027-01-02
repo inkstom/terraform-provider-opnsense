@@ -278,6 +278,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nginx/General`                | ✅        | ✅           |
 | `Nginx/Upstream Server`        | ✅        | ✅           |
 | `Nginx/Upstream`               | ✅        | ✅           |
+| `Nginx/Location`               | ✅        | ✅           |
 | `Nginx/Syslog Target`          | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
