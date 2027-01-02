@@ -16,6 +16,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(homeServerDefinition),
 		generic.NewResource(homeServerPoolDefinition),
 		generic.NewResource(realmDefinition),
+		generic.NewResource(dhcpPoolDefinition),
 	}
 }
 
@@ -27,5 +28,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(homeServerDefinition),
 		generic.NewDataSource(homeServerPoolDefinition),
 		generic.NewDataSource(realmDefinition),
+		generic.NewDataSource(dhcpPoolDefinition),
 	}
 }

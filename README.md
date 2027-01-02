@@ -253,6 +253,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Firewallmap/Settings`         | ✅        | ✅           |
 | `Freeradius/Avpair`            | ✅        | ✅           |
 | `Freeradius/Client`            | ✅        | ✅           |
+| `Freeradius/Dhcp`              | ✅        | ✅           |
 | `Freeradius/Proxy/Homeserver`  | ✅        | ✅           |
 | `Freeradius/Proxy/Homeserverpool` | ✅        | ✅           |
 | `Freeradius/Proxy/Realm`       | ✅        | ✅           |
