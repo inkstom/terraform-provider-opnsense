@@ -59,10 +59,6 @@ func optString(desc string, v ...validator.String) schema.StringAttribute {
 }
 
 func optStringDefault(desc, def string, v ...validator.String) schema.StringAttribute {
-	shown := def
-	if def == "" {
-		shown = `""`
-	}
-	return schema.StringAttribute{MarkdownDescription: desc + " Defaults to `" + shown + "`.",
+	return schema.StringAttribute{MarkdownDescription: desc + " Defaults to `\"" + def + "\"`.",
 		Optional: true, Computed: true, Default: stringdefault.StaticString(def), Validators: v}
 }

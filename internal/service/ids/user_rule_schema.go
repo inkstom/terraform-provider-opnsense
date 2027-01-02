@@ -51,7 +51,7 @@ func userRuleResourceSchema() schema.Schema {
 			"fingerprint": optString("The SSL fingerprint, for example \"B5:E1:B3:70:5E:7C:FF:EB:92:C4:29:E5:5B:AC:2F:AE:70:17:E9:9E\".",
 				stringvalidator.RegexMatches(regexp.MustCompile(`^([0-9a-fA-F:]{59})?$`), "must be a 59 character long hex value")),
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Set action to perform here, only used when in IPS mode. One of `alert`, `drop`, `pass`. Defaults to `alert`.",
+				MarkdownDescription: "Set action to perform here, only used when in IPS mode. One of `alert`, `drop`, `pass`. Defaults to `\"alert\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("alert"),

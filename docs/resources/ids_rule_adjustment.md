@@ -34,7 +34,7 @@ resource "opnsense_ids_rule_adjustment" "quiet" {
 
 ### Optional
 
-- `action` (String) Rule configured action. One of `alert`, `drop`. Defaults to `alert`.
+- `action` (String) Rule configured action. One of `alert`, `drop`. Defaults to `"alert"`.
 - `enabled` (Boolean) Enable this rule (`false` disables it). Defaults to `true`.
 
 ### Read-Only

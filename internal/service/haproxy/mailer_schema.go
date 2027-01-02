@@ -66,7 +66,7 @@ func mailerResourceSchema() schema.Schema {
 				Required:            true,
 			},
 			"log_level": schema.StringAttribute{
-				MarkdownDescription: "Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `alert`.",
+				MarkdownDescription: "Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `\"alert\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("alert"),

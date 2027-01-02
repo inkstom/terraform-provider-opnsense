@@ -43,7 +43,7 @@ func ruleAdjustmentResourceSchema() schema.Schema {
 				Default:             booldefault.StaticBool(true),
 			},
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Rule configured action. One of `alert`, `drop`. Defaults to `alert`.",
+				MarkdownDescription: "Rule configured action. One of `alert`, `drop`. Defaults to `\"alert\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("alert"),

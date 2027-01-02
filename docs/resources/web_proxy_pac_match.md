@@ -30,8 +30,8 @@ resource "opnsense_web_proxy_pac_match" "internal" {
 
 ### Optional
 
-- `date_from` (String) Enter the first month. One of `JAN`, `FEB`, `MAR`, `APR`, `MAY`, `JUN`, `JUL`, `AUG`, `SEP`, `OCT`, `NOV`, `DEC`. Defaults to `JAN`.
-- `date_to` (String) Enter the last month (maximum December, minimum January or From Month). One of `JAN`, `FEB`, `MAR`, `APR`, `MAY`, `JUN`, `JUL`, `AUG`, `SEP`, `OCT`, `NOV`, `DEC`. Defaults to `DEC`.
+- `date_from` (String) Enter the first month. One of `JAN`, `FEB`, `MAR`, `APR`, `MAY`, `JUN`, `JUL`, `AUG`, `SEP`, `OCT`, `NOV`, `DEC`. Defaults to `"JAN"`.
+- `date_to` (String) Enter the last month (maximum December, minimum January or From Month). One of `JAN`, `FEB`, `MAR`, `APR`, `MAY`, `JUN`, `JUL`, `AUG`, `SEP`, `OCT`, `NOV`, `DEC`. Defaults to `"DEC"`.
 - `description` (String) Enter a description for this match. Defaults to `""`.
 - `domain_level_from` (Number) Enter the minimum amount of dots in the domain name. `-1` leaves it empty. Defaults to `-1`.
 - `domain_level_to` (Number) Enter the maximum amount of dots in the domain name. `-1` leaves it empty. Defaults to `-1`.
@@ -41,8 +41,8 @@ resource "opnsense_web_proxy_pac_match" "internal" {
 - `time_from` (Number) Enter start hour (minimum 0). `-1` leaves it empty. Defaults to `-1`.
 - `time_to` (Number) Enter the end time (maximum 23, minimum 0 or start time). `-1` leaves it empty. Defaults to `-1`.
 - `url` (String) Enter a URL pattern like forum.opnsense.org/index*. Defaults to `""`.
-- `weekday_from` (String) Enter the first day of the week. One of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`. Defaults to `MON`.
-- `weekday_to` (String) Enter the last day of the week. One of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`. Defaults to `SUN`.
+- `weekday_from` (String) Enter the first day of the week. One of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`. Defaults to `"MON"`.
+- `weekday_to` (String) Enter the last day of the week. One of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`. Defaults to `"SUN"`.
 
 ### Read-Only
 

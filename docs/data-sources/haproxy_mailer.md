@@ -29,7 +29,7 @@ data "opnsense_haproxy_mailer" "example" {
 - `description` (String) Choose a optional description for this mailer configuration. Defaults to `""`.
 - `enabled` (Boolean) Enable this mailer configuration. Defaults to `true`.
 - `hostname` (String) Declare the to hostname address to be used when communicating with mailers. Defaults to `""`.
-- `log_level` (String) Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `alert`.
+- `log_level` (String) Declare the maximum log level of messages for which email alerts will be sent. This acts as a filter on the sending of email alerts. One of `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug`. Defaults to `"alert"`.
 - `mail_servers` (Set of String) Add mailservers to this mailer configuration, i.e. 192.168.1.1:25.
 - `name` (String) Choose a name for this mailer configuration.
 - `recipient` (String) Declare both the recipient address in the envelope and to address in the header of email alerts.

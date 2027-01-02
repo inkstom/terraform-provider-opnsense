@@ -18,7 +18,7 @@ Intrusion detection rule adjustment (Services > Intrusion Detection > Policy > R
 
 ### Read-Only
 
-- `action` (String) Rule configured action. One of `alert`, `drop`. Defaults to `alert`.
+- `action` (String) Rule configured action. One of `alert`, `drop`. Defaults to `"alert"`.
 - `enabled` (Boolean) Enable this rule (`false` disables it). Defaults to `true`.
 - `sid` (Number) Signature ID (`sid`) of the rule to adjust.
 

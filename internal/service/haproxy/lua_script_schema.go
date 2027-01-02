@@ -53,7 +53,7 @@ func luaScriptResourceSchema() schema.Schema {
 				Default:             booldefault.StaticBool(true),
 			},
 			"filename_scheme": schema.StringAttribute{
-				MarkdownDescription: "Specify the filename scheme for this Lua script: `id` (a random ID) or `name` (the specified name). Usually using the ID is sufficient and the most fail-safe approach. However, when using Lua's \"require\" function this approach will not work and it becomes necessary to use the specified name as filename. In this case all non-alphanumeric characters are removed from the filename. Note that this may cause issues when creating multiple Lua scripts with the same name. Defaults to `id`.",
+				MarkdownDescription: "Specify the filename scheme for this Lua script: `id` (a random ID) or `name` (the specified name). Usually using the ID is sufficient and the most fail-safe approach. However, when using Lua's \"require\" function this approach will not work and it becomes necessary to use the specified name as filename. In this case all non-alphanumeric characters are removed from the filename. Note that this may cause issues when creating multiple Lua scripts with the same name. Defaults to `\"id\"`.",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("id"),

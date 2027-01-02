@@ -21,7 +21,7 @@ A HAProxy Lua script. OPNsense exports it to `/tmp/haproxy/lua` and leaves that 
 - `content` (String) The content of the Lua script.
 - `description` (String) Description for this Lua script. Defaults to `""`.
 - `enabled` (Boolean) Enable this Lua script. Defaults to `true`.
-- `filename_scheme` (String) Specify the filename scheme for this Lua script: `id` (a random ID) or `name` (the specified name). Usually using the ID is sufficient and the most fail-safe approach. However, when using Lua's "require" function this approach will not work and it becomes necessary to use the specified name as filename. In this case all non-alphanumeric characters are removed from the filename. Note that this may cause issues when creating multiple Lua scripts with the same name. Defaults to `id`.
+- `filename_scheme` (String) Specify the filename scheme for this Lua script: `id` (a random ID) or `name` (the specified name). Usually using the ID is sufficient and the most fail-safe approach. However, when using Lua's "require" function this approach will not work and it becomes necessary to use the specified name as filename. In this case all non-alphanumeric characters are removed from the filename. Note that this may cause issues when creating multiple Lua scripts with the same name. Defaults to `"id"`.
 - `name` (String) Name to identify this Lua script.
 - `preload` (Boolean) Whether HAProxy should load and execute this Lua script on startup. This is the default behaviour. However, if this Lua script is included by other Lua scripts using the "require" function, then preloading should be disabled to avoid HAProxy errors. Defaults to `true`.
 

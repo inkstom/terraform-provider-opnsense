@@ -35,7 +35,7 @@ resource "opnsense_ids_user_rule" "bad_cert" {
 
 ### Optional
 
-- `action` (String) Set action to perform here, only used when in IPS mode. One of `alert`, `drop`, `pass`. Defaults to `alert`.
+- `action` (String) Set action to perform here, only used when in IPS mode. One of `alert`, `drop`, `pass`. Defaults to `"alert"`.
 - `bypass` (Boolean) Set bypass keyword. Increases traffic throughput. Suricata reads a packet, decodes it, checks it in the flow table. If the corresponding flow is local bypassed then it simply skips all streaming, detection and output and the packet goes directly out in IDS mode and to verdict in IPS mode. Defaults to `false`.
 - `destination` (String) Set the destination IP or network to match. Leave this field empty for using "any". Defaults to `""`.
 - `enabled` (Boolean) Enable this fingerprint rule. Defaults to `true`.
