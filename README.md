@@ -256,6 +256,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Freeradius/Dhcp`              | ✅        | ✅           |
 | `Freeradius/Eap`               | ✅        | ✅           |
 | `Freeradius/General`           | ✅        | ✅           |
+| `Freeradius/Ldap`              | ✅        | ✅           |
 | `Freeradius/Ldapgroup`         | ✅        | ✅           |
 | `Freeradius/Lease`             | ✅        | ✅           |
 | `Freeradius/Proxy/Homeserver`  | ✅        | ✅           |
