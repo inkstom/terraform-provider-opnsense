@@ -33,7 +33,7 @@ resource "opnsense_tailscale_subnet" "test" {
 					resource.TestCheckResourceAttrSet(r, "id"),
 					resource.TestCheckResourceAttr(r, "subnet", "192.0.2.0/24"),
 					resource.TestCheckResourceAttr(r, "description", "tfacc-tailscale-subnet"),
-					dsPairs("opnsense_tailscale_subnet"),
+					acctest.DataSourcePairs("opnsense_tailscale_subnet"),
 				),
 			},
 			{
@@ -51,7 +51,7 @@ resource "opnsense_tailscale_subnet" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(r, "subnet", "2001:db8:42::/48"),
 					resource.TestCheckResourceAttr(r, "description", ""),
-					dsPairs("opnsense_tailscale_subnet"),
+					acctest.DataSourcePairs("opnsense_tailscale_subnet"),
 				),
 			},
 		},

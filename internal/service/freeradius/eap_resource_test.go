@@ -46,7 +46,7 @@ data "opnsense_freeradius_eap" "test" {
 					resource.TestCheckResourceAttr("opnsense_freeradius_eap.test", "pwd_server_id", "tfacc@example.com"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_eap.test", "tls_min_version", "1.2"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_eap.test", "ca_certificates.#", "0"),
-					dsPairs("opnsense_freeradius_eap"),
+					acctest.DataSourcePairs("opnsense_freeradius_eap"),
 				),
 			},
 			{
@@ -72,7 +72,7 @@ data "opnsense_freeradius_eap" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_freeradius_eap.test", "default_eap_type", "md5"),
 					resource.TestCheckResourceAttr("opnsense_freeradius_eap.test", "tls_max_version", "1.3"),
-					dsPairs("opnsense_freeradius_eap"),
+					acctest.DataSourcePairs("opnsense_freeradius_eap"),
 				),
 			},
 		},

@@ -62,29 +62,6 @@ func testAccDisableFreeradius(*terraform.State) error {
 	return err
 }
 
-// dsPairs pairs every attribute in the data source's state (which covers set
-// elements) with the resource.
-func dsPairs(typ string) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		d := "data." + typ + ".test"
-		ds, ok := s.RootModule().Resources[d]
-		if !ok {
-			return fmt.Errorf("%s not found in state", d)
-		}
-		keys := []string{"id"}
-		for k := range ds.Primary.Attributes {
-			if k != "%" {
-				keys = append(keys, k)
-			}
-		}
-		var checks []resource.TestCheckFunc
-		for _, k := range keys {
-			checks = append(checks, resource.TestCheckResourceAttrPair(d, k, typ+".test", k))
-		}
-		return resource.ComposeAggregateTestCheckFunc(checks...)(s)
-	}
-}
-
 // withDataSource appends the data source that reads the resource back.
 func withDataSource(typ, body string) string {
 	return fmt.Sprintf("%s\n\ndata %q \"test\" {\n  id = %s.test.id\n}\n", body, typ, typ)
@@ -105,7 +82,7 @@ func testAccObject(t *testing.T, typ, extra string, steps ...map[string]string) 
 				checks = append(checks, resource.TestCheckResourceAttr(full+".test", k, v))
 			}
 		}
-		checks = append(checks, dsPairs(full))
+		checks = append(checks, acctest.DataSourcePairs(full))
 		ts = append(ts, resource.TestStep{
 			Config: withDataSource(full, fmt.Sprintf("%s\nresource %q \"test\" {\n%s\n}", extra, full, s[""])),
 			Check:  resource.ComposeAggregateTestCheckFunc(checks...),

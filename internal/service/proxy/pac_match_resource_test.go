@@ -48,7 +48,7 @@ func TestAccWebProxyPacMatchResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "date_to", "OCT"),
 					resource.TestCheckResourceAttr(typ+".test", "weekday_from", "TUE"),
 					resource.TestCheckResourceAttr(typ+".test", "weekday_to", "FRI"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 			{
@@ -70,7 +70,7 @@ func TestAccWebProxyPacMatchResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "date_to", "DEC"),
 					resource.TestCheckResourceAttr(typ+".test", "weekday_from", "MON"),
 					resource.TestCheckResourceAttr(typ+".test", "weekday_to", "SUN"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

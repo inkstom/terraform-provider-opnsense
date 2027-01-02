@@ -24,7 +24,7 @@ func TestAccDnscryptProxyWhitelistResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "name", "*.tfacc.example.com"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "description", "tf-acc"),
-					dsPairs("opnsense_dnscrypt_proxy_whitelist"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_whitelist"),
 				),
 			},
 			{
@@ -39,7 +39,7 @@ func TestAccDnscryptProxyWhitelistResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "name", "ads.tfacc.*"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_whitelist.test", "description", ""),
-					dsPairs("opnsense_dnscrypt_proxy_whitelist"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_whitelist"),
 				),
 			},
 		},

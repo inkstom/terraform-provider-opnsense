@@ -199,7 +199,7 @@ func TestAccNginxObjects(t *testing.T) {
 
 	var dsPairs []resource.TestCheckFunc
 	for _, typ := range objectTypes {
-		dsPairs = append(dsPairs, dsCovPairs(typ))
+		dsPairs = append(dsPairs, acctest.DataSourcePairs(typ))
 	}
 	steps := []resource.TestStep{
 		{

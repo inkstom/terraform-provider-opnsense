@@ -67,7 +67,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
   bot_user_agents               = ["Nmap", "sqlmap"]
   headers_more                  = true`),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_nginx_settings"),
+					acctest.DataSourcePairs("opnsense_nginx_settings"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "worker_connections", "2048"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "autoblock_response", "444"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "bot_user_agents.#", "2"),
@@ -102,7 +102,7 @@ func TestAccNginxSettingsResource(t *testing.T) {
   bot_user_agents               = %s
   headers_more                  = false`, bots)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					dsCovPairs("opnsense_nginx_settings"),
+					acctest.DataSourcePairs("opnsense_nginx_settings"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "keepalive_timeout", "-1"),
 					resource.TestCheckResourceAttr("opnsense_nginx_settings.test", "bot_user_agents.#", fmt.Sprint(len(defaultBots))),
 					testAccCheckNginxConfig("worker_connections 1024;"),

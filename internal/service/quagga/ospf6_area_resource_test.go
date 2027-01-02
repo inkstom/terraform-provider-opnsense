@@ -11,7 +11,7 @@ func TestAccQuaggaOSPF6AreaResource(t *testing.T) {
 	quaggaFRR2PreCheck(t)
 
 	const res = "opnsense_quagga_ospf6_area.test"
-	pairs := dsCovPairs("opnsense_quagga_ospf6_area", "area_id", "enabled", "prefix_list_in", "prefix_list_out", "ranges.#", "type")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6_area", "area_id", "enabled", "prefix_list_in", "prefix_list_out", "ranges.#", "type")
 	minimal := testAccQuaggaOSPF6AreaConfig(`area_id = "0.0.0.1"`)
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,

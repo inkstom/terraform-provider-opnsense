@@ -87,29 +87,6 @@ func flatten(v any) string {
 	return strings.Join(keys, ",")
 }
 
-// dsPairs pairs every attribute in the data source's state (which covers set
-// elements) with the resource.
-func dsPairs(typ string) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		d := "data." + typ + ".test"
-		ds, ok := s.RootModule().Resources[d]
-		if !ok {
-			return fmt.Errorf("%s not found in state", d)
-		}
-		keys := []string{"id"}
-		for k := range ds.Primary.Attributes {
-			if k != "%" {
-				keys = append(keys, k)
-			}
-		}
-		var checks []resource.TestCheckFunc
-		for _, k := range keys {
-			checks = append(checks, resource.TestCheckResourceAttrPair(d, k, typ+".test", k))
-		}
-		return resource.ComposeAggregateTestCheckFunc(checks...)(s)
-	}
-}
-
 // objectConfig renders one object resource plus its data source.
 func objectConfig(typ, body string) string {
 	return fmt.Sprintf(`
@@ -131,7 +108,7 @@ type objectStep struct {
 }
 
 func (o objectStep) check(typ string) resource.TestCheckFunc {
-	checks := []resource.TestCheckFunc{dsPairs(typ)}
+	checks := []resource.TestCheckFunc{acctest.DataSourcePairs(typ)}
 	for k, v := range o.attrs {
 		checks = append(checks, resource.TestCheckResourceAttr(typ+".test", k, v))
 	}

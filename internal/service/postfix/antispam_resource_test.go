@@ -40,7 +40,7 @@ data "opnsense_postfix_antispam" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(typ+".test", "rspamd_enabled", "true"),
 					resource.TestCheckResourceAttr(typ+".test", "milter_default_action", "tempfail"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 					testAccCheckPostfixStatus("disabled"),
 				),
 			},
@@ -58,7 +58,7 @@ data "opnsense_postfix_antispam" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(typ+".test", "rspamd_enabled", "false"),
 					resource.TestCheckResourceAttr(typ+".test", "milter_default_action", "accept"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

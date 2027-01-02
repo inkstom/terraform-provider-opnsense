@@ -24,7 +24,7 @@ data "opnsense_quagga_ospf6" "test" {
 }
 `
 	}
-	pairs := dsCovPairs("opnsense_quagga_ospf6", "carp_demote", "enabled", "originate", "originate_always", "originate_metric", "router_id")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6", "carp_demote", "enabled", "originate", "originate_always", "originate_metric", "router_id")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		Steps: []resource.TestStep{

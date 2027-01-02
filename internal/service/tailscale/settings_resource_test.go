@@ -58,7 +58,7 @@ data "opnsense_tailscale_settings" "test" {
 					resource.TestCheckResourceAttr(r, "accept_subnet_routes", "true"),
 					resource.TestCheckResourceAttr(r, "ssh_enabled", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "false"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 					testAccCheckTailscaleDisabled,
 				),
 			},
@@ -73,7 +73,7 @@ data "opnsense_tailscale_settings" "test" {
 					resource.TestCheckResourceAttr(r, "login_timeout", "10"),
 					resource.TestCheckResourceAttr(r, "ssh_enabled", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "false"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 				),
 			},
 			{
@@ -91,7 +91,7 @@ data "opnsense_tailscale_settings" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(r, "accept_dns", "true"),
 					resource.TestCheckResourceAttr(r, "snat_subnet_routes", "true"),
-					dsPairs("opnsense_tailscale_settings"),
+					acctest.DataSourcePairs("opnsense_tailscale_settings"),
 					testAccCheckTailscaleDisabled,
 				),
 			},

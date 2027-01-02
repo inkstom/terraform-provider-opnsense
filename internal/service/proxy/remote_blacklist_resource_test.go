@@ -32,7 +32,7 @@ func TestAccWebProxyRemoteBlacklistResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "password", "tfacc pass"),
 					resource.TestCheckResourceAttr(typ+".test", "verify_ssl", "false"),
 					resource.TestCheckResourceAttr(typ+".test", "description", "tfacc blacklist"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 			{
@@ -51,7 +51,7 @@ func TestAccWebProxyRemoteBlacklistResource(t *testing.T) {
 					resource.TestCheckResourceAttr(typ+".test", "username", ""),
 					resource.TestCheckResourceAttr(typ+".test", "password", ""),
 					resource.TestCheckResourceAttr(typ+".test", "verify_ssl", "true"),
-					dsPairs(typ),
+					acctest.DataSourcePairs(typ),
 				),
 			},
 		},

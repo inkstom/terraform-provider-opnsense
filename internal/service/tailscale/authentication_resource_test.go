@@ -43,7 +43,7 @@ data "opnsense_tailscale_authentication" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(r, "login_server", "https://192.0.2.10"),
 					resource.TestCheckResourceAttr(r, "pre_auth_key", "tskey-auth-tfacc-fake"),
-					dsPairs("opnsense_tailscale_authentication"),
+					acctest.DataSourcePairs("opnsense_tailscale_authentication"),
 					testAccCheckTailscaleDisabled,
 				),
 			},
@@ -55,7 +55,7 @@ data "opnsense_tailscale_authentication" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(r, "login_server", "https://controlplane.tailscale.com"),
 					resource.TestCheckResourceAttr(r, "pre_auth_key", ""),
-					dsPairs("opnsense_tailscale_authentication"),
+					acctest.DataSourcePairs("opnsense_tailscale_authentication"),
 				),
 			},
 			{

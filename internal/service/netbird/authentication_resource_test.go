@@ -78,7 +78,7 @@ data "opnsense_netbird_authentication" "test" {
 					resource.TestCheckNoResourceAttr(r, "setup_key_wo"),
 					resource.TestCheckResourceAttr(r, "setup_key_wo_version", "1"),
 					testAccCheckNetbirdSetupKeyPrefix(key),
-					dsPairs("opnsense_netbird_authentication"),
+					acctest.DataSourcePairs("opnsense_netbird_authentication"),
 					resource.TestCheckNoResourceAttr("data.opnsense_netbird_authentication.test", "setup_key_wo"),
 					testAccCheckNetbirdDisabled,
 				),
@@ -101,7 +101,7 @@ data "opnsense_netbird_authentication" "test" {
 					resource.TestCheckResourceAttr(r, "management_url", "https://api.netbird.io"),
 					resource.TestCheckNoResourceAttr(r, "setup_key_wo_version"),
 					testAccCheckNetbirdSetupKeyPrefix(key),
-					dsPairs("opnsense_netbird_authentication"),
+					acctest.DataSourcePairs("opnsense_netbird_authentication"),
 				),
 			},
 			{

@@ -11,7 +11,7 @@ func TestAccQuaggaOSPF6RedistributionResource(t *testing.T) {
 	quaggaPreCheck(t)
 
 	const res = "opnsense_quagga_ospf6_redistribution.test"
-	pairs := dsCovPairs("opnsense_quagga_ospf6_redistribution", "description", "enabled", "redistribute", "route_map")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6_redistribution", "description", "enabled", "redistribute", "route_map")
 	// No attributes at all: every one has a default.
 	minimal := testAccQuaggaOSPF6RedistributionConfig(``)
 	resource.Test(t, resource.TestCase{

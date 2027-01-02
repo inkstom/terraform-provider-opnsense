@@ -15,7 +15,7 @@ import (
 func TestAccQuaggaRIPResource(t *testing.T) {
 	quaggaPreCheck(t)
 
-	pairs := dsCovPairs("opnsense_quagga_rip", "default_metric", "enabled", "networks.#", "passive_interfaces.#", "redistribute.#", "version")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_rip", "default_metric", "enabled", "networks.#", "passive_interfaces.#", "redistribute.#", "version")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy:             testAccDisableFRR("rip"),

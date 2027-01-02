@@ -29,7 +29,7 @@ func TestAccQuaggaBFDResource(t *testing.T) {
 				Config: testAccQuaggaBFDConfig(true),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_quagga_bfd.test", "enabled", "true"),
-					dsCovPairs("opnsense_quagga_bfd", "enabled"),
+					acctest.DataSourcePairs("opnsense_quagga_bfd", "enabled"),
 					testAccCheckFRRRunningConfig(),
 				),
 			},
@@ -37,7 +37,7 @@ func TestAccQuaggaBFDResource(t *testing.T) {
 				Config: testAccQuaggaBFDConfig(false),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("opnsense_quagga_bfd.test", "enabled", "false"),
-					dsCovPairs("opnsense_quagga_bfd", "enabled"),
+					acctest.DataSourcePairs("opnsense_quagga_bfd", "enabled"),
 				),
 			},
 		},

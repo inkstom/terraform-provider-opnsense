@@ -14,7 +14,7 @@ import (
 func TestAccQuaggaGeneralResource(t *testing.T) {
 	quaggaPreCheck(t)
 
-	pairs := dsCovPairs("opnsense_quagga_general", "carp_failover", "enabled", "firewall_rules", "log_level", "logging", "manual_config", "profile", "snmp_agentx")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_general", "carp_failover", "enabled", "firewall_rules", "log_level", "logging", "manual_config", "profile", "snmp_agentx")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		CheckDestroy:             testAccDisableFRR(),

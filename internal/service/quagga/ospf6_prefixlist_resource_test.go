@@ -12,7 +12,7 @@ func TestAccQuaggaOSPF6PrefixListResource(t *testing.T) {
 	quaggaPreCheck(t)
 
 	const res = "opnsense_quagga_ospf6_prefixlist.test"
-	pairs := dsCovPairs("opnsense_quagga_ospf6_prefixlist", "action", "enabled", "name", "network", "number")
+	pairs := acctest.DataSourcePairs("opnsense_quagga_ospf6_prefixlist", "action", "enabled", "name", "network", "number")
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
 		Steps: []resource.TestStep{

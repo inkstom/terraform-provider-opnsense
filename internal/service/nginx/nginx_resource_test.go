@@ -128,7 +128,7 @@ func TestAccNginxReverseProxy(t *testing.T) {
 
 	var dsPairs []resource.TestCheckFunc
 	for _, typ := range reverseProxyTypes {
-		dsPairs = append(dsPairs, dsCovPairs(typ))
+		dsPairs = append(dsPairs, acctest.DataSourcePairs(typ))
 	}
 	var imports []resource.TestStep
 	for _, typ := range reverseProxyTypes {

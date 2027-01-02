@@ -24,7 +24,7 @@ func TestAccDnscryptProxyServerResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "enabled", "false"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "name", "tfacc"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "stamp", "AQcAAAAAAAAADTE5Mi4wLjIuMTo4NDQz"),
-					dsPairs("opnsense_dnscrypt_proxy_server"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_server"),
 				),
 			},
 			{
@@ -40,7 +40,7 @@ func TestAccDnscryptProxyServerResource(t *testing.T) {
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "enabled", "true"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "name", "tfacc-2"),
 					resource.TestCheckResourceAttr("opnsense_dnscrypt_proxy_server.test", "stamp", "AQcAAAAAAAAAEjE5OC41MS4xMDAuMTo4NDQz"),
-					dsPairs("opnsense_dnscrypt_proxy_server"),
+					acctest.DataSourcePairs("opnsense_dnscrypt_proxy_server"),
 				),
 			},
 		},
