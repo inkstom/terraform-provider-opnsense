@@ -18,6 +18,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(syslogTargetDefinition),
 		generic.NewResource(tlsFingerprintDefinition),
 		generic.NewResource(limitZoneDefinition),
+		generic.NewResource(cachePathDefinition),
 	}
 }
 
@@ -31,5 +32,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(syslogTargetDefinition),
 		generic.NewDataSource(tlsFingerprintDefinition),
 		generic.NewDataSource(limitZoneDefinition),
+		generic.NewDataSource(cachePathDefinition),
 	}
 }

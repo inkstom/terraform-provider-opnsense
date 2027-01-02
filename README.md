@@ -283,6 +283,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Nginx/Syslog Target`          | ✅        | ✅           |
 | `Nginx/TLS Fingerprint`        | ✅        | ✅           |
 | `Nginx/Limit Zone`             | ✅        | ✅           |
+| `Nginx/Cache Path`             | ✅        | ✅           |
 | `Nodeexporter/General`         | ✅        | ✅           |
 | `Ntopng/General`               | ✅        | ✅           |
 | `Nut/Settings`                 | ✅        | ✅           |
