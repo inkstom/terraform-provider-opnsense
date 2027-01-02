@@ -311,6 +311,7 @@ The following is a non-exhaustive list of the plugin APIs OPNsense supports. The
 | `Postfix/Recipient BCC`        | ✅        | ✅           |
 | `Postfix/Sender`               | ✅        | ✅           |
 | `Postfix/Sender BCC`           | ✅        | ✅           |
+| `Postfix/Sender Canonical`     | ✅        | ✅           |
 | `Proxy/Settings`               | ✅        | ✅           |
 | `Proxy/Settings/Remote Blacklist` | ✅        | ✅           |
 | `Proxy/Settings/PAC Proxy`     | ✅        | ✅           |
