@@ -142,8 +142,9 @@ This provider is actively expanding to cover the OPNsense API. The tables below 
 | `Hostdiscovery/Settings`         | ✅        | ✅           |
 | `IDS/Settings`                   | ✅        | ✅           |
 | `IDS/Settings/Policy`            | ✅        | ✅           |
-| `IDS/Settings/Rule`              | ❌        | ❌           |
+| `IDS/Settings/Rule Adjustment`   | ✅        | ✅           |
 | `IDS/Settings/Ruleset`           | ✅        | ✅           |
+| `IDS/Settings/User Rule`         | ✅        | ✅           |
 | `Interfaces/Assignment`          | ✅        | ✅           |
 | `Interfaces/Bridge`              | ✅        | ✅           |
 | `Interfaces/Gif`                 | ✅        | ✅           |

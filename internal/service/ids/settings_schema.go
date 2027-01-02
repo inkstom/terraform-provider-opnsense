@@ -1,10 +1,13 @@
 package ids
 
 import (
+	"fmt"
+
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/ids"
 	"github.com/browningluke/terraform-provider-opnsense/internal/tools"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
@@ -34,6 +37,18 @@ type settingsResourceModel struct {
 	LogSaveCount      types.Int64  `tfsdk:"log_save_count"`
 	LogPayload        types.Bool   `tfsdk:"log_payload"`
 
+	DetectProfile           types.String `tfsdk:"detect_profile"`
+	DetectToClientGroups    types.Int64  `tfsdk:"detect_toclient_groups"`
+	DetectToServerGroups    types.Int64  `tfsdk:"detect_toserver_groups"`
+	EveHTTPEnabled          types.Bool   `tfsdk:"eve_http_enabled"`
+	EveHTTPExtended         types.Bool   `tfsdk:"eve_http_extended"`
+	EveHTTPDumpAllHeaders   types.String `tfsdk:"eve_http_dump_all_headers"`
+	EveTLSEnabled           types.Bool   `tfsdk:"eve_tls_enabled"`
+	EveTLSExtended          types.Bool   `tfsdk:"eve_tls_extended"`
+	EveTLSSessionResumption types.Bool   `tfsdk:"eve_tls_session_resumption"`
+	EveTLSCustom            types.Set    `tfsdk:"eve_tls_custom"`
+	EveQUICEnabled          types.Bool   `tfsdk:"eve_quic_enabled"`
+
 	Id types.String `tfsdk:"id"`
 }
 
@@ -52,15 +67,19 @@ func settingsResourceSchema() schema.Schema {
 			PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			Validators:    []validator.Int64{v}}
 	}
-	keepSet := func(desc string) schema.SetAttribute {
+	keepSet := func(desc string, validators ...validator.Set) schema.SetAttribute {
 		return schema.SetAttribute{MarkdownDescription: desc + " Unset keeps the current value.", ElementType: types.StringType, Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()}}
+			PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()}, Validators: validators}
 	}
+	groupsHelp := "If Custom is specified. The detection engine tries to split out separate signatures into groups so that a packet is only inspected " +
+		"against signatures that can actually match. As in large rule set this would result in way too many groups and memory usage similar " +
+		"groups are merged together. `-1` leaves it empty (Suricata's default, %s)."
+	groupsRange := int64validator.Any(int64validator.OneOf(-1), int64validator.Between(0, 65535))
 
 	return schema.Schema{
 		MarkdownDescription: "Intrusion detection general settings (Services > Intrusion Detection > Administration > Settings). " +
 			"This is a singleton that always exists, so it must be imported before Terraform manages it (`id = \"" + settingsID + "\"`); " +
-			"destroying it only removes it from state. The detection profile, eve logging and rule update schedule are not managed; " +
+			"destroying it only removes it from state. The rule update schedule is not managed; " +
 			"as in the web UI, applying creates the daily rule update cron job if there is none yet.",
 		Attributes: map[string]schema.Attribute{
 			"enabled": keepBool("Enable intrusion detection system."),
@@ -86,6 +105,24 @@ func settingsResourceSchema() schema.Schema {
 			"log_rotate":     keepString("Rotate alert logs at provided interval. One of `W0D23` (weekly), `D0` (daily).", "W0D23", "D0"),
 			"log_save_count": keepInt("Number of logs to keep (1 to 1000).", int64validator.Between(1, 1000)),
 			"log_payload":    keepBool("Send package payload to the log for further analyses."),
+			"detect_profile": keepString("The detection engine builds internal groups of signatures. The engine allow us to specify the profile to use for them, "+
+				"to manage memory on an efficient way keeping a good performance. One of `\"\"` (default, Suricata's `medium`), `low`, `medium`, `high`, `custom`.",
+				"", "low", "medium", "high", "custom"),
+			"detect_toclient_groups": keepInt(fmt.Sprintf(groupsHelp, "3"), groupsRange),
+			"detect_toserver_groups": keepInt(fmt.Sprintf(groupsHelp, "25"), groupsRange),
+			"eve_http_enabled":       keepBool("Send HTTP metadata to eve-log for further analyses."),
+			"eve_http_extended":      keepBool("Add extended information to eve HTTP logging."),
+			"eve_http_dump_all_headers": keepString("Make eve HTTP logging dump all HTTP headers. You may choose to dump headers for requests or responses or both. "+
+				"One of `\"\"` (none), `request`, `response`, `both`.", "", "request", "response", "both"),
+			"eve_tls_enabled":            keepBool("Send TLS metadata to eve-log for further analyses."),
+			"eve_tls_extended":           keepBool("Add extended information to eve TLS logging. For example, SNI field."),
+			"eve_tls_session_resumption": keepBool("Output TLS transaction where the session is resumed using a session id."),
+			"eve_tls_custom": keepSet("Custom TLS fields to include in eve-log for TLS. (Overrides extended if non-empty). Any of `subject`, `issuer`, "+
+				"`session_resumed`, `serial`, `fingerprint`, `sni`, `version`, `not_before`, `not_after`, `certificate`, `chain`, `ja3`, `ja3s`, `ja4`.",
+				setvalidator.ValueStringsAre(stringvalidator.OneOf("subject", "issuer", "session_resumed", "serial", "fingerprint", "sni", "version",
+					"not_before", "not_after", "certificate", "chain", "ja3", "ja3s", "ja4"))),
+			"eve_quic_enabled": keepBool("Send QUIC metadata (version, SNI, user agent and JA4 fingerprint) to eve-log for further analyses. " +
+				"OPNsense 26.7.11 and later; older versions ignore it and read it back as `false`."),
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Always `" + settingsID + "`.",
 				Computed:            true,
@@ -111,10 +148,36 @@ func convertSettingsSchemaToStruct(d *settingsResourceModel) (*ids.SettingsGener
 		AlertLogrotate:    api.SelectedMap(d.LogRotate.ValueString()),
 		AlertSaveLogs:     tools.Int64ToString(d.LogSaveCount.ValueInt64()),
 		LogPayload:        tools.BoolToString(d.LogPayload.ValueBool()),
+		Detect: &ids.SettingsDetect{
+			Profile:        api.SelectedMap(d.DetectProfile.ValueString()),
+			ToClientGroups: tools.Int64ToStringNegative(d.DetectToClientGroups.ValueInt64()),
+			ToServerGroups: tools.Int64ToStringNegative(d.DetectToServerGroups.ValueInt64()),
+		},
+		EveLog: &ids.SettingsEveLog{
+			HTTP: ids.SettingsEveLogHTTP{
+				Enable:         tools.BoolToString(d.EveHTTPEnabled.ValueBool()),
+				Extended:       tools.BoolToString(d.EveHTTPExtended.ValueBool()),
+				DumpAllHeaders: api.SelectedMap(d.EveHTTPDumpAllHeaders.ValueString()),
+			},
+			TLS: ids.SettingsEveLogTLS{
+				Enable:            tools.BoolToString(d.EveTLSEnabled.ValueBool()),
+				Extended:          tools.BoolToString(d.EveTLSExtended.ValueBool()),
+				SessionResumption: tools.BoolToString(d.EveTLSSessionResumption.ValueBool()),
+				Custom:            api.SelectedMapList(tools.SetToStringSlice(d.EveTLSCustom)),
+			},
+			QUIC: ids.SettingsEveLogQUIC{Enable: tools.BoolToString(d.EveQUICEnabled.ValueBool())},
+		},
 	}, nil
 }
 
 func convertSettingsStructToSchema(d *ids.SettingsGeneral) (*settingsResourceModel, error) {
+	detect, eve := d.Detect, d.EveLog
+	if detect == nil {
+		detect = &ids.SettingsDetect{}
+	}
+	if eve == nil {
+		eve = &ids.SettingsEveLog{}
+	}
 	return &settingsResourceModel{
 		Enabled:           types.BoolValue(tools.StringToBool(d.Enabled)),
 		Mode:              types.StringValue(string(d.Mode)),
@@ -130,6 +193,18 @@ func convertSettingsStructToSchema(d *ids.SettingsGeneral) (*settingsResourceMod
 		LogRotate:         types.StringValue(string(d.AlertLogrotate)),
 		LogSaveCount:      types.Int64Value(tools.StringToInt64(d.AlertSaveLogs)),
 		LogPayload:        types.BoolValue(tools.StringToBool(d.LogPayload)),
-		Id:                types.StringValue(settingsID),
+
+		DetectProfile:           types.StringValue(string(detect.Profile)),
+		DetectToClientGroups:    types.Int64Value(tools.StringToInt64(detect.ToClientGroups)),
+		DetectToServerGroups:    types.Int64Value(tools.StringToInt64(detect.ToServerGroups)),
+		EveHTTPEnabled:          types.BoolValue(tools.StringToBool(eve.HTTP.Enable)),
+		EveHTTPExtended:         types.BoolValue(tools.StringToBool(eve.HTTP.Extended)),
+		EveHTTPDumpAllHeaders:   types.StringValue(string(eve.HTTP.DumpAllHeaders)),
+		EveTLSEnabled:           types.BoolValue(tools.StringToBool(eve.TLS.Enable)),
+		EveTLSExtended:          types.BoolValue(tools.StringToBool(eve.TLS.Extended)),
+		EveTLSSessionResumption: types.BoolValue(tools.StringToBool(eve.TLS.SessionResumption)),
+		EveTLSCustom:            tools.StringSliceToSet(eve.TLS.Custom),
+		EveQUICEnabled:          types.BoolValue(tools.StringToBool(eve.QUIC.Enable)),
+		Id:                      types.StringValue(settingsID),
 	}, nil
 }
