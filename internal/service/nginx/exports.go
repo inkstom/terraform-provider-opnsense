@@ -22,6 +22,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(credentialDefinition),
 		generic.NewResource(userListDefinition),
 		generic.NewResource(errorPageDefinition),
+		generic.NewResource(securityHeaderDefinition),
 	}
 }
 
@@ -39,5 +40,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(credentialDefinition),
 		generic.NewDataSource(userListDefinition),
 		generic.NewDataSource(errorPageDefinition),
+		generic.NewDataSource(securityHeaderDefinition),
 	}
 }
