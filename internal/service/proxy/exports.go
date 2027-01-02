@@ -13,6 +13,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewSingletonResource(settingsDefinition),
 		generic.NewResource(remoteBlacklistDefinition),
 		generic.NewResource(pacProxyDefinition),
+		generic.NewResource(pacMatchDefinition),
 	}
 }
 
@@ -21,5 +22,6 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(settingsDefinition),
 		generic.NewDataSource(remoteBlacklistDefinition),
 		generic.NewDataSource(pacProxyDefinition),
+		generic.NewDataSource(pacMatchDefinition),
 	}
 }
