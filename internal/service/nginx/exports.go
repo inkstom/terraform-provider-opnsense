@@ -14,6 +14,7 @@ func Resources(ctx context.Context) []func() resource.Resource {
 		generic.NewResource(upstreamServerDefinition),
 		generic.NewResource(upstreamDefinition),
 		generic.NewResource(locationDefinition),
+		generic.NewResource(httpServerDefinition),
 		generic.NewResource(syslogTargetDefinition),
 	}
 }
@@ -24,6 +25,7 @@ func DataSources(ctx context.Context) []func() datasource.DataSource {
 		generic.NewDataSource(upstreamServerDefinition),
 		generic.NewDataSource(upstreamDefinition),
 		generic.NewDataSource(locationDefinition),
+		generic.NewDataSource(httpServerDefinition),
 		generic.NewDataSource(syslogTargetDefinition),
 	}
 }
